@@ -1,5 +1,13 @@
-import { Loader } from "./loader/Loader";
+import { GameDetector } from "./modules/Game";
 
-const loader = new Loader();
+const detector = new GameDetector();
 
-loader.start();
+const game = detector.detect();
+
+console.clear();
+
+console.log("════════════════════════════");
+console.log("      TRIBOS HUB");
+console.log("════════════════════════════");
+
+console.table(game);
