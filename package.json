@@ -1,28 +1,15 @@
 {
   "name": "tribos-hub",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs",
-    "test": "tests"
-  },
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/diogosob122/tribos-hub.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/diogosob122/tribos-hub/issues"
-  },
-  "homepage": "https://github.com/diogosob122/tribos-hub#readme",
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.2",
+    "vite": "^7.1.0"
   }
 }
