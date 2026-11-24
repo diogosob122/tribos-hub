@@ -1,13 +1,28 @@
-import { GameDetector } from "./modules/Game";
+import { Theme } from "./ui/styles/theme";
+import { Kernel } from "./core/kernel/Kernel";
+import { ToolEngine } from "./core/ToolEngine";
+import { ActivityLog } from "./core/ActivityLog";
+import { registerAllTools } from "./tools";
+import { UIManager } from "./ui/UIManager";
+import { GameData } from "./modules/game/GameData";
 
-const detector = new GameDetector();
+function bootHub(): void {
+    Theme.load();
+    Kernel.boot();
+    registerAllTools();
+    ToolEngine.start();
+    UIManager.createRoot();
 
-const game = detector.detect();
+    ActivityLog.add(
+        "hub",
+        "Tribos Hub",
+        `Hub v2.0 iniciado (${GameData.playerName || "local"} · ${GameData.world}).`,
+        "success"
+    );
+}
 
-console.clear();
-
-console.log("════════════════════════════");
-console.log("      TRIBOS HUB");
-console.log("════════════════════════════");
-
-console.table(game);
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootHub, { once: true });
+} else {
+    bootHub();
+}

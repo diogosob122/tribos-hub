@@ -1,0 +1,195 @@
+:root {
+
+    --th-bg: #1f2937;
+    --th-bg-header: #111827;
+    --th-bg-sidebar: #18202d;
+
+    --th-border: #374151;
+
+    --th-text: #ffffff;
+
+    --th-accent: #f59e0b;
+
+}
+
+/* ROOT */
+
+#tribos-hub{
+
+    position:fixed;
+
+    top:20px;
+
+    right:20px;
+
+    z-index:999999;
+
+}
+
+/* BOTÃO */
+
+.th-button{
+
+    background:var(--th-accent);
+
+    color:#000;
+
+    border:none;
+
+    border-radius:8px;
+
+    padding:10px 18px;
+
+    font-size:14px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+}
+
+/* JANELA */
+
+.th-window{
+
+    position:fixed;
+
+    top:70px;
+
+    right:20px;
+
+    width:700px;
+
+    min-height:500px;
+
+    background:var(--th-bg);
+
+    color:var(--th-text);
+
+    border:1px solid var(--th-border);
+
+    border-radius:12px;
+
+    overflow:hidden;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.45);
+
+    font-family:Segoe UI, Arial, sans-serif;
+
+    z-index:999999;
+
+}
+
+/* HEADER */
+
+.th-header{
+
+    background:var(--th-bg-header);
+
+    padding:16px 20px;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    border-bottom:1px solid var(--th-border);
+
+}
+
+/* BODY */
+
+.th-body{
+
+    padding:0;
+
+}
+
+/* LAYOUT */
+
+.th-layout{
+
+    display:flex;
+
+    min-height:440px;
+
+}
+
+/* SIDEBAR */
+
+.th-sidebar{
+
+    width:180px;
+
+    background:var(--th-bg-sidebar);
+
+    padding:20px;
+
+    border-right:1px solid var(--th-border);
+
+}
+
+.th-sidebar h2{
+
+    margin:0 0 20px;
+
+    font-size:16px;
+
+}
+
+.th-menu{
+
+    list-style:none;
+
+    margin:0;
+
+    padding:0;
+
+}
+
+.th-menu li{
+
+    padding:10px;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+}
+
+.th-menu li:hover{
+
+    background:#2d3748;
+
+}
+
+/* CONTEÚDO */
+
+.th-content{
+
+    flex:1;
+
+    padding:20px;
+
+}
+
+/* CARDS */
+
+.th-card{
+
+    background:#2b3647;
+
+    border-radius:8px;
+
+    padding:15px;
+
+    margin-bottom:15px;
+
+}
+
+.th-card h2{
+
+    margin-top:0;
+
+}
