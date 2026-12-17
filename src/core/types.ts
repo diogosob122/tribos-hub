@@ -16,6 +16,19 @@ export type HubPageId =
     | "help"
     | `tool:${string}`;
 
+export type ThemePreset = "aegis" | "carbon" | "crimson";
+export type DockPosition = "bottom" | "top" | "left" | "right";
+export type DockSize = "sm" | "md" | "lg";
+
+export const RequestPriority = {
+    BACKGROUND: 0,
+    NORMAL: 10,
+    HIGH: 50,
+    CRITICAL: 100
+} as const;
+
+export type RequestPriorityLevel = (typeof RequestPriority)[keyof typeof RequestPriority];
+
 export interface CategoryMeta {
     id: ToolCategory;
     label: string;
@@ -44,11 +57,15 @@ export interface ToolRuntimeInfo {
     statusText: string;
     badge?: string | number;
     countdownSec?: number | null;
+    intervalSec?: number | null;
+    /** Progresso 0..100 para anel circular SVG na Dock */
+    progressPct?: number | null;
     nextRunAt?: number | null;
     lastRunAt?: number | null;
     lastSummary?: string;
     alert?: boolean;
     canExecuteNow?: boolean;
+    priority?: "critical" | "normal" | "background";
 }
 
 export interface HubTool {
@@ -67,7 +84,7 @@ export interface HubTool {
     /** Returns true if this tool can execute on the current Tribal Wars screen */
     matchesScreen(screen: string, mode: string): boolean;
 
-    /** Optional sub-tabs rendered in the left rail of the module view */
+    /** Optional sub-tabs rendered inside the dedicated module view */
     getSubTabs?(): ToolSubTab[];
 
     /** Called when tool is enabled (or on hub boot if already enabled) */
@@ -75,6 +92,12 @@ export interface HubTool {
 
     /** Called when tool is disabled or hub pauses all tools */
     onDisable?(): void;
+
+    /** Optional in-page DOM widget mount hook (Praça, Edifício Principal, Chegando, etc.) */
+    inPageMount?(): void;
+
+    /** Optional in-page DOM widget cleanup hook */
+    inPageUnmount?(): void;
 
     /** Periodic tick called by ToolEngine (every 1s) when enabled & not paused */
     onTick?(now: number): void;

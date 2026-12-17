@@ -1,12 +1,17 @@
 import { GameData } from "../modules/game/GameData";
 import { EventBus } from "./EventBus";
+import { TabCoordinator } from "./TabCoordinator";
+import { DockPosition, DockSize, ThemePreset } from "./types";
 
 export interface HubSettings {
-    dockPosition: "top" | "bottom";
+    dockPosition: DockPosition;
+    dockSize: DockSize;
     dockCollapsed: boolean;
     sidebarCollapsed: boolean;
-    themeMode: "midnight" | "obsidian";
+    themeMode: ThemePreset;
     accentColor: string;
+    showContextBanner: boolean;
+    respectTroopReservations: boolean;
     favorites: string[];
     pinnedDock: string[];
     enabledTools: Record<string, boolean>;
@@ -17,10 +22,13 @@ export interface HubSettings {
 
 const DEFAULT_SETTINGS: HubSettings = {
     dockPosition: "bottom",
+    dockSize: "md",
     dockCollapsed: false,
     sidebarCollapsed: false,
-    themeMode: "midnight",
-    accentColor: "#2563eb",
+    themeMode: "aegis",
+    accentColor: "#e5a93b",
+    showContextBanner: true,
+    respectTroopReservations: true,
     favorites: ["clandestine-farm", "auto-farm", "builder", "attack-renamer", "cancel-snipe"],
     pinnedDock: [
         "clandestine-farm",
@@ -47,9 +55,34 @@ function cloneDefaults(): HubSettings {
     return JSON.parse(JSON.stringify(DEFAULT_SETTINGS)) as HubSettings;
 }
 
+function migrateTheme(raw: unknown): ThemePreset {
+    if (raw === "aegis" || raw === "carbon" || raw === "crimson") return raw;
+    if (raw === "obsidian") return "carbon";
+    return "aegis";
+}
+
+function migrateDockPos(raw: unknown): DockPosition {
+    if (raw === "bottom" || raw === "top" || raw === "left" || raw === "right") return raw;
+    return "bottom";
+}
+
+function migrateDockSize(raw: unknown): DockSize {
+    if (raw === "sm" || raw === "md" || raw === "lg") return raw;
+    return "md";
+}
+
 class StoreImpl {
     private cache: HubSettings | null = null;
     private listeners = new Set<() => void>();
+
+    constructor() {
+        EventBus.on("tab:sync", ({ kind }) => {
+            if (kind === "store:updated") {
+                this.cache = null;
+                this.emit();
+            }
+        });
+    }
 
     public getScope(): string {
         const host = window.location.hostname || "local";
@@ -73,16 +106,29 @@ class StoreImpl {
                 this.cache = cloneDefaults();
                 return this.cache;
             }
-            const parsed = JSON.parse(raw) as Partial<HubSettings>;
+            const parsed = JSON.parse(raw) as Record<string, unknown>;
+            const migratedTheme = migrateTheme(parsed.themeMode);
+            // Se tinha o azul legado padrão v3.0 (#2563eb) junto do tema midnight, promove ao Ouro Aegis
+            const legacyDefaultAccent =
+                parsed.themeMode === "midnight" && parsed.accentColor === "#2563eb"
+                    ? DEFAULT_SETTINGS.accentColor
+                    : typeof parsed.accentColor === "string" && parsed.accentColor
+                        ? parsed.accentColor
+                        : DEFAULT_SETTINGS.accentColor;
+
             this.cache = {
                 ...cloneDefaults(),
-                ...parsed,
+                ...(parsed as Partial<HubSettings>),
+                themeMode: migratedTheme,
+                accentColor: legacyDefaultAccent,
+                dockPosition: migrateDockPos(parsed.dockPosition),
+                dockSize: migrateDockSize(parsed.dockSize),
                 enabledTools: {
                     ...DEFAULT_SETTINGS.enabledTools,
-                    ...(parsed.enabledTools ?? {})
+                    ...((parsed.enabledTools as Record<string, boolean> | undefined) ?? {})
                 },
                 toolConfigs: {
-                    ...(parsed.toolConfigs ?? {})
+                    ...((parsed.toolConfigs as Record<string, Record<string, unknown>> | undefined) ?? {})
                 }
             };
             return this.cache;
@@ -101,6 +147,7 @@ class StoreImpl {
             console.error("[TRIBOS HUB] Falha ao gravar definições:", err);
         }
         EventBus.emit("state:saved", { timestamp: this.cache.lastSavedAt });
+        TabCoordinator.broadcast("store:updated");
         this.emit();
     }
 
@@ -186,6 +233,9 @@ class StoreImpl {
             this.cache = {
                 ...cloneDefaults(),
                 ...parsed,
+                themeMode: migrateTheme(parsed.themeMode),
+                dockPosition: migrateDockPos(parsed.dockPosition),
+                dockSize: migrateDockSize(parsed.dockSize),
                 enabledTools: {
                     ...DEFAULT_SETTINGS.enabledTools,
                     ...(parsed.enabledTools ?? {})

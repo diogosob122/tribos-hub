@@ -4,7 +4,9 @@ import { ActivityLog } from "../core/ActivityLog";
 import { ServerClock } from "../core/ServerClock";
 import { RequestQueue } from "../core/RequestQueue";
 import { EventBus } from "../core/EventBus";
-import { HubPageId, HubTool, ToolCategory } from "../core/types";
+import { TabCoordinator } from "../core/TabCoordinator";
+import { TroopReservationLedger } from "../core/TroopReservationLedger";
+import { DockPosition, DockSize, HubPageId, HubTool, RequestPriority, ThemePreset, ToolCategory } from "../core/types";
 import { GameData } from "../modules/game/GameData";
 import { WorldConfig } from "../game/WorldConfig";
 import { ArmyManager, BuildingManager, ResourcesManager } from "../managers";
@@ -13,12 +15,44 @@ import { renderAnalyticsView } from "./views/AnalyticsView";
 import { ICONS } from "./icons";
 import { escapeHtml } from "./escapeHtml";
 
-const ACCENT_SWATCHES = ["#2563eb", "#22c55e", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
+const ACCENT_SWATCHES = ["#e5a93b", "#14b8a6", "#f43f5e", "#38bdf8", "#10b981", "#a78bfa"];
+
+const THEME_CARDS: Array<{ id: ThemePreset; name: string; desc: string; bg: string; surface: string; accent: string; soft: string }> = [
+    {
+        id: "aegis",
+        name: "Aegis Obsidian",
+        desc: "Ouro forjado + Ciano tático",
+        bg: "#07090e",
+        surface: "#141b2a",
+        accent: "#e5a93b",
+        soft: "#2dd4bf"
+    },
+    {
+        id: "carbon",
+        name: "Carbon Teal",
+        desc: "Grafite limpo + Teal elétrico",
+        bg: "#080a0d",
+        surface: "#161b22",
+        accent: "#14b8a6",
+        soft: "#38bdf8"
+    },
+    {
+        id: "crimson",
+        name: "Crimson Forge",
+        desc: "Ardósia vulcânica + Carmesim",
+        bg: "#09070a",
+        surface: "#1c151e",
+        accent: "#f43f5e",
+        soft: "#f59e0b"
+    }
+];
 
 export class HubShell {
     private el: HTMLDivElement;
     private isOpen = false;
     private isMaximized = false;
+    private isPeeking = false;
+    private altPeeking = false;
     private currentPage: HubPageId = "overview";
     private subTabByTool = new Map<string, string>();
     private selectedCategory: ToolCategory | "all" | "favorites" = "all";
@@ -28,19 +62,29 @@ export class HubShell {
     private analyticsTf: TimeframeKey = "24h";
     private analyticsData: AnalyticsSummary | null = null;
     private onPageChange?: (page: HubPageId) => void;
+    private onOpenStateChange?: (open: boolean) => void;
+    private onOpenCommandPalette?: () => void;
 
     // Referências para cleanup sem memory leaks
     private onDocMouseMove: (e: MouseEvent) => void;
     private onDocMouseUp: () => void;
     private onDocKeyDown: (e: KeyboardEvent) => void;
+    private onDocKeyUp: (e: KeyboardEvent) => void;
     private dragging = false;
     private dragStartX = 0;
     private dragStartY = 0;
     private dragOrigLeft = 0;
     private dragOrigTop = 0;
 
-    constructor(onPageChange?: (page: HubPageId) => void) {
+    constructor(
+        onPageChange?: (page: HubPageId) => void,
+        onOpenStateChange?: (open: boolean) => void,
+        onOpenCommandPalette?: () => void
+    ) {
         this.onPageChange = onPageChange;
+        this.onOpenStateChange = onOpenStateChange;
+        this.onOpenCommandPalette = onOpenCommandPalette;
+
         this.el = document.createElement("div");
         this.el.className = "th-window is-hidden";
 
@@ -66,8 +110,19 @@ export class HubShell {
                 active instanceof HTMLTextAreaElement ||
                 active instanceof HTMLSelectElement;
 
+            // Segurar Alt ativa Peek Mode instantâneo para espreitar o jogo por trás
+            if (e.key === "Alt" && !typing && !this.isPeeking) {
+                this.altPeeking = true;
+                this.el.classList.add("is-peeking");
+                return;
+            }
+
             if (e.key === "Escape") {
-                this.close();
+                if (this.isPeeking) {
+                    this.setPeek(false);
+                } else {
+                    this.close();
+                }
                 return;
             }
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
@@ -87,21 +142,47 @@ export class HubShell {
             }
         };
 
+        this.onDocKeyUp = e => {
+            if (e.key === "Alt" && this.altPeeking) {
+                this.altPeeking = false;
+                if (!this.isPeeking) {
+                    this.el.classList.remove("is-peeking");
+                }
+            }
+        };
+
         this.bindEvents();
         document.addEventListener("mousemove", this.onDocMouseMove);
         document.addEventListener("mouseup", this.onDocMouseUp);
         document.addEventListener("keydown", this.onDocKeyDown);
+        document.addEventListener("keyup", this.onDocKeyUp);
     }
 
     public destroy(): void {
         document.removeEventListener("mousemove", this.onDocMouseMove);
         document.removeEventListener("mouseup", this.onDocMouseUp);
         document.removeEventListener("keydown", this.onDocKeyDown);
+        document.removeEventListener("keyup", this.onDocKeyUp);
         this.el.remove();
     }
 
     public getElement(): HTMLDivElement {
         return this.el;
+    }
+
+    public isWindowOpen(): boolean {
+        return this.isOpen;
+    }
+
+    public setPeek(peeking: boolean): void {
+        this.isPeeking = peeking;
+        this.altPeeking = false;
+        this.el.classList.toggle("is-peeking", peeking);
+    }
+
+    public togglePeek(): void {
+        if (!this.isOpen) return;
+        this.setPeek(!this.isPeeking);
     }
 
     public open(page?: HubPageId): void {
@@ -111,13 +192,17 @@ export class HubShell {
             if (page === "analytics") void this.loadAnalytics();
         }
         this.isOpen = true;
+        this.setPeek(false);
         this.el.classList.remove("is-hidden");
+        this.onOpenStateChange?.(true);
         this.render();
     }
 
     public close(): void {
         this.isOpen = false;
+        this.setPeek(false);
         this.el.classList.add("is-hidden");
+        this.onOpenStateChange?.(false);
     }
 
     public toggle(): void {
@@ -126,9 +211,8 @@ export class HubShell {
     }
 
     /**
-     * Atualização incremental leve (ZERO re-render destrutivo!):
-     * Atualiza apenas o relógio ao milissegundo, contadores e hora "Salvo às"
-     * sem mexer no scroll nem fechar dropdowns abertos.
+     * Atualização incremental leve (ZERO re-render destrutivo):
+     * Atualiza relógio ao ms, contagens decrescentes, estado e "Salvo às".
      */
     public updateLiveChrome(): void {
         if (!this.isOpen) return;
@@ -162,7 +246,7 @@ export class HubShell {
         }
     }
 
-    /** Re-render completo seguro (apenas quando eventos de estado mudam, preservando scroll!) */
+    /** Re-render completo seguro (preserva foco de inputs e scroll) */
     public refreshIfOpen(): void {
         if (!this.isOpen) return;
         const active = document.activeElement;
@@ -198,7 +282,7 @@ export class HubShell {
             const target = e.target;
             if (!(target instanceof Element)) return;
             if (!target.closest(".th-topbar") || target.closest("button, input, a")) return;
-            if (this.isMaximized) return;
+            if (this.isMaximized || this.isPeeking) return;
 
             this.dragging = true;
             const rect = this.el.getBoundingClientRect();
@@ -216,6 +300,14 @@ export class HubShell {
             const target = e.target;
             if (!(target instanceof Element)) return;
 
+            if (target.closest("[data-win-peek]")) {
+                this.togglePeek();
+                return;
+            }
+            if (target.closest("[data-open-cmd]")) {
+                this.onOpenCommandPalette?.();
+                return;
+            }
             if (target.closest("[data-win-close]")) {
                 this.close();
                 return;
@@ -345,9 +437,15 @@ export class HubShell {
             if (target.dataset.hubSetting) {
                 const key = target.dataset.hubSetting;
                 if (key === "dockPosition") {
-                    Store.update({ dockPosition: target.value === "top" ? "top" : "bottom" });
+                    Store.update({ dockPosition: target.value as DockPosition });
+                } else if (key === "dockSize") {
+                    Store.update({ dockSize: target.value as DockSize });
                 } else if (key === "themeMode") {
-                    Store.update({ themeMode: target.value === "obsidian" ? "obsidian" : "midnight" });
+                    Store.update({ themeMode: target.value as ThemePreset });
+                } else if (key === "showContextBanner" && target instanceof HTMLInputElement) {
+                    Store.update({ showContextBanner: target.checked });
+                } else if (key === "respectTroopReservations" && target instanceof HTMLInputElement) {
+                    Store.update({ respectTroopReservations: target.checked });
                 } else if (key === "worldSpeed" || key === "unitSpeed" || key === "fakeLimitPct" || key === "cancelWindowMin") {
                     const parsed = Number(target.value);
                     WorldConfig.update({ [key]: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0 });
@@ -371,8 +469,26 @@ export class HubShell {
         if (action === "clear-logs") {
             ActivityLog.clear();
             this.renderContentOnly();
+        } else if (action === "clear-queue") {
+            RequestQueue.clear("Fila limpa manualmente pelo utilizador.");
+            EventBus.emit("toast:show", { message: "Fila de pedidos limpa.", level: "info" });
+            this.renderContentOnly();
+        } else if (action === "release-reservation") {
+            const id = el.dataset.resId;
+            if (id) {
+                TroopReservationLedger.release(id);
+                EventBus.emit("toast:show", { message: "Reserva de tropas libertada.", level: "info" });
+                this.renderContentOnly();
+            }
         } else if (action === "refresh-analytics") {
             void MetricsCollector.captureSnapshot().then(() => this.loadAnalytics());
+        } else if (action === "set-theme") {
+            const theme = el.dataset.theme as ThemePreset | undefined;
+            const themeCard = THEME_CARDS.find(t => t.id === theme);
+            if (themeCard) {
+                Store.update({ themeMode: themeCard.id, accentColor: themeCard.accent });
+                this.render();
+            }
         } else if (action === "set-accent") {
             const color = el.dataset.color;
             if (color) {
@@ -399,7 +515,6 @@ export class HubShell {
     }
 
     public render(): void {
-        // Preservar scroll da sidebar e do conteúdo principal!
         const prevSbScroll = this.el.querySelector(".th-sb-scroll")?.scrollTop ?? 0;
         const prevMainScroll = this.el.querySelector("#th-main-content")?.scrollTop ?? 0;
 
@@ -413,6 +528,8 @@ export class HubShell {
         const summary = ToolEngine.getSummary();
         const paused = ToolEngine.isGlobalPaused();
         const captcha = ToolEngine.isCaptchaDetected();
+        const tabsCount = TabCoordinator.getOpenTabsCount();
+        const pendingQ = RequestQueue.getPendingCount();
 
         const statusClass = captcha
             ? "th-status-pill is-alert"
@@ -423,7 +540,7 @@ export class HubShell {
             ? "CAPTCHA DETETADO"
             : paused
                 ? "Hub em Pausa"
-                : `Ativo · ${summary.runningHereCount} nesta tela · Fila: ${RequestQueue.getPendingCount()}`;
+                : `Operacional · ${summary.runningHereCount} nesta tela · Fila ${pendingQ}`;
 
         const playerLabel = GameData.playerName || "Visitante";
         const worldLabel = GameData.world || "local";
@@ -439,7 +556,7 @@ export class HubShell {
                                 <div class="th-sb-sub">${escapeHtml(playerLabel)} · ${escapeHtml(worldLabel)}</div>
                             </div>
                         </div>
-                        <button type="button" class="th-icon-btn" data-toggle-sidebar title="Recolher/Expandir barra lateral">
+                        <button type="button" class="th-icon-btn" data-toggle-sidebar title="Recolher / Expandir barra lateral">
                             ${ICONS.panelLeft}
                         </button>
                     </div>
@@ -447,7 +564,7 @@ export class HubShell {
                     <div class="th-sb-search">
                         <div class="th-search-box">
                             ${ICONS.search}
-                            <input type="text" data-hub-search value="${escapeHtml(this.searchQuery)}" placeholder="Buscar ferramenta">
+                            <input type="text" data-hub-search value="${escapeHtml(this.searchQuery)}" placeholder="Filtrar módulo...">
                             <span class="th-kbd">Ctrl F</span>
                         </div>
                     </div>
@@ -465,13 +582,13 @@ export class HubShell {
 
                     <div class="th-sb-footer">
                         <button type="button" class="th-footer-btn ${this.currentPage === "appearance" ? "is-active" : ""}" data-nav="appearance">
-                            ${ICONS.palette}<span>Ajustes</span>
+                            ${ICONS.palette}<span>Tema</span>
                         </button>
                         <button type="button" class="th-footer-btn ${this.currentPage === "backup" ? "is-active" : ""}" data-nav="backup">
                             ${ICONS.cloud}<span>Backup</span>
                         </button>
                         <button type="button" class="th-footer-btn ${this.currentPage === "help" ? "is-active" : ""}" data-nav="help">
-                            ${ICONS.help}<span>Ajuda</span>
+                            ${ICONS.help}<span>Guia</span>
                         </button>
                     </div>
                 </aside>
@@ -483,13 +600,21 @@ export class HubShell {
                                 <span class="th-live-dot" style="background:currentColor;box-shadow:none"></span>
                                 ${escapeHtml(statusText)}
                             </span>
+                            <button type="button" class="th-cmd-trigger" data-open-cmd title="Abrir Paleta de Comandos Rápidos (Ctrl+K)">
+                                ${ICONS.command}
+                                <span>Comando rápido</span>
+                                <span class="th-kbd">Ctrl K</span>
+                            </button>
                         </div>
                         <div class="th-topbar-right">
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs th-peek-btn" data-win-peek title="Espreitar jogo por trás (ou segura Alt)">
+                                ${ICONS.eye}<span>Espreitar</span>
+                            </button>
                             <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="village">
                                 ${ICONS.castle}<span>Aldeia</span>
                             </button>
                             <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-toggle-pause>
-                                ${ICONS.power}<span>${paused ? "Retomar" : "Pausar tudo"}</span>
+                                ${ICONS.power}<span>${paused ? "Retomar" : "Pausar"}</span>
                             </button>
                             <button type="button" class="th-icon-btn" data-win-max title="Maximizar / Restaurar">${ICONS.maximize}</button>
                             <button type="button" class="th-icon-btn" data-win-close title="Minimizar">${ICONS.minus}</button>
@@ -509,15 +634,18 @@ export class HubShell {
                     <span>${escapeHtml(worldLabel)}</span>
                     <span>·</span>
                     <span>${escapeHtml(GameData.villageDisplayName || GameData.villageName || "Sem aldeia")}</span>
+                    <span class="th-footer-chip" title="Abas sincronizadas via BroadcastChannel">
+                        ${tabsCount} ${tabsCount === 1 ? "aba" : "abas"}
+                    </span>
                 </div>
                 <div class="th-footer-right">
                     <button type="button" class="th-browser-btn" data-win-close title="Minimizar Hub e ver o navegador do jogo">
                         ${ICONS.monitor}
                         <span>Ver Navegador</span>
                     </button>
-                    <div class="th-server-clock">
+                    <div class="th-server-clock" title="Relógio sincronizado com o servidor do jogo ao milissegundo">
                         ${ICONS.clock}
-                        <span>Horário do jogo</span>
+                        <span>Servidor</span>
                         <strong class="th-mono" data-live-clock>${ServerClock.formatMs()}</strong>
                     </div>
                 </div>
@@ -599,6 +727,7 @@ export class HubShell {
             forecasts.iron.fillPercent ?? 0
         ));
         const incomings = GameData.incomings;
+        const reservationsCount = TroopReservationLedger.getAllActive().length;
         const q = this.searchQuery.trim().toLowerCase();
 
         const filtered = allTools.filter(t => {
@@ -635,7 +764,7 @@ export class HubShell {
             <div class="th-chips">${chipsHtml}</div>
 
             <div class="th-banner">
-                <span>${escapeHtml(summary.activeActionText)}</span>
+                <span>${escapeHtml(summary.activeActionText)}${reservationsCount > 0 ? ` · ${reservationsCount} reserva(s) de tropas protegidas` : ""}</span>
                 <div style="display:flex;gap:6px">
                     <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="analytics">Analytics →</button>
                     <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="execution">Execução →</button>
@@ -644,19 +773,19 @@ export class HubShell {
 
             <div class="th-kpi-grid">
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#8b5cf6">${ICONS.power}</div>
-                    <div><div class="th-kpi-val">${summary.enabledCount}/${summary.total}</div><div class="th-kpi-label">ligadas</div></div>
+                    <div class="th-kpi-icon" style="background:linear-gradient(135deg,var(--th-accent),#8b5a12);color:var(--th-accent-fg)">${ICONS.power}</div>
+                    <div><div class="th-kpi-val">${summary.enabledCount}/${summary.total}</div><div class="th-kpi-label">módulos ligados</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#2563eb">${ICONS.activity}</div>
-                    <div><div class="th-kpi-val">${summary.runningHereCount}</div><div class="th-kpi-label">a rodar aqui</div></div>
+                    <div class="th-kpi-icon" style="background:linear-gradient(135deg,#14b8a6,#0f766e)">${ICONS.activity}</div>
+                    <div><div class="th-kpi-val">${summary.runningHereCount}</div><div class="th-kpi-label">ativos nesta tela</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:${incomings > 0 ? "#ef4444" : "#16a34a"}">${ICONS.shield}</div>
+                    <div class="th-kpi-icon" style="background:${incomings > 0 ? "linear-gradient(135deg,#f43f5e,#9f1239)" : "linear-gradient(135deg,#10b981,#047857)"}">${ICONS.shield}</div>
                     <div><div class="th-kpi-val">${incomings}</div><div class="th-kpi-label">ataques a chegar</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#f59e0b">${ICONS.scale}</div>
+                    <div class="th-kpi-icon" style="background:linear-gradient(135deg,#f59e0b,#b45309)">${ICONS.scale}</div>
                     <div><div class="th-kpi-val">${maxStoragePct}%</div><div class="th-kpi-label">pico do armazém</div></div>
                 </div>
             </div>
@@ -724,22 +853,19 @@ export class HubShell {
 
         const bodyHtml = tool.renderTab(activeSubTab);
 
-        const contentLayout = subTabs.length > 0
+        const subTabsHtml = subTabs.length > 0
             ? `
-                <div class="th-mod-split">
-                    <nav class="th-subnav">
-                        ${subTabs.map(st => `
-                            <button type="button" class="th-subnav-btn ${st.id === activeSubTab ? "is-active" : ""}" data-subtab="${escapeHtml(st.id)}">
-                                ${st.icon}
-                                <span>${escapeHtml(st.label)}</span>
-                                ${st.badge !== undefined ? `<span class="th-subnav-badge">${escapeHtml(String(st.badge))}</span>` : ""}
-                            </button>
-                        `).join("")}
-                    </nav>
-                    <div class="th-mod-pane">${bodyHtml}</div>
-                </div>
+                <nav class="th-subtabs-bar" role="tablist">
+                    ${subTabs.map(st => `
+                        <button type="button" role="tab" aria-selected="${st.id === activeSubTab}" class="th-subtab-pill ${st.id === activeSubTab ? "is-active" : ""}" data-subtab="${escapeHtml(st.id)}">
+                            ${st.icon}
+                            <span>${escapeHtml(st.label)}</span>
+                            ${st.badge !== undefined ? `<span class="th-subnav-badge">${escapeHtml(String(st.badge))}</span>` : ""}
+                        </button>
+                    `).join("")}
+                </nav>
             `
-            : bodyHtml;
+            : "";
 
         return `
             <div class="th-mod-titlebar">
@@ -748,7 +874,7 @@ export class HubShell {
                     <div class="th-tool-icon" style="background:${escapeHtml(tool.accent)}">${tool.icon}</div>
                     <div>
                         <div class="th-mod-title">${escapeHtml(tool.name)}</div>
-                        <div class="th-mod-sub">Jogador: ${escapeHtml(GameData.playerName || "local")} | Mundo: ${escapeHtml(GameData.world.toUpperCase())}</div>
+                        <div class="th-mod-sub">Jogador: ${escapeHtml(GameData.playerName || "local")} · Mundo: ${escapeHtml(GameData.world.toUpperCase())}</div>
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
@@ -771,25 +897,82 @@ export class HubShell {
                 </div>
                 <div class="th-mod-status-right">
                     <span class="th-saved-label">${ICONS.check} <span data-live-saved>Salvo às ${ServerClock.formatHm(Store.getLastSavedAt())}</span></span>
-                    ${tool.executeNow ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-exec-now>${ICONS.play} Executar agora</button>` : ""}
+                    ${tool.executeNow ? `<button type="button" class="th-btn th-btn-primary th-btn-xs" data-exec-now>${ICONS.play} Executar agora</button>` : ""}
                 </div>
             </div>
 
             ${tool.infoBanner ? `<div class="th-info-strip">${ICONS.info}<span>${escapeHtml(tool.infoBanner)}</span></div>` : ""}
 
-            ${contentLayout}
+            ${subTabsHtml}
+            <div class="th-mod-pane">${bodyHtml}</div>
         `;
     }
 
     private renderExecution(): string {
         const enabledTools = ToolEngine.getAll().filter(t => Store.isToolEnabled(t.id));
         const { screen, mode } = getCurrentScreenInfo();
+        const pendingItems = RequestQueue.getPendingItems(15);
+        const activeLabel = RequestQueue.getActiveTaskLabel();
+        const reservations = TroopReservationLedger.getAllActive();
+        const tabs = TabCoordinator.getOpenTabsCount();
+
         return `
             <div class="th-kpi-row">
-                <div class="th-mini-stat"><span class="th-mini-label">Fila de Pedidos Pendentes</span><strong class="th-mini-val th-mono">${RequestQueue.getPendingCount()}</strong></div>
-                <div class="th-mini-stat"><span class="th-mini-label">Pedidos Executados (Sessão)</span><strong class="th-mini-val th-mono">${RequestQueue.getCompletedCount()}</strong></div>
-                <div class="th-mini-stat"><span class="th-mini-label">RTT Servidor</span><strong class="th-mini-val th-mono">${ServerClock.getState().rttMs} ms</strong></div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Fila Pendente (Críticos)</span>
+                    <strong class="th-mini-val th-mono">${RequestQueue.getPendingCount()} <span class="th-text-amber" style="font-size:12px">(${RequestQueue.getCriticalPendingCount()})</span></strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Pedidos Executados</span>
+                    <strong class="th-mini-val th-mono">${RequestQueue.getCompletedCount()}</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">RTT Servidor</span>
+                    <strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${ServerClock.getState().rttMs} ms</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Abas Sincronizadas</span>
+                    <strong class="th-mini-val th-mono">${tabs}</strong>
+                </div>
             </div>
+
+            <div class="th-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+                    <div class="th-panel-title" style="margin:0">${ICONS.layers} Fila de Prioridades (Snipe/Desvio passam sempre à frente)</div>
+                    ${pendingItems.length > 0 ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="clear-queue">Limpar fila</button>` : ""}
+                </div>
+                ${activeLabel ? `<p class="th-help">Em execução agora: <strong class="th-text-green">${escapeHtml(activeLabel)}</strong></p>` : ""}
+                ${pendingItems.length === 0
+                    ? `<p class="th-muted">Fila livre — pronta para disparo instantâneo.</p>`
+                    : `<table class="th-table"><thead><tr><th>Prioridade</th><th>Tarefa</th><th>Estado</th></tr></thead><tbody>${pendingItems.map(p => {
+                        const badge = p.priority >= RequestPriority.CRITICAL
+                            ? `<span class="th-badge th-badge-red">CRÍTICA</span>`
+                            : p.priority >= RequestPriority.HIGH
+                                ? `<span class="th-badge th-badge-amber">ALTA</span>`
+                                : `<span class="th-badge th-badge-blue">NORMAL</span>`;
+                        return `<tr><td>${badge}</td><td>${escapeHtml(p.label)}</td><td class="th-muted">Em espera</td></tr>`;
+                    }).join("")}</tbody></table>`}
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">${ICONS.lock} Livro de Reservas de Tropas (${reservations.length})</div>
+                <p class="th-help">Tropas reservadas por Snipes, Desvios ou OPs ficam protegidas contra gastos acidentais do Farm e da Coleta.</p>
+                ${reservations.length === 0
+                    ? `<p class="th-muted">Nenhuma tropa reservada de momento.</p>`
+                    : `<table class="th-table"><thead><tr><th>Origem</th><th>Aldeia</th><th>Descrição</th><th>Tropas</th><th></th></tr></thead><tbody>${reservations.map(r => {
+                        const unitsTxt = Object.entries(r.units).map(([u, n]) => `${u}:${n}`).join(" · ");
+                        return `
+                            <tr>
+                                <td><span class="th-badge th-badge-amber">${escapeHtml(r.source.toUpperCase())}</span></td>
+                                <td class="th-mono">${r.villageId}</td>
+                                <td>${escapeHtml(r.label)}</td>
+                                <td class="th-mono">${escapeHtml(unitsTxt || "Todas")}</td>
+                                <td class="th-num"><button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="release-reservation" data-res-id="${escapeHtml(r.id)}">Libertar</button></td>
+                            </tr>
+                        `;
+                    }).join("")}</tbody></table>`}
+            </div>
+
             <div class="th-panel">
                 <div class="th-panel-title">Ferramentas Ativas (${enabledTools.length})</div>
                 ${enabledTools.length === 0
@@ -876,26 +1059,56 @@ export class HubShell {
         const world = WorldConfig.get();
         return `
             <div class="th-panel">
-                <div class="th-panel-title">Aparência & Barra Flutuante</div>
+                <div class="th-panel-title">${ICONS.sparkles} Identidade Visual do Tribos Hub</div>
+                <div class="th-theme-cards">
+                    ${THEME_CARDS.map(t => `
+                        <button type="button" class="th-theme-card ${settings.themeMode === t.id ? "is-active" : ""}" data-hub-action="set-theme" data-theme="${t.id}">
+                            <div class="th-theme-preview" style="background:${t.bg}">
+                                <span class="th-theme-dot" style="background:${t.accent}"></span>
+                                <span class="th-theme-dot" style="background:${t.soft}"></span>
+                                <span style="flex:1;height:6px;border-radius:4px;background:${t.surface}"></span>
+                            </div>
+                            <strong style="font-size:12.5px">${escapeHtml(t.name)}</strong>
+                            <span class="th-muted" style="font-size:11px">${escapeHtml(t.desc)}</span>
+                        </button>
+                    `).join("")}
+                </div>
+
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Tema visual</span>
-                        <select class="th-input" data-hub-setting="themeMode">
-                            <option value="midnight" ${settings.themeMode === "midnight" ? "selected" : ""}>Midnight Slate (Clássico Escuro)</option>
-                            <option value="obsidian" ${settings.themeMode === "obsidian" ? "selected" : ""}>Obsidian Minimal (#0a0a0a)</option>
+                        <span>Orientação da Dock Tática</span>
+                        <select class="th-input" data-hub-setting="dockPosition">
+                            <option value="bottom" ${settings.dockPosition === "bottom" ? "selected" : ""}>Horizontal — Fundo do ecrã</option>
+                            <option value="top" ${settings.dockPosition === "top" ? "selected" : ""}>Horizontal — Topo do ecrã</option>
+                            <option value="left" ${settings.dockPosition === "left" ? "selected" : ""}>Vertical — Lateral Esquerda</option>
+                            <option value="right" ${settings.dockPosition === "right" ? "selected" : ""}>Vertical — Lateral Direita</option>
                         </select>
                     </label>
                     <label class="th-field">
-                        <span>Posição da Dock Bar</span>
-                        <select class="th-input" data-hub-setting="dockPosition">
-                            <option value="bottom" ${settings.dockPosition === "bottom" ? "selected" : ""}>Fundo do ecrã (estilo moderno)</option>
-                            <option value="top" ${settings.dockPosition === "top" ? "selected" : ""}>Topo do ecrã</option>
+                        <span>Tamanho da Dock Tática</span>
+                        <select class="th-input" data-hub-setting="dockSize">
+                            <option value="sm" ${settings.dockSize === "sm" ? "selected" : ""}>Compacta (discreta)</option>
+                            <option value="md" ${settings.dockSize === "md" ? "selected" : ""}>Padrão (equilibrada)</option>
+                            <option value="lg" ${settings.dockSize === "lg" ? "selected" : ""}>Grande (alta visibilidade)</option>
                         </select>
                     </label>
                     <div class="th-field">
-                        <span>Cor de destaque</span>
+                        <span>Cor de destaque personalizada</span>
                         <div class="th-swatches">
                             ${ACCENT_SWATCHES.map(c => `<button type="button" class="th-swatch ${settings.accentColor === c ? "is-active" : ""}" style="background:${c}" data-hub-action="set-accent" data-color="${c}"></button>`).join("")}
+                        </div>
+                    </div>
+                    <div class="th-field">
+                        <span>Experiência & Coordenação</span>
+                        <div class="th-check-row" style="margin-top:4px">
+                            <label class="th-check">
+                                <input type="checkbox" data-hub-setting="showContextBanner" ${settings.showContextBanner ? "checked" : ""}>
+                                <span>Mostrar aviso discreto de módulos desligados na tela</span>
+                            </label>
+                            <label class="th-check">
+                                <input type="checkbox" data-hub-setting="respectTroopReservations" ${settings.respectTroopReservations ? "checked" : ""}>
+                                <span>Respeitar reservas de tropas entre módulos</span>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -929,7 +1142,7 @@ export class HubShell {
         return `
             <div class="th-panel">
                 <div class="th-panel-title">Exportar / Importar Configurações (Store Completo)</div>
-                <p class="th-help">Inclui todas as definições, modelos A/B/C do Assistente Clandestino, presets de Muralha, planos do Construtor e etiquetas.</p>
+                <p class="th-help">Inclui tema, orientação da Dock, modelos A/B/C do Assistente Clandestino, presets de Muralha, planos do Construtor e etiquetas.</p>
                 <textarea class="th-textarea th-mono" rows="8" data-backup-input>${escapeHtml(Store.exportJson())}</textarea>
                 <div class="th-btn-row">
                     <button type="button" class="th-btn th-btn-primary" data-hub-action="copy-backup">Copiar JSON</button>
@@ -944,11 +1157,12 @@ export class HubShell {
     private renderHelp(): string {
         return `
             <div class="th-panel">
-                <div class="th-panel-title">Tribos Hub — Guia Rápido</div>
-                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem Assistente de Saque oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, ajuste pelo Limite de Fake e atalhos <code>A</code>, <code>B</code>, <code>C</code> na aba Lista.</p>
-                <p class="th-help">• <strong>Relógio ao milissegundo:</strong> sincronizado diretamente com o servidor do jogo no rodapé técnico, usado no Cancel-Snipe, Anti-Snipe e Agendador de Precisão.</p>
-                <p class="th-help">• <strong>Analytics:</strong> guarda histórico de saques, eficiência por aldeia, perdas e evolução de pontos em <code>IndexedDB</code> local.</p>
-                <p class="th-help">• <strong>Loader leve no Tampermonkey:</strong> usa <code>dist/tribos-hub.loader.user.js</code> (~30 linhas) para carregar automaticamente o bundle atualizado a partir do GitHub/jsDelivr.</p>
+                <div class="th-panel-title">${ICONS.sparkles} Tribos Hub — Atalhos & Guia Rápido</div>
+                <p class="th-help">• <strong>Paleta de Comandos (<span class="th-kbd">Ctrl K</span>):</strong> abre a pesquisa instantânea em qualquer ecrã do jogo para saltar para módulos ou executar ações rápidas.</p>
+                <p class="th-help">• <strong>Modo Espreitar (segurar <span class="th-kbd">Alt</span> ou botão Espreitar):</strong> deixa o Hub semitransparente para veres o mapa ou a praça por trás sem fechar o painel.</p>
+                <p class="th-help">• <strong>Fila com Prioridades:</strong> comandos críticos (Cancel-Snipe, Desvio, Agendador ms) passam automaticamente à frente de Farm/Construtor/Mercado.</p>
+                <p class="th-help">• <strong>Livro de Reservas de Tropas:</strong> tropas reservadas para defesas ou OPs ficam protegidas e visíveis na aba <strong>Execução</strong>.</p>
+                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem AS oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, Limite de Fake e atalhos <span class="th-kbd">A</span> <span class="th-kbd">B</span> <span class="th-kbd">C</span>.</p>
             </div>
         `;
     }

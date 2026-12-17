@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.0.1
+// @version      3.1.0
 // @author       Diogo Sobral
 // @description  Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)
 // @downloadURL  https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
@@ -26,47 +26,106 @@
       const style = document.createElement("style");
       style.id = "tribos-hub-styles";
       style.textContent = `
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRIBOS HUB — DESIGN SYSTEM "AEGIS OBSIDIAN" (Original Dark Tactical UI)
+   4-Layer Depth · Forged Gold & Electric Teal · Strictly Tabular Numerals
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes th-pop-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.985); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes th-fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes th-pulse-live {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    50%      { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+}
+
+@keyframes th-pulse-alert {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+    50%      { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+}
+
 #tribos-hub-root,
 #tribos-hub-root * {
     box-sizing: border-box;
-    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
+/* ── THEME 1: AEGIS OBSIDIAN (Signature — Forged Gold + Electric Teal) ── */
 #tribos-hub-root {
-    --th-bg: #0b0f17;
-    --th-surface: #111824;
-    --th-surface-2: #161f2e;
-    --th-surface-3: #1e293b;
-    --th-border: rgba(255, 255, 255, 0.08);
-    --th-border-strong: rgba(255, 255, 255, 0.14);
-    --th-text: #f1f5f9;
-    --th-muted: #94a3b8;
-    --th-dim: #64748b;
-    --th-accent: #2563eb;
-    --th-accent-soft: #38bdf8;
-    --th-green: #22c55e;
+    --th-bg: #07090e;
+    --th-glass: rgba(11, 15, 23, 0.92);
+    --th-surface: #0e131e;
+    --th-surface-2: #141b2a;
+    --th-surface-3: #1c2538;
+    --th-hairline: rgba(255, 255, 255, 0.065);
+    --th-border: rgba(255, 255, 255, 0.085);
+    --th-border-strong: rgba(255, 255, 255, 0.16);
+    --th-text: #f3f6fb;
+    --th-text-2: #cbd5e1;
+    --th-muted: #8b9bb4;
+    --th-dim: #5d6e87;
+
+    --th-accent: #e5a93b;
+    --th-accent-2: #f6ce74;
+    --th-accent-fg: #0b0e14;
+    --th-accent-glow: rgba(229, 169, 59, 0.24);
+    --th-accent-soft: #2dd4bf;
+    --th-teal: #14b8a6;
+
+    --th-green: #10b981;
     --th-amber: #f59e0b;
-    --th-red: #ef4444;
-    --th-purple: #8b5cf6;
-    --th-wood: #c08a4e;
-    --th-clay: #d06a45;
-    --th-iron: #9fb0c4;
+    --th-red: #f43f5e;
+    --th-purple: #a78bfa;
+    --th-wood: #d29756;
+    --th-clay: #de7550;
+    --th-iron: #a8bbd0;
+
+    --th-radius: 14px;
+    --th-shadow-xl: 0 32px 90px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 999990;
     color: var(--th-text);
     font-size: 13px;
-    line-height: 1.4;
+    line-height: 1.42;
 }
 
-#tribos-hub-root[data-theme="obsidian"] {
-    --th-bg: #0a0a0a;
-    --th-surface: #111111;
-    --th-surface-2: #171717;
-    --th-surface-3: #222222;
-    --th-border: #262626;
-    --th-border-strong: #3a3a3a;
+/* ── THEME 2: CARBON TEAL (Minimal Graphite + Electric Teal) ── */
+#tribos-hub-root[data-theme="carbon"] {
+    --th-bg: #080a0d;
+    --th-glass: rgba(11, 14, 18, 0.93);
+    --th-surface: #0f1318;
+    --th-surface-2: #161b22;
+    --th-surface-3: #202731;
+    --th-accent: #14b8a6;
+    --th-accent-2: #2dd4bf;
+    --th-accent-fg: #041514;
+    --th-accent-glow: rgba(20, 184, 166, 0.28);
+    --th-accent-soft: #38bdf8;
+}
+
+/* ── THEME 3: CRIMSON FORGE (Volcanic Slate + Forged Crimson) ── */
+#tribos-hub-root[data-theme="crimson"] {
+    --th-bg: #09070a;
+    --th-glass: rgba(16, 11, 15, 0.93);
+    --th-surface: #140f15;
+    --th-surface-2: #1c151e;
+    --th-surface-3: #271e2a;
+    --th-accent: #f43f5e;
+    --th-accent-2: #fb7185;
+    --th-accent-fg: #ffffff;
+    --th-accent-glow: rgba(244, 63, 94, 0.28);
+    --th-accent-soft: #f59e0b;
 }
 
 #tribos-hub-root svg {
@@ -87,52 +146,106 @@
     object-fit: contain;
 }
 
-/* ══════════ FLOATING DOCK BAR (Inferior/Superior) ══════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   TACTICAL FLOATING DOCK (Bottom / Top / Left / Right + SVG Progress Rings)
+   ═══════════════════════════════════════════════════════════════════════════ */
 .th-dock {
     pointer-events: auto;
     position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px 5px 6px;
-    border-radius: 14px;
-    background: rgba(13, 18, 28, 0.94);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    gap: 6px;
+    padding: 6px 10px 6px 7px;
+    border-radius: 16px;
+    background: var(--th-glass);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--th-border-strong);
+    box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 var(--th-hairline);
     z-index: 999997;
-    max-width: calc(100vw - 24px);
-    transition: all 0.2s ease;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    --th-dock-btn-size: 36px;
 }
 
-.th-dock.th-dock-top { top: 10px; }
-.th-dock.th-dock-bottom { bottom: 48px; }
+.th-dock.th-dock-sm { --th-dock-btn-size: 31px; padding: 4px 8px 4px 5px; gap: 4px; border-radius: 13px; }
+.th-dock.th-dock-lg { --th-dock-btn-size: 42px; padding: 7px 12px 7px 8px; gap: 7px; border-radius: 18px; }
+
+/* Horizontal positions */
+.th-dock.th-dock-bottom {
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+}
+.th-dock.th-dock-top {
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+}
+
+/* Vertical positions */
+.th-dock.th-dock-left,
+.th-dock.th-dock-right {
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    padding: 7px 6px 10px;
+    max-height: calc(100vh - 28px);
+}
+.th-dock.th-dock-left { left: 12px; }
+.th-dock.th-dock-right { right: 12px; }
+
+.th-dock.th-dock-left .th-dock-divider,
+.th-dock.th-dock-right .th-dock-divider {
+    width: 22px;
+    height: 1px;
+    margin: 2px 0;
+}
+.th-dock.th-dock-left .th-dock-items,
+.th-dock.th-dock-right .th-dock-items {
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+    padding: 0 2px;
+}
 
 .th-dock-brand {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1.5px solid var(--th-green);
-    background: linear-gradient(135deg, var(--th-accent), #0f172a);
-    color: #fff;
+    width: var(--th-dock-btn-size);
+    height: var(--th-dock-btn-size);
+    border-radius: 11px;
+    border: 1.5px solid var(--th-accent);
+    background: linear-gradient(145deg, var(--th-accent), #8b5a12);
+    color: var(--th-accent-fg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    transition: transform 0.15s ease;
+    box-shadow: 0 0 18px var(--th-accent-glow);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    flex-shrink: 0;
 }
-.th-dock-brand:hover { transform: scale(1.06); }
-.th-dock-brand.is-paused { border-color: var(--th-amber); }
-.th-dock-brand.is-alert { border-color: var(--th-red); box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
+.th-dock-brand:hover { transform: scale(1.08); box-shadow: 0 0 24px var(--th-accent-glow); }
+.th-dock-brand.is-paused {
+    border-color: var(--th-amber);
+    background: linear-gradient(145deg, #b45309, #451a03);
+    color: #fef3c7;
+}
+.th-dock-brand.is-alert {
+    border-color: var(--th-red);
+    background: linear-gradient(145deg, #e11d48, #4c0519);
+    color: #fff;
+    animation: th-pulse-alert 1.5s infinite;
+}
 
 .th-dock-divider {
     width: 1px;
-    height: 20px;
-    background: var(--th-border);
+    height: 22px;
+    background: var(--th-border-strong);
     margin: 0 2px;
+    flex-shrink: 0;
 }
 
 .th-dock-items {
@@ -141,49 +254,80 @@
     gap: 5px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 2px 0;
+    padding: 3px 1px;
 }
 .th-dock-items::-webkit-scrollbar { display: none; }
 
 .th-dock-btn {
     position: relative;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: var(--th-dock-btn-size);
+    height: var(--th-dock-btn-size);
+    border-radius: 11px;
     border: 1px solid transparent;
-    background: transparent;
-    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--th-muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    transition: all 0.15s ease;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     flex-shrink: 0;
 }
 .th-dock-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--th-border-strong);
     color: #fff;
+    transform: translateY(-2px);
 }
+.th-dock.th-dock-left .th-dock-btn:hover,
+.th-dock.th-dock-right .th-dock-btn:hover { transform: scale(1.07); }
+
 .th-dock-btn.is-current {
-    background: var(--th-accent);
-    color: #fff;
-    border-color: rgba(56, 189, 248, 0.55);
-    box-shadow: 0 0 16px rgba(37, 99, 235, 0.5);
+    background: linear-gradient(145deg, var(--th-accent), color-mix(in srgb, var(--th-accent) 72%, #000));
+    color: var(--th-accent-fg);
+    border-color: var(--th-accent-2);
+    box-shadow: 0 0 18px var(--th-accent-glow);
 }
 .th-dock-btn.is-enabled:not(.is-current) {
-    color: #e2e8f0;
-    background: rgba(255, 255, 255, 0.05);
+    color: var(--th-text);
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.08);
 }
 .th-dock-btn.is-running:not(.is-current) {
-    border-color: rgba(34, 197, 94, 0.5);
+    border-color: rgba(16, 185, 129, 0.55);
     color: #fff;
+    background: rgba(16, 185, 129, 0.12);
 }
 .th-dock-btn.is-alert {
     border-color: var(--th-red);
-    background: rgba(220, 38, 38, 0.35);
+    background: rgba(244, 63, 94, 0.25);
     color: #fff;
+    animation: th-pulse-alert 1.6s infinite;
 }
+
+/* SVG Circular Progress Ring around active Dock icons */
+.th-dock-ring {
+    position: absolute;
+    inset: -2px;
+    width: calc(100% + 4px) !important;
+    height: calc(100% + 4px) !important;
+    pointer-events: none;
+    transform: rotate(-90deg);
+}
+.th-dock-ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 2;
+}
+.th-dock-ring-fg {
+    fill: none;
+    stroke: var(--th-accent-soft);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s linear;
+}
+.th-dock-btn.is-current .th-dock-ring-fg { stroke: var(--th-accent-fg); }
 
 .th-dock-dot {
     position: absolute;
@@ -193,39 +337,45 @@
     height: 6px;
     border-radius: 50%;
     background: var(--th-green);
+    animation: th-pulse-live 2s infinite;
 }
 
 .th-dock-badge {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 16px;
-    height: 16px;
+    top: -5px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
     padding: 0 4px;
     border-radius: 999px;
-    background: var(--th-amber);
-    color: #0b0f17;
+    background: var(--th-accent);
+    color: var(--th-accent-fg);
+    border: 1.5px solid var(--th-bg);
     font-size: 9.5px;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
-.th-dock-btn.is-alert .th-dock-badge { background: #ef4444; color: #fff; }
+.th-dock-btn.is-alert .th-dock-badge { background: var(--th-red); color: #fff; }
 
 .th-dock-timer {
     position: absolute;
-    bottom: -5px;
+    bottom: -6px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 1px 4px;
+    padding: 1px 5px;
     border-radius: 999px;
-    background: #052e16;
-    border: 1px solid var(--th-green);
-    color: #bbf7d0;
+    background: #06221c;
+    border: 1px solid rgba(45, 212, 191, 0.7);
+    color: #99f6e4;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 8.5px;
     font-weight: 700;
     white-space: nowrap;
+    letter-spacing: -0.02em;
 }
 
 .th-dock-toggle {
@@ -239,38 +389,110 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    flex-shrink: 0;
 }
-.th-dock-toggle:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.th-dock-toggle:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
 
-/* ══════════ MAIN HUB WINDOW (Fase 2 — Screenshot Layout) ══════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   IN-PAGE CONTEXTUAL BANNER (Discreet floating pill for disabled screen tools)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.th-context-strip {
+    pointer-events: auto;
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px 7px 12px;
+    border-radius: 12px;
+    background: var(--th-glass);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--th-border-strong);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--th-hairline);
+    color: var(--th-text-2);
+    font-size: 11.5px;
+    z-index: 999994;
+    animation: th-fade-up 0.2s ease;
+    max-width: min(460px, calc(100vw - 24px));
+}
+.th-context-strip.is-hidden { display: none; }
+.th-context-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--th-accent);
+    box-shadow: 0 0 8px var(--th-accent-glow);
+    flex-shrink: 0;
+}
+.th-context-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.th-context-label strong { color: #fff; font-weight: 700; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAIN HUB COMMAND WINDOW (Aegis Obsidian Shell + Peek Mode)
+   ═══════════════════════════════════════════════════════════════════════════ */
 .th-window {
     pointer-events: auto;
     position: fixed;
-    top: 24px;
+    top: 22px;
     left: 50%;
     transform: translateX(-50%);
-    width: 1120px;
-    max-width: calc(100vw - 24px);
-    height: calc(100vh - 110px);
+    width: 1160px;
+    max-width: calc(100vw - 28px);
+    height: calc(100vh - 96px);
     min-height: 520px;
-    background: var(--th-bg);
+    background: var(--th-glass);
+    backdrop-filter: blur(24px) saturate(145%);
     border: 1px solid var(--th-border-strong);
-    border-radius: 14px;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+    border-radius: var(--th-radius);
+    box-shadow: var(--th-shadow-xl), inset 0 1px 0 var(--th-hairline);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     z-index: 999995;
+    animation: th-pop-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.16s ease, filter 0.16s ease;
+}
+
+/* Subtle forged top accent edge */
+.th-window::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--th-accent), var(--th-accent-soft), transparent);
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: 3;
 }
 
 .th-window.is-maximized {
     top: 10px;
     width: calc(100vw - 20px);
     height: calc(100vh - 20px);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .th-window.is-hidden { display: none; }
+
+/* Peek Mode — lets player inspect map/game underneath without closing Hub */
+.th-window.is-peeking {
+    opacity: 0.14 !important;
+    backdrop-filter: none !important;
+    pointer-events: none !important;
+}
+.th-window.is-peeking .th-peek-btn {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    background: var(--th-accent) !important;
+    color: var(--th-accent-fg) !important;
+}
 
 .th-shell-body {
     flex: 1;
@@ -279,15 +501,15 @@
     overflow: hidden;
 }
 
-/* ── SIDEBAR ── */
+/* ── SIDEBAR (Command Rail) ── */
 .th-sidebar {
-    width: 240px;
-    background: var(--th-surface);
+    width: 248px;
+    background: linear-gradient(180deg, rgba(14, 19, 30, 0.94) 0%, rgba(9, 12, 19, 0.97) 100%);
     border-right: 1px solid var(--th-border);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    transition: width 0.2s ease;
+    transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .th-sidebar.is-collapsed { width: 64px; }
 
@@ -296,35 +518,54 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 12px 12px 8px;
+    padding: 13px 12px 9px;
 }
-.th-sb-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.th-sb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .th-sb-logo {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, var(--th-accent), #1d4ed8);
-    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, var(--th-accent), #8b5a12);
+    color: var(--th-accent-fg);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 16px var(--th-accent-glow);
 }
-.th-sb-title { font-weight: 700; font-size: 13.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.th-sb-sub { font-size: 11px; color: var(--th-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-sb-title {
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.015em;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.th-sb-sub {
+    font-size: 11px;
+    color: var(--th-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
-.th-sb-search { padding: 0 10px 8px; }
+.th-sb-search { padding: 0 10px 9px; }
 .th-search-box {
     display: flex;
     align-items: center;
     gap: 7px;
     padding: 6px 9px;
-    border-radius: 8px;
-    background: var(--th-bg);
+    border-radius: 9px;
+    background: rgba(5, 7, 12, 0.68);
     border: 1px solid var(--th-border);
     color: var(--th-muted);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
-.th-search-box:focus-within { border-color: var(--th-accent-soft); }
+.th-search-box:focus-within {
+    border-color: var(--th-accent);
+    box-shadow: 0 0 0 2px var(--th-accent-glow);
+}
 .th-search-box input {
     flex: 1;
     min-width: 0;
@@ -335,12 +576,15 @@
     font-size: 12px;
 }
 .th-kbd {
+    font-family: "JetBrains Mono", Consolas, monospace;
     font-size: 9.5px;
+    font-weight: 700;
     padding: 2px 5px;
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--th-surface-2);
     color: var(--th-muted);
     border: 1px solid var(--th-border);
+    white-space: nowrap;
 }
 
 .th-sb-nav-grid {
@@ -355,60 +599,85 @@
     align-items: center;
     gap: 6px;
     padding: 7px 9px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: 1px solid transparent;
-    background: var(--th-surface-2);
-    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--th-text-2);
     font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     text-align: left;
-    transition: all 0.14s ease;
+    transition: all 0.15s ease;
 }
-.th-nav-pill:hover { background: var(--th-surface-3); color: #fff; }
-.th-nav-pill.is-active { background: var(--th-accent); color: #fff; }
+.th-nav-pill:hover {
+    background: var(--th-surface-3);
+    border-color: var(--th-border);
+    color: #fff;
+}
+.th-nav-pill.is-active {
+    background: linear-gradient(135deg, var(--th-accent), color-mix(in srgb, var(--th-accent) 78%, #000));
+    color: var(--th-accent-fg);
+    font-weight: 700;
+    box-shadow: 0 4px 14px var(--th-accent-glow);
+}
 .th-nav-pill svg { width: 14px; height: 14px; }
 
 .th-sb-scroll { flex: 1; overflow-y: auto; padding: 8px; }
 .th-sb-scroll::-webkit-scrollbar { width: 5px; }
-.th-sb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+.th-sb-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 99px; }
 
 .th-sb-cat {
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 9.5px;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.09em;
     color: var(--th-dim);
-    padding: 8px 7px 4px;
+    padding: 10px 8px 4px;
 }
 
 .th-sb-tool {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     padding: 6px 8px;
-    border-radius: 8px;
-    border: none;
+    border-radius: 9px;
+    border: 1px solid transparent;
     background: transparent;
-    color: #cbd5e1;
+    color: var(--th-text-2);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     text-align: left;
     margin-bottom: 2px;
+    transition: all 0.14s ease;
 }
-.th-sb-tool:hover { background: var(--th-surface-2); color: #fff; }
-.th-sb-tool.is-active { background: rgba(37, 99, 235, 0.2); color: #fff; font-weight: 600; }
+.th-sb-tool:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.th-sb-tool.is-active {
+    background: linear-gradient(90deg, rgba(229, 169, 59, 0.16), rgba(229, 169, 59, 0.04));
+    border-color: rgba(229, 169, 59, 0.34);
+    color: #fff;
+    font-weight: 700;
+}
+#tribos-hub-root[data-theme="carbon"] .th-sb-tool.is-active {
+    background: linear-gradient(90deg, rgba(20, 184, 166, 0.18), rgba(20, 184, 166, 0.04));
+    border-color: rgba(45, 212, 191, 0.36);
+}
+#tribos-hub-root[data-theme="crimson"] .th-sb-tool.is-active {
+    background: linear-gradient(90deg, rgba(244, 63, 94, 0.2), rgba(244, 63, 94, 0.04));
+    border-color: rgba(251, 113, 133, 0.38);
+}
+
 .th-sb-tool-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .th-sb-tool-icon svg { width: 12px; height: 12px; }
 .th-sb-tool-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -435,15 +704,21 @@
     align-items: center;
     gap: 3px;
     padding: 6px 3px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: 1px solid transparent;
-    background: var(--th-surface-2);
+    background: rgba(255, 255, 255, 0.03);
     color: var(--th-muted);
     font-size: 10.5px;
     font-weight: 600;
     cursor: pointer;
+    transition: all 0.14s ease;
 }
-.th-footer-btn:hover, .th-footer-btn.is-active { color: #fff; background: var(--th-surface-3); border-color: var(--th-border-strong); }
+.th-footer-btn:hover,
+.th-footer-btn.is-active {
+    color: #fff;
+    background: var(--th-surface-3);
+    border-color: var(--th-border-strong);
+}
 
 .th-sidebar.is-collapsed .th-sb-title,
 .th-sidebar.is-collapsed .th-sb-sub,
@@ -463,7 +738,13 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: var(--th-bg);
+    background: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(229, 169, 59, 0.06), transparent 65%), var(--th-bg);
+}
+#tribos-hub-root[data-theme="carbon"] .th-main {
+    background: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(20, 184, 166, 0.07), transparent 65%), var(--th-bg);
+}
+#tribos-hub-root[data-theme="crimson"] .th-main {
+    background: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(244, 63, 94, 0.07), transparent 65%), var(--th-bg);
 }
 
 .th-topbar {
@@ -474,38 +755,59 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: var(--th-surface);
+    background: rgba(12, 16, 25, 0.85);
     cursor: move;
     user-select: none;
     flex-shrink: 0;
 }
-.th-topbar-left, .th-topbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.th-topbar-left, .th-topbar-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
 
 .th-status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+    gap: 7px;
+    padding: 4px 11px;
     border-radius: 999px;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.3);
-    color: #4ade80;
+    background: rgba(16, 185, 129, 0.11);
+    border: 1px solid rgba(16, 185, 129, 0.34);
+    color: #34d399;
     font-size: 11.5px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
 }
-.th-status-pill.is-paused { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); color: #fbbf24; }
-.th-status-pill.is-alert { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
+.th-status-pill.is-paused { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.36); color: #fbbf24; }
+.th-status-pill.is-alert { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+
+.th-cmd-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--th-border-strong);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--th-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.th-cmd-trigger:hover {
+    color: #fff;
+    border-color: var(--th-accent);
+    background: rgba(255, 255, 255, 0.07);
+}
+.th-cmd-trigger svg { width: 13px; height: 13px; }
 
 .th-content {
     flex: 1;
     overflow-y: auto;
-    padding: 16px 18px 28px;
+    padding: 16px 20px 28px;
 }
 .th-content::-webkit-scrollbar { width: 6px; }
-.th-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+.th-content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.13); border-radius: 99px; }
 
-/* ── MODULE LIVE STATUS BAR (Screenshot Top Bar) ── */
+/* ── MODULE HEADER & LIVE TELEMETRY STRIP ── */
 .th-mod-titlebar {
     display: flex;
     align-items: center;
@@ -513,8 +815,8 @@
     gap: 10px;
     margin-bottom: 10px;
 }
-.th-mod-title-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.th-mod-title { font-size: 16px; font-weight: 700; color: #fff; }
+.th-mod-title-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.th-mod-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
 .th-mod-sub { font-size: 11.5px; color: var(--th-muted); }
 
 .th-mod-statusbar {
@@ -523,10 +825,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 13px;
-    border-radius: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
+    box-shadow: inset 0 1px 0 var(--th-hairline);
     margin-bottom: 10px;
 }
 .th-mod-status-left {
@@ -546,7 +849,7 @@
     align-items: center;
     gap: 4px;
     font-size: 11.5px;
-    color: #4ade80;
+    color: var(--th-accent-soft);
     white-space: nowrap;
 }
 .th-saved-label svg { width: 13px; height: 13px; }
@@ -554,33 +857,36 @@
 .th-info-strip {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--th-border);
-    color: var(--th-muted);
+    gap: 9px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    background: rgba(45, 212, 191, 0.045);
+    border: 1px solid rgba(45, 212, 191, 0.16);
+    color: var(--th-text-2);
     font-size: 11.5px;
     margin-bottom: 14px;
 }
+.th-info-strip svg { color: var(--th-accent-soft); margin-top: 1px; }
 
-/* ── MODULE SUB-TABS LAYOUT (Como enviar | Rodada | Lista | Atividade) ── */
-.th-mod-split {
-    display: grid;
-    grid-template-columns: 158px 1fr;
-    gap: 14px;
-    align-items: start;
-}
-.th-subnav {
+/* ── MODULE HORIZONTAL SEGMENTED SUB-TABS (Full Width Content!) ── */
+.th-subtabs-bar {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.th-subnav-btn {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 11px;
+    background: rgba(5, 7, 12, 0.55);
+    border: 1px solid var(--th-border);
+    margin-bottom: 14px;
+    width: fit-content;
+    max-width: 100%;
+}
+.th-subtab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
     border-radius: 8px;
     border: 1px solid transparent;
     background: transparent;
@@ -588,52 +894,155 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    text-align: left;
-    transition: all 0.14s ease;
+    transition: all 0.15s ease;
 }
-.th-subnav-btn:hover { background: var(--th-surface); color: #fff; }
-.th-subnav-btn.is-active {
+.th-subtab-pill:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+.th-subtab-pill.is-active {
     background: var(--th-surface-2);
-    border-color: var(--th-border-strong);
+    border-color: rgba(229, 169, 59, 0.35);
     color: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--th-hairline);
 }
-.th-subnav-btn.is-active svg { color: var(--th-accent-soft); }
+.th-subtab-pill.is-active svg { color: var(--th-accent); }
 .th-subnav-badge {
-    margin-left: auto;
-    font-size: 10.5px;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 10px;
+    font-weight: 700;
     padding: 1px 6px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    color: #cbd5e1;
+    color: var(--th-text-2);
 }
+.th-subtab-pill.is-active .th-subnav-badge {
+    background: var(--th-accent-glow);
+    color: var(--th-accent-2);
+}
+
+/* Legacy split layout compatibility */
+.th-mod-split { display: grid; grid-template-columns: 164px 1fr; gap: 14px; align-items: start; }
+.th-subnav { display: flex; flex-direction: column; gap: 4px; }
+.th-subnav-btn {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: 9px; border: 1px solid transparent; background: transparent;
+    color: var(--th-muted); font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
+}
+.th-subnav-btn:hover { background: var(--th-surface); color: #fff; }
+.th-subnav-btn.is-active { background: var(--th-surface-2); border-color: var(--th-border-strong); color: #fff; }
 .th-mod-pane { min-width: 0; }
 
-/* ── MODE CARDS & MODEL PILLS (Clandestine Farm Screenshot) ── */
-.th-mode-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
+/* ── COMMAND PALETTE (Ctrl+K Spotlight) ── */
+.th-cmd-backdrop {
+    pointer-events: auto;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 10, 0.68);
+    backdrop-filter: blur(8px);
+    z-index: 999998;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: min(14vh, 110px);
 }
+.th-cmd-backdrop.is-hidden { display: none; }
+.th-cmd-modal {
+    width: 560px;
+    max-width: calc(100vw - 24px);
+    background: #0d121d;
+    border: 1px solid var(--th-border-strong);
+    border-radius: 15px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(229, 169, 59, 0.18);
+    overflow: hidden;
+    animation: th-fade-up 0.14s ease;
+}
+.th-cmd-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--th-border);
+    color: var(--th-accent);
+}
+.th-cmd-head input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+}
+.th-cmd-list {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 6px;
+}
+.th-cmd-group {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--th-dim);
+    padding: 8px 10px 4px;
+}
+.th-cmd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--th-text-2);
+    font-size: 12.5px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.1s ease;
+}
+.th-cmd-item:hover,
+.th-cmd-item.is-selected {
+    background: var(--th-surface-2);
+    border-color: rgba(229, 169, 59, 0.32);
+    color: #fff;
+}
+.th-cmd-item-sub {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--th-muted);
+}
+.th-cmd-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-top: 1px solid var(--th-border);
+    background: rgba(5, 7, 12, 0.6);
+    color: var(--th-dim);
+    font-size: 10.5px;
+}
+
+/* ── MODE CARDS & MODEL PILLS ── */
+.th-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .th-mode-card {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 13px 14px;
-    border-radius: 10px;
+    padding: 13px 15px;
+    border-radius: 12px;
     border: 1px solid var(--th-border);
     background: var(--th-surface);
     color: var(--th-text);
     text-align: left;
     cursor: pointer;
-    transition: all 0.15s ease;
-    position: relative;
+    transition: all 0.16s ease;
+    box-shadow: inset 0 1px 0 var(--th-hairline);
 }
-.th-mode-card:hover { border-color: var(--th-border-strong); }
+.th-mode-card:hover { border-color: var(--th-border-strong); background: var(--th-surface-2); }
 .th-mode-card.is-selected {
-    border-color: var(--th-accent-soft);
-    background: rgba(37, 99, 235, 0.1);
-    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    border-color: var(--th-accent);
+    background: linear-gradient(135deg, rgba(229, 169, 59, 0.12), rgba(14, 19, 30, 0.95));
+    box-shadow: 0 0 0 1px var(--th-accent-glow), inset 0 1px 0 rgba(246, 206, 116, 0.25);
 }
 .th-mode-badges { display: inline-flex; gap: 4px; flex-shrink: 0; }
 .th-mode-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -642,16 +1051,16 @@
 .th-in-use {
     font-size: 10.5px;
     font-weight: 700;
-    color: var(--th-accent-soft);
-    padding: 2px 7px;
+    color: var(--th-accent-2);
+    padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.12);
+    background: var(--th-accent-glow);
     white-space: nowrap;
 }
 
 .th-model-pill {
-    width: 22px;
-    height: 22px;
+    width: 23px;
+    height: 23px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
@@ -661,76 +1070,61 @@
     color: #fff;
     flex-shrink: 0;
 }
-.th-model-pill.is-a { background: #16a34a; }
-.th-model-pill.is-b { background: #0284c7; }
-.th-model-pill.is-c { background: #ea580c; }
-.th-model-pill.is-s { background: #e11d48; }
+.th-model-pill.is-a { background: #10b981; }
+.th-model-pill.is-b { background: #0ea5e9; }
+.th-model-pill.is-c { background: #f59e0b; color: #090d14; }
+.th-model-pill.is-s { background: #f43f5e; }
 
 .th-unit-input {
-    width: 56px;
+    width: 58px;
     padding: 5px 6px;
-    border-radius: 6px;
+    border-radius: 7px;
     border: 1px solid var(--th-border-strong);
-    background: var(--th-bg);
+    background: rgba(5, 7, 12, 0.72);
     color: #fff;
     text-align: center;
     font-size: 12px;
     font-family: "JetBrains Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
 }
-.th-unit-input:focus { outline: none; border-color: var(--th-accent-soft); }
+.th-unit-input:focus { outline: none; border-color: var(--th-accent); box-shadow: 0 0 0 2px var(--th-accent-glow); }
 
 .th-divider { height: 1px; background: var(--th-border); margin: 14px 0; }
-
-.th-comp-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 16px;
-}
+.th-comp-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
 .th-comp-col { display: flex; flex-direction: column; gap: 11px; }
 .th-inline-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-.th-inline-field { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #e2e8f0; }
-.th-inline-toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 12.5px; color: #e2e8f0; cursor: pointer; }
+.th-inline-field { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--th-text-2); }
+.th-inline-toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--th-text-2); cursor: pointer; }
 
-.th-c-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 4px;
-}
+.th-c-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; }
 .th-unit-toggles { display: inline-flex; gap: 5px; }
 .th-unit-toggle {
     width: 30px;
     height: 30px;
-    border-radius: 7px;
+    border-radius: 8px;
     border: 1px solid var(--th-border);
-    background: var(--th-bg);
+    background: rgba(5, 7, 12, 0.65);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    opacity: 0.45;
+    opacity: 0.42;
     transition: all 0.14s ease;
 }
-.th-unit-toggle.is-active {
-    opacity: 1;
-    border-color: var(--th-accent-soft);
-    background: rgba(37, 99, 235, 0.18);
-}
+.th-unit-toggle.is-active { opacity: 1; border-color: var(--th-accent); background: var(--th-accent-glow); }
 
-.th-feature-row-panel { padding: 13px 15px; }
+.th-feature-row-panel { padding: 14px 16px; }
 .th-feature-head { display: flex; align-items: center; gap: 12px; }
 .th-feature-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: var(--th-surface-2);
     border: 1px solid var(--th-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--th-muted);
+    color: var(--th-accent);
     flex-shrink: 0;
 }
 .th-feature-body { flex: 1; min-width: 0; }
@@ -748,19 +1142,21 @@
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
 }
-.th-abc-btn.is-a { background: #16a34a; }
-.th-abc-btn.is-b { background: #0284c7; }
-.th-abc-btn.is-c { background: #ea580c; }
-.th-abc-btn.is-del { background: #334155; color: #cbd5e1; }
-.th-row-dim { opacity: 0.5; }
+.th-abc-btn:hover { transform: scale(1.08); filter: brightness(1.1); }
+.th-abc-btn.is-a { background: #10b981; }
+.th-abc-btn.is-b { background: #0ea5e9; }
+.th-abc-btn.is-c { background: #f59e0b; color: #0b0e14; }
+.th-abc-btn.is-del { background: #263143; color: #cbd5e1; }
+.th-row-dim { opacity: 0.45; }
 
-/* ── FIXED TECHNICAL FOOTER (Screenshot Bottom Bar) ── */
+/* ── FIXED TECHNICAL FOOTER ── */
 .th-tech-footer {
-    height: 38px;
+    height: 40px;
     padding: 0 14px;
     border-top: 1px solid var(--th-border);
-    background: #090d14;
+    background: rgba(6, 8, 13, 0.96);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -768,51 +1164,58 @@
     flex-shrink: 0;
     font-size: 11.5px;
 }
-.th-footer-left { display: flex; align-items: center; gap: 8px; color: var(--th-muted); }
-.th-footer-left strong { color: #e2e8f0; }
-.th-footer-right { display: flex; align-items: center; gap: 14px; }
+.th-footer-left { display: flex; align-items: center; gap: 8px; color: var(--th-muted); min-width: 0; }
+.th-footer-left strong { color: var(--th-text); }
+.th-footer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--th-border);
+    font-size: 10.5px;
+    color: var(--th-muted);
+}
+.th-footer-right { display: flex; align-items: center; gap: 12px; }
 .th-browser-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 11px;
-    border-radius: 7px;
-    border: none;
-    background: #38bdf8;
-    color: #082f49;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(45, 212, 191, 0.4);
+    background: rgba(20, 184, 166, 0.16);
+    color: #99f6e4;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    transition: all 0.15s ease;
 }
-.th-browser-btn:hover { filter: brightness(1.08); }
+.th-browser-btn:hover { background: rgba(20, 184, 166, 0.28); color: #fff; }
 .th-browser-btn svg { width: 13px; height: 13px; }
 .th-server-clock {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: rgba(5, 7, 12, 0.8);
+    border: 1px solid var(--th-border);
     color: var(--th-muted);
 }
+.th-server-clock svg { width: 13px; height: 13px; color: var(--th-accent-soft); }
 .th-server-clock strong {
-    color: #f8fafc;
+    color: var(--th-accent-soft);
     font-size: 12.5px;
     letter-spacing: 0.03em;
 }
 
 /* ── ANALYTICS CHARTS & GRIDS ── */
-.th-analytics-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 12px;
-}
+.th-analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .th-svg-chart { width: 100%; height: 155px; display: block; }
-.th-chart-empty {
-    padding: 28px 12px;
-    text-align: center;
-    color: var(--th-dim);
-    font-size: 12px;
-}
+.th-chart-empty { padding: 28px 12px; text-align: center; color: var(--th-dim); font-size: 12px; }
 .th-donut-wrap { display: flex; align-items: center; gap: 18px; }
 .th-donut-svg { width: 120px; height: 120px; flex-shrink: 0; }
 .th-donut-legend { flex: 1; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
@@ -820,10 +1223,10 @@
 .th-legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .th-legend-name { flex: 1; color: var(--th-muted); }
 
-/* ── STANDARD SHARED COMPONENTS ── */
+/* ── SHARED PREMIUM COMPONENTS ── */
 .th-icon-btn {
-    width: 28px;
-    height: 28px;
+    width: 29px;
+    height: 29px;
     border-radius: 8px;
     border: 1px solid transparent;
     background: transparent;
@@ -833,6 +1236,7 @@
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    transition: all 0.14s ease;
 }
 .th-icon-btn:hover { background: var(--th-surface-2); color: #fff; border-color: var(--th-border); }
 
@@ -841,30 +1245,37 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
     border: 1px solid var(--th-border);
     background: var(--th-surface);
-    color: #cbd5e1;
+    color: var(--th-text-2);
     font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
+    transition: all 0.14s ease;
 }
 .th-chip:hover { border-color: var(--th-border-strong); color: #fff; }
-.th-chip.is-active { background: var(--th-surface-3); border-color: var(--th-accent-soft); color: #fff; }
-.th-chip-count { font-size: 10.5px; color: var(--th-muted); }
+.th-chip.is-active {
+    background: var(--th-surface-2);
+    border-color: var(--th-accent);
+    color: #fff;
+    box-shadow: 0 0 0 1px var(--th-accent-glow);
+}
+.th-chip-count { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10px; color: var(--th-muted); }
 
 .th-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 13px;
-    border-radius: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
+    box-shadow: inset 0 1px 0 var(--th-hairline);
     margin-bottom: 12px;
-    color: #cbd5e1;
+    color: var(--th-text-2);
     font-size: 12px;
 }
 
@@ -872,222 +1283,308 @@
 .th-kpi-card {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 12px 13px;
-    border-radius: 11px;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 12px;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
+    box-shadow: inset 0 1px 0 var(--th-hairline);
+    transition: border-color 0.16s ease, transform 0.16s ease;
 }
+.th-kpi-card:hover { border-color: var(--th-border-strong); transform: translateY(-1px); }
 .th-kpi-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-.th-kpi-val { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.15; }
+.th-kpi-val { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .th-kpi-label { font-size: 11px; color: var(--th-muted); }
 
-.th-section-label { font-size: 11.5px; font-weight: 700; color: var(--th-muted); margin: 12px 0 7px; }
+.th-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--th-muted);
+    margin: 14px 0 7px;
+}
 .th-tool-list {
     display: flex;
     flex-direction: column;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    border-radius: 12px;
+    border-radius: 13px;
     overflow: hidden;
+    box-shadow: inset 0 1px 0 var(--th-hairline);
 }
 .th-tool-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 13px;
+    gap: 11px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--th-border);
+    transition: background 0.13s ease;
 }
 .th-tool-row:last-child { border-bottom: none; }
-.th-tool-row:hover { background: rgba(255, 255, 255, 0.025); }
+.th-tool-row:hover { background: rgba(255, 255, 255, 0.03); }
 .th-tool-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 .th-tool-info { flex: 1 1 200px; min-width: 0; cursor: pointer; }
 .th-tool-name { font-weight: 700; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-tool-desc { font-size: 11.5px; color: var(--th-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-screen-tag {
-    font-size: 11px;
+    font-size: 10.5px;
+    font-weight: 600;
     color: var(--th-muted);
     white-space: nowrap;
-    max-width: 140px;
+    max-width: 145px;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--th-border);
     flex-shrink: 0;
 }
 .th-run-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
-    background: rgba(148, 163, 184, 0.12);
+    background: rgba(148, 163, 184, 0.1);
     color: var(--th-muted);
     flex-shrink: 0;
 }
-.th-run-pill.is-running { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
-.th-run-pill.is-armed { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+.th-run-pill.is-running { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); }
+.th-run-pill.is-armed { background: rgba(229, 169, 59, 0.14); color: var(--th-accent-2); border: 1px solid rgba(229, 169, 59, 0.26); }
 .th-row-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-.th-switch { position: relative; display: inline-block; width: 38px; height: 21px; cursor: pointer; flex-shrink: 0; }
+/* Tactile Spring Switch */
+.th-switch { position: relative; display: inline-block; width: 40px; height: 22px; cursor: pointer; flex-shrink: 0; }
 .th-switch input { opacity: 0; width: 0; height: 0; }
-.th-slider { position: absolute; inset: 0; background: #334155; border-radius: 999px; transition: 0.2s; }
+.th-slider {
+    position: absolute;
+    inset: 0;
+    background: #222d40;
+    border: 1px solid var(--th-border-strong);
+    border-radius: 999px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
 .th-slider::before {
     content: "";
     position: absolute;
     height: 15px;
     width: 15px;
     left: 3px;
-    bottom: 3px;
-    background: #fff;
+    bottom: 2.5px;
+    background: #e2e8f0;
     border-radius: 50%;
-    transition: 0.2s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
 }
-.th-switch input:checked + .th-slider { background: var(--th-green); }
-.th-switch input:checked + .th-slider::before { transform: translateX(17px); }
+.th-switch input:checked + .th-slider {
+    background: var(--th-green);
+    border-color: rgba(52, 211, 153, 0.6);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+.th-switch input:checked + .th-slider::before { transform: translateX(18px); background: #fff; }
 
 .th-panel {
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    border-radius: 12px;
-    padding: 14px 16px;
+    border-radius: 13px;
+    padding: 15px 17px;
     margin-bottom: 12px;
+    box-shadow: inset 0 1px 0 var(--th-hairline);
 }
-.th-panel-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 11px; }
+.th-panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
 
 .th-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .th-mini-stat {
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    border-radius: 10px;
-    padding: 11px 13px;
+    border-radius: 11px;
+    padding: 11px 14px;
     display: flex;
     flex-direction: column;
     gap: 3px;
+    box-shadow: inset 0 1px 0 var(--th-hairline);
 }
 .th-mini-label { font-size: 11px; color: var(--th-muted); }
-.th-mini-val { font-size: 17px; font-weight: 800; color: #fff; }
+.th-mini-val { font-size: 17px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
 
-.th-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+.th-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .th-grid-3 { grid-template-columns: repeat(3, 1fr); }
-.th-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--th-muted); }
+.th-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--th-muted); font-weight: 600; }
 .th-input, .th-textarea {
     width: 100%;
-    padding: 7px 10px;
-    border-radius: 8px;
+    padding: 8px 11px;
+    border-radius: 9px;
     border: 1px solid var(--th-border-strong);
-    background: var(--th-bg);
+    background: rgba(5, 7, 12, 0.72);
     color: var(--th-text);
-    font-size: 12px;
+    font-size: 12.5px;
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.th-input:focus, .th-textarea:focus { border-color: var(--th-accent-soft); }
-.th-input-sm { width: 70px; padding: 5px 7px; }
+.th-input:focus, .th-textarea:focus {
+    border-color: var(--th-accent);
+    box-shadow: 0 0 0 2px var(--th-accent-glow);
+}
+.th-input-sm { width: 72px; padding: 5px 8px; }
 .th-textarea { resize: vertical; font-family: inherit; }
 
 .th-check-row { display: flex; flex-direction: column; gap: 8px; margin-top: 11px; }
-.th-check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #e2e8f0; font-size: 12px; }
-.th-check input { width: 15px; height: 15px; accent-color: var(--th-green); }
+.th-check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--th-text-2); font-size: 12px; }
+.th-check input { width: 15px; height: 15px; accent-color: var(--th-accent); }
 
 .th-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .th-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 7px 13px;
-    border-radius: 8px;
+    padding: 7px 14px;
+    border-radius: 9px;
     border: 1px solid transparent;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.14s ease;
+    transition: all 0.15s ease;
 }
-.th-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.th-btn-primary { background: var(--th-accent); color: #fff; }
-.th-btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.th-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.th-btn-primary {
+    background: linear-gradient(135deg, var(--th-accent), color-mix(in srgb, var(--th-accent) 78%, #000));
+    color: var(--th-accent-fg);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 14px var(--th-accent-glow);
+}
+.th-btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 .th-btn-danger { background: var(--th-red); color: #fff; }
-.th-btn-ghost { background: var(--th-surface-2); border-color: var(--th-border-strong); color: #e2e8f0; }
-.th-btn-ghost:hover:not(:disabled) { background: var(--th-surface-3); color: #fff; }
-.th-btn-xs { padding: 4px 9px; font-size: 11px; }
+.th-btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+.th-btn-ghost {
+    background: var(--th-surface-2);
+    border-color: var(--th-border-strong);
+    color: var(--th-text-2);
+}
+.th-btn-ghost:hover:not(:disabled) { background: var(--th-surface-3); color: #fff; border-color: rgba(255, 255, 255, 0.24); }
+.th-btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 7px; }
 
 .th-table-wrap { overflow-x: auto; }
 .th-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.th-table th, .th-table td { padding: 7px 8px; border-bottom: 1px solid var(--th-border); text-align: left; }
-.th-table th { color: var(--th-muted); font-weight: 600; font-size: 11px; }
-.th-table tr.is-selected { background: rgba(37, 99, 235, 0.14); }
+.th-table th, .th-table td { padding: 8px 9px; border-bottom: 1px solid var(--th-border); text-align: left; }
+.th-table th { color: var(--th-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.th-table tr:hover td { background: rgba(255, 255, 255, 0.018); }
+.th-table tr.is-selected { background: var(--th-accent-glow); }
 .th-center { text-align: center !important; }
-.th-num { text-align: right !important; }
+.th-num { text-align: right !important; font-variant-numeric: tabular-nums; }
 
-.th-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
-.th-badge-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-.th-badge-blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+.th-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+.th-badge-green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+.th-badge-blue { background: rgba(45, 212, 191, 0.15); color: #5eead4; }
 .th-badge-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-.th-badge-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+.th-badge-red { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+
+/* Theme Preview Cards on Appearance Tab */
+.th-theme-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.th-theme-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--th-border);
+    background: var(--th-surface-2);
+    color: var(--th-text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+}
+.th-theme-card:hover { border-color: var(--th-border-strong); transform: translateY(-1px); }
+.th-theme-card.is-active { border-color: var(--th-accent); box-shadow: 0 0 0 2px var(--th-accent-glow); }
+.th-theme-preview {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 6px;
+}
+.th-theme-dot { width: 10px; height: 10px; border-radius: 50%; }
 
 .th-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .th-tag-preview { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 6px; font-size: 11px; }
-.th-tag-del { border: none; background: rgba(0,0,0,0.28); color: inherit; border-radius: 50%; width: 15px; height: 15px; cursor: pointer; line-height: 1; }
+.th-tag-del { border: none; background: rgba(0, 0, 0, 0.3); color: inherit; border-radius: 50%; width: 15px; height: 15px; cursor: pointer; line-height: 1; }
 
 .th-res-item { margin-bottom: 10px; }
 .th-res-head, .th-res-meta { display: flex; justify-content: space-between; font-size: 11.5px; }
 .th-res-meta { color: var(--th-muted); margin-top: 3px; }
-.th-progress-track { height: 6px; border-radius: 99px; background: var(--th-bg); overflow: hidden; margin-top: 5px; }
+.th-progress-track { height: 6px; border-radius: 99px; background: rgba(5, 7, 12, 0.8); overflow: hidden; margin-top: 5px; }
 .th-progress-fill { height: 100%; border-radius: 99px; }
 
 .th-shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
 .th-shortcut-chip {
     display: block;
     padding: 9px 11px;
-    border-radius: 8px;
-    background: var(--th-bg);
+    border-radius: 9px;
+    background: rgba(5, 7, 12, 0.72);
     border: 1px solid var(--th-border);
-    color: #e2e8f0;
+    color: var(--th-text-2);
     text-decoration: none;
     font-weight: 600;
     font-size: 11.5px;
+    transition: all 0.14s ease;
 }
-.th-shortcut-chip:hover { border-color: var(--th-accent-soft); color: #fff; }
+.th-shortcut-chip:hover { border-color: var(--th-accent); color: #fff; }
 
 .th-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--th-border); }
 .th-log-row { display: flex; align-items: baseline; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--th-border); font-size: 11.5px; }
-.th-log-time { color: var(--th-dim); font-family: monospace; font-size: 10.5px; flex-shrink: 0; }
-.th-log-tool { font-weight: 700; color: #cbd5e1; flex-shrink: 0; }
+.th-log-time { color: var(--th-dim); font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; flex-shrink: 0; }
+.th-log-tool { font-weight: 700; color: var(--th-text-2); flex-shrink: 0; }
 
 .th-swatches { display: flex; gap: 9px; margin-top: 6px; }
-.th-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-.th-swatch.is-active { border-color: #fff; transform: scale(1.1); }
+.th-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.14s ease; }
+.th-swatch:hover { transform: scale(1.08); }
+.th-swatch.is-active { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 12px rgba(255, 255, 255, 0.35); }
 
 /* ── TOASTS ── */
 .th-toast-stack {
     pointer-events: none;
     position: fixed;
     right: 16px;
-    bottom: 54px;
+    bottom: 62px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1096,36 +1593,38 @@
 .th-toast {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border-radius: 10px;
-    background: rgba(17, 24, 36, 0.96);
+    gap: 9px;
+    padding: 10px 15px;
+    border-radius: 11px;
+    background: var(--th-glass);
+    backdrop-filter: blur(18px);
     border: 1px solid var(--th-border-strong);
-    color: #f8fafc;
+    color: #fff;
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62), inset 0 1px 0 var(--th-hairline);
     transition: opacity 0.2s ease, transform 0.2s ease;
+    animation: th-fade-up 0.18s ease;
 }
 .th-toast.is-leaving { opacity: 0; transform: translateY(6px); }
-.th-toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--th-accent-soft); }
-.th-toast.is-success .th-toast-dot { background: var(--th-green); }
-.th-toast.is-warn .th-toast-dot { background: var(--th-amber); }
-.th-toast.is-error .th-toast-dot { background: var(--th-red); }
+.th-toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--th-accent); }
+.th-toast.is-success .th-toast-dot { background: var(--th-green); box-shadow: 0 0 8px var(--th-green); }
+.th-toast.is-warn .th-toast-dot { background: var(--th-amber); box-shadow: 0 0 8px var(--th-amber); }
+.th-toast.is-error .th-toast-dot { background: var(--th-red); box-shadow: 0 0 8px var(--th-red); }
 
 .th-muted { color: var(--th-muted); }
 .th-help { color: var(--th-muted); font-size: 11.5px; margin: 0 0 8px; }
-.th-status-msg { margin: 9px 0 0; font-size: 12px; color: #93c5fd; }
-.th-link { color: #60a5fa; text-decoration: none; font-weight: 600; }
-.th-text-green { color: #4ade80; }
-.th-text-blue { color: #60a5fa; }
+.th-status-msg { margin: 9px 0 0; font-size: 12px; color: var(--th-accent-soft); }
+.th-link { color: var(--th-accent-2); text-decoration: none; font-weight: 600; }
+.th-text-green { color: #34d399; }
+.th-text-blue { color: var(--th-accent-soft); }
 .th-text-amber { color: #fbbf24; }
-.th-text-red { color: #f87171; }
-.th-star-active { color: #fbbf24 !important; }
-.th-pin-active { color: #38bdf8 !important; }
+.th-text-red { color: #fda4af; }
+.th-star-active { color: var(--th-accent) !important; }
+.th-pin-active { color: var(--th-accent-soft) !important; }
 
 @media (max-width: 920px) {
-    .th-kpi-grid, .th-analytics-grid, .th-mode-grid, .th-comp-grid, .th-mod-split { grid-template-columns: 1fr; }
+    .th-kpi-grid, .th-analytics-grid, .th-mode-grid, .th-comp-grid, .th-mod-split, .th-theme-cards { grid-template-columns: 1fr; }
     .th-form-grid, .th-grid-3 { grid-template-columns: 1fr; }
 }
         `;
@@ -1282,12 +1781,166 @@
     }
   }
   const EventBus = new EventBusImpl();
+  const TAB_TTL_MS = 12e3;
+  const HEARTBEAT_MS = 4e3;
+  class TabCoordinatorImpl {
+    tabId = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    channel = null;
+    peers = /* @__PURE__ */ new Map();
+    heartbeatTimer = null;
+    onStorageBound = null;
+    scope = "local:0";
+    started = false;
+    criticalCheck = () => false;
+    start(scope, hasCriticalArmedFn) {
+      if (this.started) this.stop();
+      this.scope = scope;
+      if (hasCriticalArmedFn) this.criticalCheck = hasCriticalArmedFn;
+      this.started = true;
+      if (typeof BroadcastChannel !== "undefined") {
+        try {
+          this.channel = new BroadcastChannel(`tribos-hub:sync:${scope}`);
+          this.channel.onmessage = (ev) => this.handleIncoming(ev.data);
+        } catch {
+          this.channel = null;
+        }
+      }
+      this.onStorageBound = (e) => {
+        if (e.key !== this.getFallbackKey() || !e.newValue) return;
+        try {
+          const env = JSON.parse(e.newValue);
+          this.handleIncoming(env);
+        } catch {
+        }
+      };
+      window.addEventListener("storage", this.onStorageBound);
+      this.sendHeartbeat();
+      this.heartbeatTimer = window.setInterval(() => {
+        this.pruneStalePeers();
+        this.sendHeartbeat();
+      }, HEARTBEAT_MS);
+    }
+    stop() {
+      this.started = false;
+      if (this.heartbeatTimer !== null) {
+        window.clearInterval(this.heartbeatTimer);
+        this.heartbeatTimer = null;
+      }
+      if (this.onStorageBound) {
+        window.removeEventListener("storage", this.onStorageBound);
+        this.onStorageBound = null;
+      }
+      try {
+        this.channel?.close();
+      } catch {
+      }
+      this.channel = null;
+      this.peers.clear();
+    }
+    broadcast(kind, payload) {
+      if (!this.started) return;
+      const env = {
+        kind,
+        payload,
+        senderId: this.tabId,
+        timestamp: Date.now()
+      };
+      if (this.channel) {
+        try {
+          this.channel.postMessage(env);
+          return;
+        } catch {
+        }
+      }
+      try {
+        localStorage.setItem(this.getFallbackKey(), JSON.stringify(env));
+      } catch {
+      }
+    }
+    /**
+     * Tenta adquirir um lock temporário para executar um comando único (evita duplo disparo entre abas).
+     */
+    claimCommandLock(commandKey, ttlMs = 15e3) {
+      const storageKey = `tribos-hub:lock:${this.scope}:${commandKey}`;
+      const now = Date.now();
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.owner !== this.tabId && parsed.expiresAt > now) {
+            return false;
+          }
+        }
+        localStorage.setItem(storageKey, JSON.stringify({ owner: this.tabId, expiresAt: now + ttlMs }));
+        return true;
+      } catch {
+        return true;
+      }
+    }
+    releaseCommandLock(commandKey) {
+      try {
+        localStorage.removeItem(`tribos-hub:lock:${this.scope}:${commandKey}`);
+      } catch {
+      }
+    }
+    getOpenTabsCount() {
+      this.pruneStalePeers();
+      return this.peers.size + 1;
+    }
+    getPeers() {
+      this.pruneStalePeers();
+      return Array.from(this.peers.values());
+    }
+    /** Verifica se alguma outra aba tem a Praça de Reuniões aberta ou um comando crítico armado */
+    hasPlaceTabOpen() {
+      this.pruneStalePeers();
+      for (const p of this.peers.values()) {
+        if (p.screen === "place") return true;
+      }
+      return false;
+    }
+    getFallbackKey() {
+      return `tribos-hub:bc:${this.scope}`;
+    }
+    sendHeartbeat() {
+      const params = new URLSearchParams(window.location.search);
+      const gd2 = getPageWindow().game_data;
+      const presence = {
+        tabId: this.tabId,
+        screen: params.get("screen") ?? gd2?.screen ?? "",
+        mode: params.get("mode") ?? gd2?.mode ?? "",
+        villageId: Number(gd2?.village?.id ?? 0),
+        hasCriticalArmed: this.criticalCheck(),
+        lastSeen: Date.now()
+      };
+      this.broadcast("heartbeat", presence);
+    }
+    pruneStalePeers() {
+      const cutoff = Date.now() - TAB_TTL_MS;
+      for (const [id, peer] of this.peers.entries()) {
+        if (peer.lastSeen < cutoff) this.peers.delete(id);
+      }
+    }
+    handleIncoming(env) {
+      if (!env || env.senderId === this.tabId) return;
+      if (env.kind === "heartbeat" && env.payload) {
+        const p = env.payload;
+        this.peers.set(p.tabId, { ...p, lastSeen: Date.now() });
+        return;
+      }
+      EventBus.emit("tab:sync", env);
+    }
+  }
+  const TabCoordinator = new TabCoordinatorImpl();
   const DEFAULT_SETTINGS = {
     dockPosition: "bottom",
+    dockSize: "md",
     dockCollapsed: false,
     sidebarCollapsed: false,
-    themeMode: "midnight",
-    accentColor: "#2563eb",
+    themeMode: "aegis",
+    accentColor: "#e5a93b",
+    showContextBanner: true,
+    respectTroopReservations: true,
     favorites: ["clandestine-farm", "auto-farm", "builder", "attack-renamer", "cancel-snipe"],
     pinnedDock: [
       "clandestine-farm",
@@ -1312,9 +1965,30 @@
   function cloneDefaults() {
     return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
   }
+  function migrateTheme(raw) {
+    if (raw === "aegis" || raw === "carbon" || raw === "crimson") return raw;
+    if (raw === "obsidian") return "carbon";
+    return "aegis";
+  }
+  function migrateDockPos(raw) {
+    if (raw === "bottom" || raw === "top" || raw === "left" || raw === "right") return raw;
+    return "bottom";
+  }
+  function migrateDockSize(raw) {
+    if (raw === "sm" || raw === "md" || raw === "lg") return raw;
+    return "md";
+  }
   class StoreImpl {
     cache = null;
     listeners = /* @__PURE__ */ new Set();
+    constructor() {
+      EventBus.on("tab:sync", ({ kind }) => {
+        if (kind === "store:updated") {
+          this.cache = null;
+          this.emit();
+        }
+      });
+    }
     getScope() {
       const host = window.location.hostname || "local";
       const player = GameData.playerId || 0;
@@ -1335,9 +2009,15 @@
           return this.cache;
         }
         const parsed = JSON.parse(raw);
+        const migratedTheme = migrateTheme(parsed.themeMode);
+        const legacyDefaultAccent = parsed.themeMode === "midnight" && parsed.accentColor === "#2563eb" ? DEFAULT_SETTINGS.accentColor : typeof parsed.accentColor === "string" && parsed.accentColor ? parsed.accentColor : DEFAULT_SETTINGS.accentColor;
         this.cache = {
           ...cloneDefaults(),
           ...parsed,
+          themeMode: migratedTheme,
+          accentColor: legacyDefaultAccent,
+          dockPosition: migrateDockPos(parsed.dockPosition),
+          dockSize: migrateDockSize(parsed.dockSize),
           enabledTools: {
             ...DEFAULT_SETTINGS.enabledTools,
             ...parsed.enabledTools ?? {}
@@ -1361,6 +2041,7 @@
         console.error("[TRIBOS HUB] Falha ao gravar definições:", err);
       }
       EventBus.emit("state:saved", { timestamp: this.cache.lastSavedAt });
+      TabCoordinator.broadcast("store:updated");
       this.emit();
     }
     getLastSavedAt() {
@@ -1434,6 +2115,9 @@
         this.cache = {
           ...cloneDefaults(),
           ...parsed,
+          themeMode: migrateTheme(parsed.themeMode),
+          dockPosition: migrateDockPos(parsed.dockPosition),
+          dockSize: migrateDockSize(parsed.dockSize),
           enabledTools: {
             ...DEFAULT_SETTINGS.enabledTools,
             ...parsed.enabledTools ?? {}
@@ -1575,6 +2259,11 @@
     }
   }
   const CaptchaGuard = new CaptchaGuardImpl();
+  const RequestPriority = {
+    NORMAL: 10,
+    HIGH: 50,
+    CRITICAL: 100
+  };
   function gaussianDelay(minMs, maxMs) {
     const lo = Math.max(50, Math.min(minMs, maxMs));
     const hi = Math.max(lo, maxMs);
@@ -1590,10 +2279,12 @@
   class RequestQueueImpl {
     queue = [];
     processing = false;
+    executingNow = false;
+    activeLabel = null;
+    scheduledPriority = -1;
     paused = false;
     lastRunAt = 0;
     minGapMs = 340;
-    // ~2.9 req/s max para nunca bater no rate-limit do servidor TW
     timerId = null;
     completedCount = 0;
     constructor() {
@@ -1612,11 +2303,14 @@
         this.timerId = null;
       }
       this.processing = false;
+      this.scheduledPriority = -1;
+      this.emitUpdate();
     }
     resume() {
       if (CaptchaGuard.isDetected()) return;
       this.paused = false;
       this.pump();
+      this.emitUpdate();
     }
     clear(reason = "Fila limpa") {
       const pending = this.queue.splice(0, this.queue.length);
@@ -1628,12 +2322,40 @@
         this.timerId = null;
       }
       this.processing = false;
+      this.scheduledPriority = -1;
+      this.emitUpdate();
     }
     getPendingCount() {
       return this.queue.length;
     }
+    getCriticalPendingCount() {
+      return this.queue.filter((t) => t.priority >= RequestPriority.CRITICAL).length;
+    }
     getCompletedCount() {
       return this.completedCount;
+    }
+    getActiveTaskLabel() {
+      return this.activeLabel;
+    }
+    getPendingItems(limit = 12) {
+      return this.queue.slice(0, limit).map((t) => ({
+        id: t.id,
+        label: t.label,
+        priority: t.priority,
+        queuedAt: t.queuedAt
+      }));
+    }
+    /**
+     * Atalho para tarefas táticas críticas (Cancel-Snipe, Desvio, Agendador ms):
+     * prioridade máxima + preempção imediata sobre a fila de fundo.
+     */
+    enqueueCritical(label, run) {
+      return this.enqueue(label, run, {
+        priority: RequestPriority.CRITICAL,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        bypassJitter: true
+      });
     }
     enqueue(label, run, opts = {}) {
       return new Promise((resolve, reject) => {
@@ -1641,19 +2363,36 @@
           reject(new Error("Captcha ativo — pedido bloqueado."));
           return;
         }
+        const priority = opts.priority ?? RequestPriority.NORMAL;
         const task = {
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           label,
           minDelayMs: opts.minDelayMs ?? this.minGapMs,
           maxDelayMs: opts.maxDelayMs ?? Math.round(this.minGapMs * 1.6),
-          priority: opts.priority ?? 0,
+          priority,
+          bypassJitter: opts.bypassJitter ?? priority >= RequestPriority.CRITICAL,
+          queuedAt: Date.now(),
           run,
           resolve,
           reject
         };
         this.queue.push(task);
-        this.queue.sort((a, b) => b.priority - a.priority);
+        this.queue.sort((a, b) => b.priority - a.priority || a.queuedAt - b.queuedAt);
+        if (this.processing && !this.executingNow && this.timerId !== null && priority > this.scheduledPriority) {
+          window.clearTimeout(this.timerId);
+          this.timerId = null;
+          this.processing = false;
+          this.scheduledPriority = -1;
+        }
+        this.emitUpdate();
         this.pump();
+      });
+    }
+    emitUpdate() {
+      EventBus.emit("queue:updated", {
+        pending: this.queue.length,
+        criticalPending: this.getCriticalPendingCount(),
+        runningLabel: this.activeLabel
       });
     }
     pump() {
@@ -1664,12 +2403,20 @@
         return;
       }
       const next = this.queue[0];
-      const desiredDelay = Math.max(this.minGapMs, gaussianDelay(next.minDelayMs, next.maxDelayMs));
-      const elapsed = Date.now() - this.lastRunAt;
-      const waitMs = Math.max(0, desiredDelay - elapsed);
+      let waitMs = 0;
+      if (next.bypassJitter) {
+        const elapsed = Date.now() - this.lastRunAt;
+        waitMs = Math.max(0, 40 - elapsed);
+      } else {
+        const desiredDelay = Math.max(this.minGapMs, gaussianDelay(next.minDelayMs, next.maxDelayMs));
+        const elapsed = Date.now() - this.lastRunAt;
+        waitMs = Math.max(0, desiredDelay - elapsed);
+      }
       this.processing = true;
+      this.scheduledPriority = next.priority;
       this.timerId = window.setTimeout(async () => {
         this.timerId = null;
+        this.scheduledPriority = -1;
         if (this.paused || CaptchaGuard.check()) {
           this.processing = false;
           return;
@@ -1679,6 +2426,9 @@
           this.processing = false;
           return;
         }
+        this.executingNow = true;
+        this.activeLabel = item.label;
+        this.emitUpdate();
         try {
           this.lastRunAt = Date.now();
           const res = await item.run();
@@ -1687,7 +2437,10 @@
         } catch (err) {
           item.reject(err);
         } finally {
+          this.executingNow = false;
+          this.activeLabel = null;
           this.processing = false;
+          this.emitUpdate();
           if (!this.paused && this.queue.length > 0) {
             this.pump();
           }
@@ -1903,6 +2656,139 @@
     }
   }
   const ServerClock = new ServerClockImpl();
+  class TroopReservationLedgerImpl {
+    cache = null;
+    listeners = /* @__PURE__ */ new Set();
+    constructor() {
+      EventBus.on("tab:sync", ({ kind }) => {
+        if (kind === "reservations:changed") {
+          this.cache = null;
+          this.emit();
+        }
+      });
+    }
+    getStorageKey() {
+      const host = window.location.hostname || "local";
+      const player = GameData.playerId || 0;
+      return `tribos-hub:v3:reservations:${host}:${player}`;
+    }
+    load() {
+      if (this.cache) return this.cache;
+      try {
+        const raw = localStorage.getItem(this.getStorageKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        this.cache = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        this.cache = [];
+      }
+      return this.cache;
+    }
+    persist() {
+      if (!this.cache) return;
+      try {
+        localStorage.setItem(this.getStorageKey(), JSON.stringify(this.cache));
+      } catch {
+      }
+      TabCoordinator.broadcast("reservations:changed");
+      this.emit();
+    }
+    pruneExpired() {
+      const list = this.load();
+      const now = Date.now();
+      const before = list.length;
+      const active = list.filter((r) => !r.expiresAt || r.expiresAt > now);
+      if (active.length !== before) {
+        this.cache = active;
+        this.persist();
+      }
+      return before - active.length;
+    }
+    reserve(entry) {
+      this.pruneExpired();
+      const list = this.load();
+      const id = entry.id ?? `res_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const cleanUnits = {};
+      for (const [k, v] of Object.entries(entry.units)) {
+        const n = Math.max(0, Math.floor(Number(v) || 0));
+        if (n > 0) cleanUnits[k] = n;
+      }
+      const record = {
+        id,
+        villageId: entry.villageId,
+        source: entry.source,
+        label: entry.label,
+        units: cleanUnits,
+        createdAt: Date.now(),
+        expiresAt: entry.expiresAt ?? Date.now() + 2 * 60 * 60 * 1e3
+      };
+      const idx = list.findIndex((r) => r.id === id);
+      if (idx >= 0) list[idx] = record;
+      else list.push(record);
+      this.persist();
+      EventBus.emit("troops:reserved", {
+        reservationId: id,
+        villageId: record.villageId,
+        source: record.source,
+        units: record.units
+      });
+      return id;
+    }
+    release(id) {
+      const list = this.load();
+      const idx = list.findIndex((r) => r.id === id);
+      if (idx < 0) return;
+      const [removed] = list.splice(idx, 1);
+      this.persist();
+      EventBus.emit("troops:released", { reservationId: id, villageId: removed.villageId });
+    }
+    releaseBySource(source) {
+      const list = this.load();
+      const remaining = list.filter((r) => r.source !== source);
+      if (remaining.length === list.length) return;
+      this.cache = remaining;
+      this.persist();
+    }
+    getAllActive() {
+      this.pruneExpired();
+      return [...this.load()];
+    }
+    getReservedForVillage(villageId) {
+      this.pruneExpired();
+      const totals = {};
+      for (const r of this.load()) {
+        if (r.villageId !== villageId) continue;
+        for (const [unit, qty] of Object.entries(r.units)) {
+          totals[unit] = (totals[unit] ?? 0) + qty;
+        }
+      }
+      return totals;
+    }
+    /**
+     * Subtrai todas as tropas reservadas nesta aldeia às tropas em casa,
+     * garantindo que nenhum módulo de fundo gasta tropas de Snipe/Desvio/OP.
+     */
+    getAvailableAfterReservations(villageId, troopsAtHome) {
+      const reserved = this.getReservedForVillage(villageId);
+      const result = {};
+      for (const [unit, qty] of Object.entries(troopsAtHome)) {
+        result[unit] = Math.max(0, Math.floor(qty) - (reserved[unit] ?? 0));
+      }
+      return result;
+    }
+    subscribe(fn) {
+      this.listeners.add(fn);
+      return () => this.listeners.delete(fn);
+    }
+    emit() {
+      this.listeners.forEach((fn) => {
+        try {
+          fn();
+        } catch {
+        }
+      });
+    }
+  }
+  const TroopReservationLedger = new TroopReservationLedgerImpl();
   const ICONS = {
     brand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/><path d="M9 12l2 2 4-4"/></svg>`,
     grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
@@ -1912,6 +2798,12 @@
     castle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l2-2v3h3V5l2-2 2 2v3h3V5l2 2v14"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>`,
     bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
     search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+    command: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>`,
+    eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+    layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+    refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+    sparkles: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
     sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
     shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
     swords: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
@@ -1952,11 +2844,11 @@
     panelLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>`
   };
   const CATEGORIES = [
-    { id: "inicio", label: "Início & Farm", color: "#22c55e", icon: ICONS.sprout },
-    { id: "defesa", label: "Defesa", color: "#3b82f6", icon: ICONS.shield },
-    { id: "ataque", label: "Ataque & Tática", color: "#ef4444", icon: ICONS.swords },
-    { id: "recursos", label: "Recursos & Gestão", color: "#f59e0b", icon: ICONS.coins },
-    { id: "utilidades", label: "Utilidades", color: "#8b5cf6", icon: ICONS.wrench }
+    { id: "inicio", label: "Início & Farm", color: "#10b981", icon: ICONS.sprout },
+    { id: "defesa", label: "Defesa", color: "#2dd4bf", icon: ICONS.shield },
+    { id: "ataque", label: "Ataque & Tática", color: "#f43f5e", icon: ICONS.swords },
+    { id: "recursos", label: "Recursos & Gestão", color: "#e5a93b", icon: ICONS.coins },
+    { id: "utilidades", label: "Utilidades", color: "#38bdf8", icon: ICONS.wrench }
   ];
   function getCurrentScreenInfo() {
     const params = new URLSearchParams(window.location.search);
@@ -1979,9 +2871,11 @@
     tools = [];
     toolMap = /* @__PURE__ */ new Map();
     activeMap = /* @__PURE__ */ new Set();
+    mountedWidgets = /* @__PURE__ */ new Set();
     tickTimer = null;
     listeners = /* @__PURE__ */ new Set();
     unsubCaptcha = null;
+    unsubTabSync = null;
     register(tool) {
       if (this.toolMap.has(tool.id)) return;
       this.tools.push(tool);
@@ -1996,6 +2890,15 @@
     getByCategory(category) {
       return this.tools.filter((t) => t.category === category);
     }
+    /** Ferramentas dedicadas ao ecrã atual (exclui ferramentas "toda a tela" se `specificOnly`) */
+    getToolsForCurrentScreen(specificOnly = false) {
+      const { screen, mode } = getCurrentScreenInfo();
+      return this.tools.filter((t) => {
+        if (!t.matchesScreen(screen, mode)) return false;
+        if (specificOnly && !t.targetScreen) return false;
+        return true;
+      });
+    }
     isEnabled(toolId) {
       return Store.isToolEnabled(toolId);
     }
@@ -2005,9 +2908,13 @@
     isGlobalPaused() {
       return Store.load().globalPaused;
     }
-    /** Indica se existe alguma ferramenta crítica armada (Snipe / Agendador) que impede reloads automáticos */
+    /** Indica se existe alguma ferramenta crítica armada (Snipe / Desvio / Agendador) que impede reloads automáticos */
     hasCriticalArmedTool() {
-      for (const id of ["cancel-snipe", "precision-scheduler"]) {
+      for (const tool of this.tools) {
+        const info = tool.getRuntimeInfo();
+        if (info.priority === "critical" && info.running) return true;
+      }
+      for (const id of ["cancel-snipe", "precision-scheduler", "troop-dodge"]) {
         const t = this.toolMap.get(id);
         if (t && t.getRuntimeInfo().running) return true;
       }
@@ -2015,6 +2922,7 @@
     }
     setGlobalPaused(paused) {
       Store.update({ globalPaused: paused });
+      TabCoordinator.broadcast("hub:pause", { paused });
       if (paused) {
         RequestQueue.pause();
         this.disableAllRunning();
@@ -2057,8 +2965,10 @@
     start() {
       ServerClock.init();
       CaptchaGuard.start();
+      TabCoordinator.start(Store.getScope(), () => this.hasCriticalArmedTool());
       this.unsubCaptcha?.();
       this.unsubCaptcha = EventBus.on("captcha:detected", ({ reason }) => {
+        TabCoordinator.broadcast("hub:captcha", { reason });
         this.disableAllRunning();
         ActivityLog.add(
           "security-alerts",
@@ -2073,6 +2983,29 @@
         });
         this.emit();
       });
+      this.unsubTabSync?.();
+      this.unsubTabSync = EventBus.on("tab:sync", ({ kind, payload }) => {
+        if (kind === "hub:captcha") {
+          RequestQueue.pause();
+          this.disableAllRunning();
+          EventBus.emit("toast:show", {
+            message: "CAPTCHA detetado noutra aba — execução pausada!",
+            level: "error",
+            durationMs: 5500
+          });
+          this.emit();
+        } else if (kind === "hub:pause") {
+          const paused = Boolean(payload?.paused);
+          if (paused) {
+            RequestQueue.pause();
+            this.disableAllRunning();
+          } else if (!CaptchaGuard.isDetected()) {
+            RequestQueue.resume();
+            this.syncEnabledTools();
+          }
+          this.emit();
+        }
+      });
       this.syncEnabledTools();
       if (this.tickTimer !== null) window.clearInterval(this.tickTimer);
       this.tickTimer = window.setInterval(() => this.tick(), 1e3);
@@ -2084,6 +3017,9 @@
       }
       this.unsubCaptcha?.();
       this.unsubCaptcha = null;
+      this.unsubTabSync?.();
+      this.unsubTabSync = null;
+      TabCoordinator.stop();
       CaptchaGuard.stop();
       RequestQueue.clear("Hub desligado.");
       this.disableAllRunning();
@@ -2109,10 +3045,25 @@
       } catch (err) {
         ActivityLog.add(tool.id, tool.name, `Erro ao iniciar: ${String(err)}`, "error");
       }
+      if (tool.inPageMount && !this.mountedWidgets.has(tool.id)) {
+        this.mountedWidgets.add(tool.id);
+        try {
+          tool.inPageMount();
+        } catch (err) {
+          ActivityLog.add(tool.id, tool.name, `Erro ao montar widget: ${String(err)}`, "error");
+        }
+      }
     }
     deactivateTool(tool) {
       if (!this.activeMap.has(tool.id)) return;
       this.activeMap.delete(tool.id);
+      if (this.mountedWidgets.has(tool.id)) {
+        this.mountedWidgets.delete(tool.id);
+        try {
+          tool.inPageUnmount?.();
+        } catch {
+        }
+      }
       try {
         tool.onDisable?.();
       } catch (err) {
@@ -2128,6 +3079,7 @@
     }
     tick() {
       ServerClock.syncFromGame();
+      TroopReservationLedger.pruneExpired();
       if (CaptchaGuard.check()) return;
       if (this.isGlobalPaused()) return;
       const now = ServerClock.now();
@@ -6653,21 +7605,27 @@ ${message}`
       ToolEngine.register(tool);
     }
   }
+  const RING_RADIUS = 18;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   function formatCountdown(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m}:${String(s).padStart(2, "0")}`;
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}:${String(rem).padStart(2, "0")}`;
   }
   class DockBar {
     el;
     activePage = "overview";
+    maxCountdownByTool = /* @__PURE__ */ new Map();
     onToggleWindow;
     onOpenPage;
-    constructor(onToggleWindow, onOpenPage) {
+    onOpenCommandPalette;
+    constructor(onToggleWindow, onOpenPage, onOpenCommandPalette) {
       this.onToggleWindow = onToggleWindow;
       this.onOpenPage = onOpenPage;
+      this.onOpenCommandPalette = onOpenCommandPalette;
       this.el = document.createElement("div");
-      this.el.className = "th-dock th-dock-bottom";
+      this.el.className = "th-dock th-dock-bottom th-dock-md";
       this.el.addEventListener("click", (e) => this.handleClick(e));
       this.render();
     }
@@ -6685,6 +7643,10 @@ ${message}`
         this.onToggleWindow();
         return;
       }
+      if (target.closest("[data-dock-cmd]")) {
+        this.onOpenCommandPalette?.();
+        return;
+      }
       if (target.closest("[data-dock-collapse]")) {
         Store.update({ dockCollapsed: !Store.load().dockCollapsed });
         this.render();
@@ -6700,16 +7662,59 @@ ${message}`
         this.onOpenPage(`tool:${toolBtn.dataset.dockTool}`);
       }
     }
+    /** Atualização leve a cada 1s para animar contadores e anéis de progresso SVG sem reconstruir a Dock */
+    updateLiveTimers() {
+      const settings = Store.load();
+      if (settings.dockCollapsed) return;
+      const buttons = this.el.querySelectorAll("[data-dock-tool]");
+      buttons.forEach((btn) => {
+        const toolId = btn.dataset.dockTool;
+        if (!toolId) return;
+        const tool = ToolEngine.getById(toolId);
+        if (!tool) return;
+        const info = tool.getRuntimeInfo();
+        const timerEl = btn.querySelector("[data-dock-timer]");
+        const ringFg = btn.querySelector("[data-dock-ring-fg]");
+        const hasCd = info.countdownSec != null && info.countdownSec > 0;
+        if (timerEl) {
+          timerEl.textContent = hasCd ? formatCountdown(info.countdownSec) : "";
+          timerEl.style.display = hasCd ? "" : "none";
+        }
+        if (ringFg) {
+          const pct = this.computeProgressPct(toolId, info.progressPct, info.countdownSec, info.intervalSec);
+          if (pct !== null) {
+            const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+            ringFg.style.strokeDashoffset = offset.toFixed(1);
+          }
+        }
+      });
+    }
+    computeProgressPct(toolId, explicitPct, countdownSec, intervalSec) {
+      if (typeof explicitPct === "number" && Number.isFinite(explicitPct)) {
+        return Math.max(0, Math.min(100, explicitPct));
+      }
+      if (countdownSec == null || countdownSec <= 0) {
+        this.maxCountdownByTool.delete(toolId);
+        return null;
+      }
+      const observed = this.maxCountdownByTool.get(toolId) ?? 0;
+      const total = Math.max(intervalSec ?? 0, observed, countdownSec, 1);
+      if (total > observed) this.maxCountdownByTool.set(toolId, total);
+      const pct = (total - countdownSec) / total * 100;
+      return Math.max(4, Math.min(100, pct));
+    }
     render() {
       const settings = Store.load();
       const paused = ToolEngine.isGlobalPaused();
       const captcha = ToolEngine.isCaptchaDetected();
-      this.el.className = `th-dock th-dock-${settings.dockPosition}`;
+      const isVertical = settings.dockPosition === "left" || settings.dockPosition === "right";
+      this.el.className = `th-dock th-dock-${settings.dockPosition} th-dock-${settings.dockSize}`;
       const brandClass = captcha ? "th-dock-brand is-alert" : paused ? "th-dock-brand is-paused" : "th-dock-brand";
       const allTools = ToolEngine.getAll();
       const dockTools = allTools.filter(
         (t) => settings.pinnedDock.includes(t.id) || Store.isToolEnabled(t.id)
       );
+      const collapseIcon = isVertical ? settings.dockCollapsed ? settings.dockPosition === "left" ? ICONS.chevronRight : ICONS.chevronLeft : settings.dockPosition === "left" ? ICONS.chevronLeft : ICONS.chevronRight : settings.dockCollapsed ? ICONS.chevronUp : ICONS.chevronDown;
       const itemsHtml = settings.dockCollapsed ? "" : `
                 <div class="th-dock-divider"></div>
                 <div class="th-dock-items">
@@ -6717,6 +7722,8 @@ ${message}`
                         data-dock-page="overview" title="Visão Geral">${ICONS.grid}</button>
                     <button type="button" class="th-dock-btn ${this.activePage === "analytics" ? "is-current" : ""}"
                         data-dock-page="analytics" title="Analytics & Gráficos">${ICONS.chart}</button>
+                    <button type="button" class="th-dock-btn" data-dock-cmd title="Paleta de Comandos (Ctrl+K)">${ICONS.command}</button>
+                    <div class="th-dock-divider"></div>
                     ${dockTools.map((tool) => {
       const enabled = Store.isToolEnabled(tool.id);
       const info = tool.getRuntimeInfo();
@@ -6728,12 +7735,23 @@ ${message}`
         info.running ? "is-running" : "",
         info.alert ? "is-alert" : ""
       ].filter(Boolean).join(" ");
+      const pct = this.computeProgressPct(tool.id, info.progressPct, info.countdownSec, info.intervalSec);
+      const ringHtml = pct !== null ? `
+                                <svg class="th-dock-ring" viewBox="0 0 40 40" aria-hidden="true">
+                                    <circle class="th-dock-ring-bg" cx="20" cy="20" r="${RING_RADIUS}" />
+                                    <circle class="th-dock-ring-fg" data-dock-ring-fg cx="20" cy="20" r="${RING_RADIUS}"
+                                        stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(1)}"
+                                        stroke-dashoffset="${(RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(1)}" />
+                                </svg>
+                            ` : "";
       const badgeHtml = info.badge !== void 0 ? `<span class="th-dock-badge">${escapeHtml(String(info.badge))}</span>` : "";
-      const timerHtml = info.countdownSec != null && info.countdownSec > 0 ? `<span class="th-dock-timer">${formatCountdown(info.countdownSec)}</span>` : "";
-      const dotHtml = info.running ? `<span class="th-dock-dot"></span>` : "";
+      const hasCd = info.countdownSec != null && info.countdownSec > 0;
+      const timerHtml = hasCd ? `<span class="th-dock-timer" data-dock-timer>${formatCountdown(info.countdownSec)}</span>` : "";
+      const dotHtml = info.running && pct === null ? `<span class="th-dock-dot"></span>` : "";
       return `
                             <button type="button" class="${cls}" data-dock-tool="${escapeHtml(tool.id)}"
                                 title="${escapeHtml(tool.name)} — ${escapeHtml(info.statusText)}">
+                                ${ringHtml}
                                 ${tool.icon}
                                 ${dotHtml}
                                 ${badgeHtml}
@@ -6749,7 +7767,7 @@ ${message}`
             </button>
             ${itemsHtml}
             <button type="button" class="th-dock-toggle" data-dock-collapse title="${settings.dockCollapsed ? "Expandir barra" : "Recolher barra"}">
-                ${settings.dockCollapsed ? ICONS.chevronUp : ICONS.chevronDown}
+                ${collapseIcon}
             </button>
         `;
     }
@@ -6943,11 +7961,42 @@ ${message}`
         </div>
     `;
   }
-  const ACCENT_SWATCHES = ["#2563eb", "#22c55e", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
+  const ACCENT_SWATCHES = ["#e5a93b", "#14b8a6", "#f43f5e", "#38bdf8", "#10b981", "#a78bfa"];
+  const THEME_CARDS = [
+    {
+      id: "aegis",
+      name: "Aegis Obsidian",
+      desc: "Ouro forjado + Ciano tático",
+      bg: "#07090e",
+      surface: "#141b2a",
+      accent: "#e5a93b",
+      soft: "#2dd4bf"
+    },
+    {
+      id: "carbon",
+      name: "Carbon Teal",
+      desc: "Grafite limpo + Teal elétrico",
+      bg: "#080a0d",
+      surface: "#161b22",
+      accent: "#14b8a6",
+      soft: "#38bdf8"
+    },
+    {
+      id: "crimson",
+      name: "Crimson Forge",
+      desc: "Ardósia vulcânica + Carmesim",
+      bg: "#09070a",
+      surface: "#1c151e",
+      accent: "#f43f5e",
+      soft: "#f59e0b"
+    }
+  ];
   class HubShell {
     el;
     isOpen = false;
     isMaximized = false;
+    isPeeking = false;
+    altPeeking = false;
     currentPage = "overview";
     subTabByTool = /* @__PURE__ */ new Map();
     selectedCategory = "all";
@@ -6957,17 +8006,22 @@ ${message}`
     analyticsTf = "24h";
     analyticsData = null;
     onPageChange;
+    onOpenStateChange;
+    onOpenCommandPalette;
     // Referências para cleanup sem memory leaks
     onDocMouseMove;
     onDocMouseUp;
     onDocKeyDown;
+    onDocKeyUp;
     dragging = false;
     dragStartX = 0;
     dragStartY = 0;
     dragOrigLeft = 0;
     dragOrigTop = 0;
-    constructor(onPageChange) {
+    constructor(onPageChange, onOpenStateChange, onOpenCommandPalette) {
       this.onPageChange = onPageChange;
+      this.onOpenStateChange = onOpenStateChange;
+      this.onOpenCommandPalette = onOpenCommandPalette;
       this.el = document.createElement("div");
       this.el.className = "th-window is-hidden";
       this.onDocMouseMove = (e) => {
@@ -6986,8 +8040,17 @@ ${message}`
         if (!this.isOpen) return;
         const active = document.activeElement;
         const typing = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement;
+        if (e.key === "Alt" && !typing && !this.isPeeking) {
+          this.altPeeking = true;
+          this.el.classList.add("is-peeking");
+          return;
+        }
         if (e.key === "Escape") {
-          this.close();
+          if (this.isPeeking) {
+            this.setPeek(false);
+          } else {
+            this.close();
+          }
           return;
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
@@ -7006,19 +8069,41 @@ ${message}`
           tool?.onKeyDown?.(e, subTab);
         }
       };
+      this.onDocKeyUp = (e) => {
+        if (e.key === "Alt" && this.altPeeking) {
+          this.altPeeking = false;
+          if (!this.isPeeking) {
+            this.el.classList.remove("is-peeking");
+          }
+        }
+      };
       this.bindEvents();
       document.addEventListener("mousemove", this.onDocMouseMove);
       document.addEventListener("mouseup", this.onDocMouseUp);
       document.addEventListener("keydown", this.onDocKeyDown);
+      document.addEventListener("keyup", this.onDocKeyUp);
     }
     destroy() {
       document.removeEventListener("mousemove", this.onDocMouseMove);
       document.removeEventListener("mouseup", this.onDocMouseUp);
       document.removeEventListener("keydown", this.onDocKeyDown);
+      document.removeEventListener("keyup", this.onDocKeyUp);
       this.el.remove();
     }
     getElement() {
       return this.el;
+    }
+    isWindowOpen() {
+      return this.isOpen;
+    }
+    setPeek(peeking) {
+      this.isPeeking = peeking;
+      this.altPeeking = false;
+      this.el.classList.toggle("is-peeking", peeking);
+    }
+    togglePeek() {
+      if (!this.isOpen) return;
+      this.setPeek(!this.isPeeking);
     }
     open(page) {
       if (page) {
@@ -7027,21 +8112,24 @@ ${message}`
         if (page === "analytics") void this.loadAnalytics();
       }
       this.isOpen = true;
+      this.setPeek(false);
       this.el.classList.remove("is-hidden");
+      this.onOpenStateChange?.(true);
       this.render();
     }
     close() {
       this.isOpen = false;
+      this.setPeek(false);
       this.el.classList.add("is-hidden");
+      this.onOpenStateChange?.(false);
     }
     toggle() {
       if (this.isOpen) this.close();
       else this.open();
     }
     /**
-     * Atualização incremental leve (ZERO re-render destrutivo!):
-     * Atualiza apenas o relógio ao milissegundo, contadores e hora "Salvo às"
-     * sem mexer no scroll nem fechar dropdowns abertos.
+     * Atualização incremental leve (ZERO re-render destrutivo):
+     * Atualiza relógio ao ms, contagens decrescentes, estado e "Salvo às".
      */
     updateLiveChrome() {
       if (!this.isOpen) return;
@@ -7068,7 +8156,7 @@ ${message}`
         }
       }
     }
-    /** Re-render completo seguro (apenas quando eventos de estado mudam, preservando scroll!) */
+    /** Re-render completo seguro (preserva foco de inputs e scroll) */
     refreshIfOpen() {
       if (!this.isOpen) return;
       const active = document.activeElement;
@@ -7095,7 +8183,7 @@ ${message}`
         const target = e.target;
         if (!(target instanceof Element)) return;
         if (!target.closest(".th-topbar") || target.closest("button, input, a")) return;
-        if (this.isMaximized) return;
+        if (this.isMaximized || this.isPeeking) return;
         this.dragging = true;
         const rect = this.el.getBoundingClientRect();
         this.el.style.transform = "none";
@@ -7110,6 +8198,14 @@ ${message}`
       this.el.addEventListener("click", (e) => {
         const target = e.target;
         if (!(target instanceof Element)) return;
+        if (target.closest("[data-win-peek]")) {
+          this.togglePeek();
+          return;
+        }
+        if (target.closest("[data-open-cmd]")) {
+          this.onOpenCommandPalette?.();
+          return;
+        }
         if (target.closest("[data-win-close]")) {
           this.close();
           return;
@@ -7225,9 +8321,15 @@ ${message}`
         if (target.dataset.hubSetting) {
           const key = target.dataset.hubSetting;
           if (key === "dockPosition") {
-            Store.update({ dockPosition: target.value === "top" ? "top" : "bottom" });
+            Store.update({ dockPosition: target.value });
+          } else if (key === "dockSize") {
+            Store.update({ dockSize: target.value });
           } else if (key === "themeMode") {
-            Store.update({ themeMode: target.value === "obsidian" ? "obsidian" : "midnight" });
+            Store.update({ themeMode: target.value });
+          } else if (key === "showContextBanner" && target instanceof HTMLInputElement) {
+            Store.update({ showContextBanner: target.checked });
+          } else if (key === "respectTroopReservations" && target instanceof HTMLInputElement) {
+            Store.update({ respectTroopReservations: target.checked });
           } else if (key === "worldSpeed" || key === "unitSpeed" || key === "fakeLimitPct" || key === "cancelWindowMin") {
             const parsed = Number(target.value);
             WorldConfig.update({ [key]: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0 });
@@ -7249,8 +8351,26 @@ ${message}`
       if (action === "clear-logs") {
         ActivityLog.clear();
         this.renderContentOnly();
+      } else if (action === "clear-queue") {
+        RequestQueue.clear("Fila limpa manualmente pelo utilizador.");
+        EventBus.emit("toast:show", { message: "Fila de pedidos limpa.", level: "info" });
+        this.renderContentOnly();
+      } else if (action === "release-reservation") {
+        const id = el.dataset.resId;
+        if (id) {
+          TroopReservationLedger.release(id);
+          EventBus.emit("toast:show", { message: "Reserva de tropas libertada.", level: "info" });
+          this.renderContentOnly();
+        }
       } else if (action === "refresh-analytics") {
         void MetricsCollector.captureSnapshot().then(() => this.loadAnalytics());
+      } else if (action === "set-theme") {
+        const theme = el.dataset.theme;
+        const themeCard = THEME_CARDS.find((t) => t.id === theme);
+        if (themeCard) {
+          Store.update({ themeMode: themeCard.id, accentColor: themeCard.accent });
+          this.render();
+        }
       } else if (action === "set-accent") {
         const color = el.dataset.color;
         if (color) {
@@ -7287,8 +8407,10 @@ ${message}`
       const summary = ToolEngine.getSummary();
       const paused = ToolEngine.isGlobalPaused();
       const captcha = ToolEngine.isCaptchaDetected();
+      const tabsCount = TabCoordinator.getOpenTabsCount();
+      const pendingQ = RequestQueue.getPendingCount();
       const statusClass = captcha ? "th-status-pill is-alert" : paused ? "th-status-pill is-paused" : "th-status-pill";
-      const statusText = captcha ? "CAPTCHA DETETADO" : paused ? "Hub em Pausa" : `Ativo · ${summary.runningHereCount} nesta tela · Fila: ${RequestQueue.getPendingCount()}`;
+      const statusText = captcha ? "CAPTCHA DETETADO" : paused ? "Hub em Pausa" : `Operacional · ${summary.runningHereCount} nesta tela · Fila ${pendingQ}`;
       const playerLabel = GameData.playerName || "Visitante";
       const worldLabel = GameData.world || "local";
       this.el.innerHTML = `
@@ -7302,7 +8424,7 @@ ${message}`
                                 <div class="th-sb-sub">${escapeHtml(playerLabel)} · ${escapeHtml(worldLabel)}</div>
                             </div>
                         </div>
-                        <button type="button" class="th-icon-btn" data-toggle-sidebar title="Recolher/Expandir barra lateral">
+                        <button type="button" class="th-icon-btn" data-toggle-sidebar title="Recolher / Expandir barra lateral">
                             ${ICONS.panelLeft}
                         </button>
                     </div>
@@ -7310,7 +8432,7 @@ ${message}`
                     <div class="th-sb-search">
                         <div class="th-search-box">
                             ${ICONS.search}
-                            <input type="text" data-hub-search value="${escapeHtml(this.searchQuery)}" placeholder="Buscar ferramenta">
+                            <input type="text" data-hub-search value="${escapeHtml(this.searchQuery)}" placeholder="Filtrar módulo...">
                             <span class="th-kbd">Ctrl F</span>
                         </div>
                     </div>
@@ -7328,13 +8450,13 @@ ${message}`
 
                     <div class="th-sb-footer">
                         <button type="button" class="th-footer-btn ${this.currentPage === "appearance" ? "is-active" : ""}" data-nav="appearance">
-                            ${ICONS.palette}<span>Ajustes</span>
+                            ${ICONS.palette}<span>Tema</span>
                         </button>
                         <button type="button" class="th-footer-btn ${this.currentPage === "backup" ? "is-active" : ""}" data-nav="backup">
                             ${ICONS.cloud}<span>Backup</span>
                         </button>
                         <button type="button" class="th-footer-btn ${this.currentPage === "help" ? "is-active" : ""}" data-nav="help">
-                            ${ICONS.help}<span>Ajuda</span>
+                            ${ICONS.help}<span>Guia</span>
                         </button>
                     </div>
                 </aside>
@@ -7346,13 +8468,21 @@ ${message}`
                                 <span class="th-live-dot" style="background:currentColor;box-shadow:none"></span>
                                 ${escapeHtml(statusText)}
                             </span>
+                            <button type="button" class="th-cmd-trigger" data-open-cmd title="Abrir Paleta de Comandos Rápidos (Ctrl+K)">
+                                ${ICONS.command}
+                                <span>Comando rápido</span>
+                                <span class="th-kbd">Ctrl K</span>
+                            </button>
                         </div>
                         <div class="th-topbar-right">
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs th-peek-btn" data-win-peek title="Espreitar jogo por trás (ou segura Alt)">
+                                ${ICONS.eye}<span>Espreitar</span>
+                            </button>
                             <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="village">
                                 ${ICONS.castle}<span>Aldeia</span>
                             </button>
                             <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-toggle-pause>
-                                ${ICONS.power}<span>${paused ? "Retomar" : "Pausar tudo"}</span>
+                                ${ICONS.power}<span>${paused ? "Retomar" : "Pausar"}</span>
                             </button>
                             <button type="button" class="th-icon-btn" data-win-max title="Maximizar / Restaurar">${ICONS.maximize}</button>
                             <button type="button" class="th-icon-btn" data-win-close title="Minimizar">${ICONS.minus}</button>
@@ -7372,15 +8502,18 @@ ${message}`
                     <span>${escapeHtml(worldLabel)}</span>
                     <span>·</span>
                     <span>${escapeHtml(GameData.villageDisplayName || GameData.villageName || "Sem aldeia")}</span>
+                    <span class="th-footer-chip" title="Abas sincronizadas via BroadcastChannel">
+                        ${tabsCount} ${tabsCount === 1 ? "aba" : "abas"}
+                    </span>
                 </div>
                 <div class="th-footer-right">
                     <button type="button" class="th-browser-btn" data-win-close title="Minimizar Hub e ver o navegador do jogo">
                         ${ICONS.monitor}
                         <span>Ver Navegador</span>
                     </button>
-                    <div class="th-server-clock">
+                    <div class="th-server-clock" title="Relógio sincronizado com o servidor do jogo ao milissegundo">
                         ${ICONS.clock}
-                        <span>Horário do jogo</span>
+                        <span>Servidor</span>
                         <strong class="th-mono" data-live-clock>${ServerClock.formatMs()}</strong>
                     </div>
                 </div>
@@ -7455,6 +8588,7 @@ ${message}`
         forecasts.iron.fillPercent ?? 0
       ));
       const incomings = GameData.incomings;
+      const reservationsCount = TroopReservationLedger.getAllActive().length;
       const q = this.searchQuery.trim().toLowerCase();
       const filtered = allTools.filter((t) => {
         if (q && !t.name.toLowerCase().includes(q) && !t.shortDesc.toLowerCase().includes(q)) return false;
@@ -7487,7 +8621,7 @@ ${message}`
             <div class="th-chips">${chipsHtml}</div>
 
             <div class="th-banner">
-                <span>${escapeHtml(summary.activeActionText)}</span>
+                <span>${escapeHtml(summary.activeActionText)}${reservationsCount > 0 ? ` · ${reservationsCount} reserva(s) de tropas protegidas` : ""}</span>
                 <div style="display:flex;gap:6px">
                     <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="analytics">Analytics →</button>
                     <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="execution">Execução →</button>
@@ -7496,19 +8630,19 @@ ${message}`
 
             <div class="th-kpi-grid">
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#8b5cf6">${ICONS.power}</div>
-                    <div><div class="th-kpi-val">${summary.enabledCount}/${summary.total}</div><div class="th-kpi-label">ligadas</div></div>
+                    <div class="th-kpi-icon" style="background:linear-gradient(135deg,var(--th-accent),#8b5a12);color:var(--th-accent-fg)">${ICONS.power}</div>
+                    <div><div class="th-kpi-val">${summary.enabledCount}/${summary.total}</div><div class="th-kpi-label">módulos ligados</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#2563eb">${ICONS.activity}</div>
-                    <div><div class="th-kpi-val">${summary.runningHereCount}</div><div class="th-kpi-label">a rodar aqui</div></div>
+                    <div class="th-kpi-icon" style="background:linear-gradient(135deg,#14b8a6,#0f766e)">${ICONS.activity}</div>
+                    <div><div class="th-kpi-val">${summary.runningHereCount}</div><div class="th-kpi-label">ativos nesta tela</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:${incomings > 0 ? "#ef4444" : "#16a34a"}">${ICONS.shield}</div>
+                    <div class="th-kpi-icon" style="background:${incomings > 0 ? "linear-gradient(135deg,#f43f5e,#9f1239)" : "linear-gradient(135deg,#10b981,#047857)"}">${ICONS.shield}</div>
                     <div><div class="th-kpi-val">${incomings}</div><div class="th-kpi-label">ataques a chegar</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#f59e0b">${ICONS.scale}</div>
+                    <div class="th-kpi-icon" style="background:linear-gradient(135deg,#f59e0b,#b45309)">${ICONS.scale}</div>
                     <div><div class="th-kpi-val">${maxStoragePct}%</div><div class="th-kpi-label">pico do armazém</div></div>
                 </div>
             </div>
@@ -7562,20 +8696,17 @@ ${message}`
       const countdownText = info.countdownSec != null && info.countdownSec > 0 ? `Próxima ${ServerClock.formatCountdown(info.countdownSec)}` : "";
       const lastRunText = info.lastRunAt ? `Última ${ServerClock.formatHm(info.lastRunAt)}${info.lastSummary ? ` · ${info.lastSummary}` : ""}` : "";
       const bodyHtml = tool.renderTab(activeSubTab);
-      const contentLayout = subTabs.length > 0 ? `
-                <div class="th-mod-split">
-                    <nav class="th-subnav">
-                        ${subTabs.map((st) => `
-                            <button type="button" class="th-subnav-btn ${st.id === activeSubTab ? "is-active" : ""}" data-subtab="${escapeHtml(st.id)}">
-                                ${st.icon}
-                                <span>${escapeHtml(st.label)}</span>
-                                ${st.badge !== void 0 ? `<span class="th-subnav-badge">${escapeHtml(String(st.badge))}</span>` : ""}
-                            </button>
-                        `).join("")}
-                    </nav>
-                    <div class="th-mod-pane">${bodyHtml}</div>
-                </div>
-            ` : bodyHtml;
+      const subTabsHtml = subTabs.length > 0 ? `
+                <nav class="th-subtabs-bar" role="tablist">
+                    ${subTabs.map((st) => `
+                        <button type="button" role="tab" aria-selected="${st.id === activeSubTab}" class="th-subtab-pill ${st.id === activeSubTab ? "is-active" : ""}" data-subtab="${escapeHtml(st.id)}">
+                            ${st.icon}
+                            <span>${escapeHtml(st.label)}</span>
+                            ${st.badge !== void 0 ? `<span class="th-subnav-badge">${escapeHtml(String(st.badge))}</span>` : ""}
+                        </button>
+                    `).join("")}
+                </nav>
+            ` : "";
       return `
             <div class="th-mod-titlebar">
                 <div class="th-mod-title-left">
@@ -7583,7 +8714,7 @@ ${message}`
                     <div class="th-tool-icon" style="background:${escapeHtml(tool.accent)}">${tool.icon}</div>
                     <div>
                         <div class="th-mod-title">${escapeHtml(tool.name)}</div>
-                        <div class="th-mod-sub">Jogador: ${escapeHtml(GameData.playerName || "local")} | Mundo: ${escapeHtml(GameData.world.toUpperCase())}</div>
+                        <div class="th-mod-sub">Jogador: ${escapeHtml(GameData.playerName || "local")} · Mundo: ${escapeHtml(GameData.world.toUpperCase())}</div>
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
@@ -7606,24 +8737,72 @@ ${message}`
                 </div>
                 <div class="th-mod-status-right">
                     <span class="th-saved-label">${ICONS.check} <span data-live-saved>Salvo às ${ServerClock.formatHm(Store.getLastSavedAt())}</span></span>
-                    ${tool.executeNow ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-exec-now>${ICONS.play} Executar agora</button>` : ""}
+                    ${tool.executeNow ? `<button type="button" class="th-btn th-btn-primary th-btn-xs" data-exec-now>${ICONS.play} Executar agora</button>` : ""}
                 </div>
             </div>
 
             ${tool.infoBanner ? `<div class="th-info-strip">${ICONS.info}<span>${escapeHtml(tool.infoBanner)}</span></div>` : ""}
 
-            ${contentLayout}
+            ${subTabsHtml}
+            <div class="th-mod-pane">${bodyHtml}</div>
         `;
     }
     renderExecution() {
       const enabledTools = ToolEngine.getAll().filter((t) => Store.isToolEnabled(t.id));
       const { screen, mode } = getCurrentScreenInfo();
+      const pendingItems = RequestQueue.getPendingItems(15);
+      const activeLabel = RequestQueue.getActiveTaskLabel();
+      const reservations = TroopReservationLedger.getAllActive();
+      const tabs = TabCoordinator.getOpenTabsCount();
       return `
             <div class="th-kpi-row">
-                <div class="th-mini-stat"><span class="th-mini-label">Fila de Pedidos Pendentes</span><strong class="th-mini-val th-mono">${RequestQueue.getPendingCount()}</strong></div>
-                <div class="th-mini-stat"><span class="th-mini-label">Pedidos Executados (Sessão)</span><strong class="th-mini-val th-mono">${RequestQueue.getCompletedCount()}</strong></div>
-                <div class="th-mini-stat"><span class="th-mini-label">RTT Servidor</span><strong class="th-mini-val th-mono">${ServerClock.getState().rttMs} ms</strong></div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Fila Pendente (Críticos)</span>
+                    <strong class="th-mini-val th-mono">${RequestQueue.getPendingCount()} <span class="th-text-amber" style="font-size:12px">(${RequestQueue.getCriticalPendingCount()})</span></strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Pedidos Executados</span>
+                    <strong class="th-mini-val th-mono">${RequestQueue.getCompletedCount()}</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">RTT Servidor</span>
+                    <strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${ServerClock.getState().rttMs} ms</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Abas Sincronizadas</span>
+                    <strong class="th-mini-val th-mono">${tabs}</strong>
+                </div>
             </div>
+
+            <div class="th-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+                    <div class="th-panel-title" style="margin:0">${ICONS.layers} Fila de Prioridades (Snipe/Desvio passam sempre à frente)</div>
+                    ${pendingItems.length > 0 ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="clear-queue">Limpar fila</button>` : ""}
+                </div>
+                ${activeLabel ? `<p class="th-help">Em execução agora: <strong class="th-text-green">${escapeHtml(activeLabel)}</strong></p>` : ""}
+                ${pendingItems.length === 0 ? `<p class="th-muted">Fila livre — pronta para disparo instantâneo.</p>` : `<table class="th-table"><thead><tr><th>Prioridade</th><th>Tarefa</th><th>Estado</th></tr></thead><tbody>${pendingItems.map((p) => {
+      const badge = p.priority >= RequestPriority.CRITICAL ? `<span class="th-badge th-badge-red">CRÍTICA</span>` : p.priority >= RequestPriority.HIGH ? `<span class="th-badge th-badge-amber">ALTA</span>` : `<span class="th-badge th-badge-blue">NORMAL</span>`;
+      return `<tr><td>${badge}</td><td>${escapeHtml(p.label)}</td><td class="th-muted">Em espera</td></tr>`;
+    }).join("")}</tbody></table>`}
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">${ICONS.lock} Livro de Reservas de Tropas (${reservations.length})</div>
+                <p class="th-help">Tropas reservadas por Snipes, Desvios ou OPs ficam protegidas contra gastos acidentais do Farm e da Coleta.</p>
+                ${reservations.length === 0 ? `<p class="th-muted">Nenhuma tropa reservada de momento.</p>` : `<table class="th-table"><thead><tr><th>Origem</th><th>Aldeia</th><th>Descrição</th><th>Tropas</th><th></th></tr></thead><tbody>${reservations.map((r) => {
+      const unitsTxt = Object.entries(r.units).map(([u, n]) => `${u}:${n}`).join(" · ");
+      return `
+                            <tr>
+                                <td><span class="th-badge th-badge-amber">${escapeHtml(r.source.toUpperCase())}</span></td>
+                                <td class="th-mono">${r.villageId}</td>
+                                <td>${escapeHtml(r.label)}</td>
+                                <td class="th-mono">${escapeHtml(unitsTxt || "Todas")}</td>
+                                <td class="th-num"><button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="release-reservation" data-res-id="${escapeHtml(r.id)}">Libertar</button></td>
+                            </tr>
+                        `;
+    }).join("")}</tbody></table>`}
+            </div>
+
             <div class="th-panel">
                 <div class="th-panel-title">Ferramentas Ativas (${enabledTools.length})</div>
                 ${enabledTools.length === 0 ? `<p class="th-muted">Nenhuma ferramenta ligada de momento.</p>` : `<div class="th-tool-list">${enabledTools.map((t) => {
@@ -7701,26 +8880,56 @@ ${message}`
       const world = WorldConfig.get();
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Aparência & Barra Flutuante</div>
+                <div class="th-panel-title">${ICONS.sparkles} Identidade Visual do Tribos Hub</div>
+                <div class="th-theme-cards">
+                    ${THEME_CARDS.map((t) => `
+                        <button type="button" class="th-theme-card ${settings.themeMode === t.id ? "is-active" : ""}" data-hub-action="set-theme" data-theme="${t.id}">
+                            <div class="th-theme-preview" style="background:${t.bg}">
+                                <span class="th-theme-dot" style="background:${t.accent}"></span>
+                                <span class="th-theme-dot" style="background:${t.soft}"></span>
+                                <span style="flex:1;height:6px;border-radius:4px;background:${t.surface}"></span>
+                            </div>
+                            <strong style="font-size:12.5px">${escapeHtml(t.name)}</strong>
+                            <span class="th-muted" style="font-size:11px">${escapeHtml(t.desc)}</span>
+                        </button>
+                    `).join("")}
+                </div>
+
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Tema visual</span>
-                        <select class="th-input" data-hub-setting="themeMode">
-                            <option value="midnight" ${settings.themeMode === "midnight" ? "selected" : ""}>Midnight Slate (Clássico Escuro)</option>
-                            <option value="obsidian" ${settings.themeMode === "obsidian" ? "selected" : ""}>Obsidian Minimal (#0a0a0a)</option>
+                        <span>Orientação da Dock Tática</span>
+                        <select class="th-input" data-hub-setting="dockPosition">
+                            <option value="bottom" ${settings.dockPosition === "bottom" ? "selected" : ""}>Horizontal — Fundo do ecrã</option>
+                            <option value="top" ${settings.dockPosition === "top" ? "selected" : ""}>Horizontal — Topo do ecrã</option>
+                            <option value="left" ${settings.dockPosition === "left" ? "selected" : ""}>Vertical — Lateral Esquerda</option>
+                            <option value="right" ${settings.dockPosition === "right" ? "selected" : ""}>Vertical — Lateral Direita</option>
                         </select>
                     </label>
                     <label class="th-field">
-                        <span>Posição da Dock Bar</span>
-                        <select class="th-input" data-hub-setting="dockPosition">
-                            <option value="bottom" ${settings.dockPosition === "bottom" ? "selected" : ""}>Fundo do ecrã (estilo moderno)</option>
-                            <option value="top" ${settings.dockPosition === "top" ? "selected" : ""}>Topo do ecrã</option>
+                        <span>Tamanho da Dock Tática</span>
+                        <select class="th-input" data-hub-setting="dockSize">
+                            <option value="sm" ${settings.dockSize === "sm" ? "selected" : ""}>Compacta (discreta)</option>
+                            <option value="md" ${settings.dockSize === "md" ? "selected" : ""}>Padrão (equilibrada)</option>
+                            <option value="lg" ${settings.dockSize === "lg" ? "selected" : ""}>Grande (alta visibilidade)</option>
                         </select>
                     </label>
                     <div class="th-field">
-                        <span>Cor de destaque</span>
+                        <span>Cor de destaque personalizada</span>
                         <div class="th-swatches">
                             ${ACCENT_SWATCHES.map((c) => `<button type="button" class="th-swatch ${settings.accentColor === c ? "is-active" : ""}" style="background:${c}" data-hub-action="set-accent" data-color="${c}"></button>`).join("")}
+                        </div>
+                    </div>
+                    <div class="th-field">
+                        <span>Experiência & Coordenação</span>
+                        <div class="th-check-row" style="margin-top:4px">
+                            <label class="th-check">
+                                <input type="checkbox" data-hub-setting="showContextBanner" ${settings.showContextBanner ? "checked" : ""}>
+                                <span>Mostrar aviso discreto de módulos desligados na tela</span>
+                            </label>
+                            <label class="th-check">
+                                <input type="checkbox" data-hub-setting="respectTroopReservations" ${settings.respectTroopReservations ? "checked" : ""}>
+                                <span>Respeitar reservas de tropas entre módulos</span>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -7753,7 +8962,7 @@ ${message}`
       return `
             <div class="th-panel">
                 <div class="th-panel-title">Exportar / Importar Configurações (Store Completo)</div>
-                <p class="th-help">Inclui todas as definições, modelos A/B/C do Assistente Clandestino, presets de Muralha, planos do Construtor e etiquetas.</p>
+                <p class="th-help">Inclui tema, orientação da Dock, modelos A/B/C do Assistente Clandestino, presets de Muralha, planos do Construtor e etiquetas.</p>
                 <textarea class="th-textarea th-mono" rows="8" data-backup-input>${escapeHtml(Store.exportJson())}</textarea>
                 <div class="th-btn-row">
                     <button type="button" class="th-btn th-btn-primary" data-hub-action="copy-backup">Copiar JSON</button>
@@ -7767,11 +8976,12 @@ ${message}`
     renderHelp() {
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Tribos Hub — Guia Rápido</div>
-                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem Assistente de Saque oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, ajuste pelo Limite de Fake e atalhos <code>A</code>, <code>B</code>, <code>C</code> na aba Lista.</p>
-                <p class="th-help">• <strong>Relógio ao milissegundo:</strong> sincronizado diretamente com o servidor do jogo no rodapé técnico, usado no Cancel-Snipe, Anti-Snipe e Agendador de Precisão.</p>
-                <p class="th-help">• <strong>Analytics:</strong> guarda histórico de saques, eficiência por aldeia, perdas e evolução de pontos em <code>IndexedDB</code> local.</p>
-                <p class="th-help">• <strong>Loader leve no Tampermonkey:</strong> usa <code>dist/tribos-hub.loader.user.js</code> (~30 linhas) para carregar automaticamente o bundle atualizado a partir do GitHub/jsDelivr.</p>
+                <div class="th-panel-title">${ICONS.sparkles} Tribos Hub — Atalhos & Guia Rápido</div>
+                <p class="th-help">• <strong>Paleta de Comandos (<span class="th-kbd">Ctrl K</span>):</strong> abre a pesquisa instantânea em qualquer ecrã do jogo para saltar para módulos ou executar ações rápidas.</p>
+                <p class="th-help">• <strong>Modo Espreitar (segurar <span class="th-kbd">Alt</span> ou botão Espreitar):</strong> deixa o Hub semitransparente para veres o mapa ou a praça por trás sem fechar o painel.</p>
+                <p class="th-help">• <strong>Fila com Prioridades:</strong> comandos críticos (Cancel-Snipe, Desvio, Agendador ms) passam automaticamente à frente de Farm/Construtor/Mercado.</p>
+                <p class="th-help">• <strong>Livro de Reservas de Tropas:</strong> tropas reservadas para defesas ou OPs ficam protegidas e visíveis na aba <strong>Execução</strong>.</p>
+                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem AS oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, Limite de Fake e atalhos <span class="th-kbd">A</span> <span class="th-kbd">B</span> <span class="th-kbd">C</span>.</p>
             </div>
         `;
     }
@@ -7805,12 +9015,332 @@ ${message}`
       this.el.remove();
     }
   }
+  class CommandPalette {
+    el;
+    isOpen = false;
+    query = "";
+    selectedIndex = 0;
+    onOpenPage;
+    onTogglePeek;
+    constructor(onOpenPage, onTogglePeek) {
+      this.onOpenPage = onOpenPage;
+      this.onTogglePeek = onTogglePeek;
+      this.el = document.createElement("div");
+      this.el.className = "th-cmd-backdrop is-hidden";
+      this.bindEvents();
+    }
+    getElement() {
+      return this.el;
+    }
+    open() {
+      this.isOpen = true;
+      this.query = "";
+      this.selectedIndex = 0;
+      this.el.classList.remove("is-hidden");
+      this.render();
+      const input = this.el.querySelector("[data-cmd-input]");
+      input?.focus();
+    }
+    close() {
+      if (!this.isOpen) return;
+      this.isOpen = false;
+      this.el.classList.add("is-hidden");
+    }
+    toggle() {
+      if (this.isOpen) this.close();
+      else this.open();
+    }
+    isVisible() {
+      return this.isOpen;
+    }
+    getItems() {
+      const paused = ToolEngine.isGlobalPaused();
+      const items = [
+        {
+          id: "act:pause",
+          group: "Ações Rápidas",
+          label: paused ? "Retomar execução global" : "Pausar todas as ferramentas",
+          sub: paused ? "Reativa módulos" : "Pausa de emergência",
+          icon: ICONS.power,
+          run: () => ToolEngine.setGlobalPaused(!paused)
+        },
+        {
+          id: "act:peek",
+          group: "Ações Rápidas",
+          label: "Alternar modo Espreitar Jogo (Peek)",
+          sub: "Ou segura Alt",
+          icon: ICONS.eye,
+          run: () => this.onTogglePeek()
+        },
+        {
+          id: "act:calibrate",
+          group: "Ações Rápidas",
+          label: "Calibrar relógio do servidor (RTT)",
+          sub: `RTT atual: ${ServerClock.getState().rttMs} ms`,
+          icon: ICONS.clock,
+          run: () => {
+            void ServerClock.calibrateRtt().then((st) => {
+              EventBus.emit("toast:show", {
+                message: `Relógio calibrado · RTT ${st.rttMs} ms`,
+                level: "success"
+              });
+            });
+          }
+        },
+        {
+          id: "act:clear-queue",
+          group: "Ações Rápidas",
+          label: "Limpar fila de pedidos pendentes",
+          sub: `${RequestQueue.getPendingCount()} pendente(s)`,
+          icon: ICONS.refresh,
+          run: () => {
+            RequestQueue.clear("Fila limpa via paleta de comandos.");
+            EventBus.emit("toast:show", { message: "Fila de pedidos limpa.", level: "info" });
+          }
+        },
+        {
+          id: "nav:overview",
+          group: "Navegação",
+          label: "Visão Geral",
+          sub: "Painel principal",
+          icon: ICONS.grid,
+          run: () => this.onOpenPage("overview")
+        },
+        {
+          id: "nav:analytics",
+          group: "Navegação",
+          label: "Analytics & Gráficos",
+          sub: "Estatísticas locais",
+          icon: ICONS.chart,
+          run: () => this.onOpenPage("analytics")
+        },
+        {
+          id: "nav:execution",
+          group: "Navegação",
+          label: "Execução, Fila & Reservas",
+          sub: "Prioridades e tropas reservadas",
+          icon: ICONS.activity,
+          run: () => this.onOpenPage("execution")
+        },
+        {
+          id: "nav:appearance",
+          group: "Navegação",
+          label: "Aparência, Temas & Dock",
+          sub: "Aegis / Carbon / Crimson",
+          icon: ICONS.palette,
+          run: () => this.onOpenPage("appearance")
+        },
+        {
+          id: "nav:backup",
+          group: "Navegação",
+          label: "Backup & Sincronização JSON",
+          sub: "Exportar / Importar",
+          icon: ICONS.cloud,
+          run: () => this.onOpenPage("backup")
+        }
+      ];
+      for (const tool of ToolEngine.getAll()) {
+        const enabled = Store.isToolEnabled(tool.id);
+        items.push({
+          id: `tool:${tool.id}`,
+          group: "Ferramentas",
+          label: tool.name,
+          sub: `${enabled ? "Ligada" : "Desligada"} · ${tool.screenLabel}`,
+          icon: tool.icon,
+          accent: tool.accent,
+          run: () => this.onOpenPage(`tool:${tool.id}`)
+        });
+      }
+      const q = this.query.trim().toLowerCase();
+      if (!q) return items;
+      return items.filter(
+        (i) => i.label.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q) || i.group.toLowerCase().includes(q)
+      );
+    }
+    bindEvents() {
+      this.el.addEventListener("mousedown", (e) => {
+        if (e.target === this.el) this.close();
+      });
+      this.el.addEventListener("input", (e) => {
+        const target = e.target;
+        if (target instanceof HTMLInputElement && target.dataset.cmdInput !== void 0) {
+          this.query = target.value;
+          this.selectedIndex = 0;
+          this.renderListOnly();
+        }
+      });
+      this.el.addEventListener("keydown", (e) => {
+        if (!this.isOpen) return;
+        const items = this.getItems();
+        if (e.key === "Escape") {
+          e.preventDefault();
+          this.close();
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (items.length > 0) {
+            this.selectedIndex = (this.selectedIndex + 1) % items.length;
+            this.renderListOnly();
+          }
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (items.length > 0) {
+            this.selectedIndex = (this.selectedIndex - 1 + items.length) % items.length;
+            this.renderListOnly();
+          }
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const chosen = items[this.selectedIndex];
+          if (chosen) {
+            this.close();
+            chosen.run();
+          }
+        }
+      });
+      this.el.addEventListener("click", (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const itemBtn = target.closest("[data-cmd-idx]");
+        if (itemBtn?.dataset.cmdIdx !== void 0) {
+          const idx = Number(itemBtn.dataset.cmdIdx);
+          const chosen = this.getItems()[idx];
+          if (chosen) {
+            this.close();
+            chosen.run();
+          }
+        }
+      });
+    }
+    render() {
+      this.el.innerHTML = `
+            <div class="th-cmd-modal" role="dialog" aria-label="Paleta de Comandos Tribos Hub">
+                <div class="th-cmd-head">
+                    ${ICONS.command}
+                    <input type="text" data-cmd-input value="${escapeHtml(this.query)}" placeholder="Ir para módulo, ação rápida ou definição..." autocomplete="off">
+                    <span class="th-kbd">ESC</span>
+                </div>
+                <div class="th-cmd-list" data-cmd-list>
+                    ${this.renderItemsHtml()}
+                </div>
+                <div class="th-cmd-foot">
+                    <span>↑↓ navegar · Enter abrir</span>
+                    <span>Tribos Hub · Paleta Rápida</span>
+                </div>
+            </div>
+        `;
+    }
+    renderListOnly() {
+      const list = this.el.querySelector("[data-cmd-list]");
+      if (!list) return;
+      list.innerHTML = this.renderItemsHtml();
+      const selected = list.querySelector(".is-selected");
+      selected?.scrollIntoView({ block: "nearest" });
+    }
+    renderItemsHtml() {
+      const items = this.getItems();
+      if (items.length === 0) {
+        return `<div class="th-chart-empty">Nenhum resultado para "${escapeHtml(this.query)}".</div>`;
+      }
+      let html = "";
+      let lastGroup = "";
+      items.forEach((item, idx) => {
+        if (item.group !== lastGroup) {
+          lastGroup = item.group;
+          html += `<div class="th-cmd-group">${escapeHtml(item.group)}</div>`;
+        }
+        const sel = idx === this.selectedIndex ? "is-selected" : "";
+        const iconBox = item.accent ? `<span class="th-sb-tool-icon" style="background:${escapeHtml(item.accent)}">${item.icon}</span>` : `<span class="th-sb-tool-icon" style="background:var(--th-surface-3);color:var(--th-accent)">${item.icon}</span>`;
+        html += `
+                <button type="button" class="th-cmd-item ${sel}" data-cmd-idx="${idx}">
+                    ${iconBox}
+                    <span>${escapeHtml(item.label)}</span>
+                    <span class="th-cmd-item-sub">${escapeHtml(item.sub)}</span>
+                </button>
+            `;
+      });
+      return html;
+    }
+  }
+  class ContextBanner {
+    el;
+    dismissed = false;
+    hubOpen = false;
+    onOpenPage;
+    constructor(onOpenPage) {
+      this.onOpenPage = onOpenPage;
+      this.el = document.createElement("div");
+      this.el.className = "th-context-strip is-hidden";
+      this.el.addEventListener("click", (e) => this.handleClick(e));
+      this.render();
+    }
+    getElement() {
+      return this.el;
+    }
+    setHubOpen(open) {
+      this.hubOpen = open;
+      this.render();
+    }
+    handleClick(e) {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-ctx-dismiss]")) {
+        this.dismissed = true;
+        this.render();
+        return;
+      }
+      const enableBtn = target.closest("[data-ctx-enable]");
+      if (enableBtn?.dataset.ctxEnable) {
+        ToolEngine.toggleTool(enableBtn.dataset.ctxEnable, true);
+        this.render();
+        return;
+      }
+      const openBtn = target.closest("[data-ctx-open]");
+      if (openBtn?.dataset.ctxOpen) {
+        this.onOpenPage(`tool:${openBtn.dataset.ctxOpen}`);
+      }
+    }
+    render() {
+      const settings = Store.load();
+      if (this.dismissed || this.hubOpen || !settings.showContextBanner) {
+        this.el.classList.add("is-hidden");
+        return;
+      }
+      const disabledHere = ToolEngine.getToolsForCurrentScreen(true).filter(
+        (t) => !Store.isToolEnabled(t.id)
+      );
+      if (disabledHere.length === 0) {
+        this.el.classList.add("is-hidden");
+        return;
+      }
+      const primary = disabledHere[0];
+      const extra = disabledHere.length > 1 ? ` +${disabledHere.length - 1}` : "";
+      this.el.classList.remove("is-hidden");
+      this.el.innerHTML = `
+            <span class="th-context-dot"></span>
+            <span class="th-context-label">
+                Desligada nesta tela: <strong>${escapeHtml(primary.name)}</strong>${escapeHtml(extra)}
+            </span>
+            <button type="button" class="th-btn th-btn-primary th-btn-xs" data-ctx-enable="${escapeHtml(primary.id)}">Ligar</button>
+            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-ctx-open="${escapeHtml(primary.id)}">Abrir</button>
+            <button type="button" class="th-icon-btn" style="width:22px;height:22px" data-ctx-dismiss title="Ocultar aviso">${ICONS.close}</button>
+        `;
+    }
+  }
   class UIManager {
     static root = null;
     static dock = null;
     static shell = null;
+    static palette = null;
+    static contextBanner = null;
     static toasts = null;
     static clockTimer = null;
+    static dockTimer = null;
+    static onGlobalKeyDown = null;
     static unsubs = [];
     static createRoot() {
       if (this.root) return;
@@ -7821,37 +9351,72 @@ ${message}`
       if (settings.accentColor) {
         this.root.style.setProperty("--th-accent", settings.accentColor);
       }
-      this.shell = new HubShell((page) => this.dock?.setActivePage(page));
+      const openPage = (page) => {
+        if (page) this.dock?.setActivePage(page);
+        this.shell?.open(page);
+      };
+      this.palette = new CommandPalette(
+        (page) => openPage(page),
+        () => this.shell?.togglePeek()
+      );
+      this.contextBanner = new ContextBanner((page) => openPage(page));
+      this.shell = new HubShell(
+        (page) => this.dock?.setActivePage(page),
+        (open) => this.contextBanner?.setHubOpen(open),
+        () => this.palette?.open()
+      );
       this.dock = new DockBar(
         () => this.shell?.toggle(),
-        (page) => {
-          this.dock?.setActivePage(page);
-          this.shell?.open(page);
-        }
+        (page) => openPage(page),
+        () => this.palette?.toggle()
       );
       this.toasts = new ToastHost();
+      this.root.appendChild(this.contextBanner.getElement());
       this.root.appendChild(this.dock.getElement());
       this.root.appendChild(this.shell.getElement());
+      this.root.appendChild(this.palette.getElement());
       this.root.appendChild(this.toasts.getElement());
       document.body.appendChild(this.root);
-      const refreshDockAndOpen = () => {
+      this.onGlobalKeyDown = (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          this.palette?.toggle();
+        }
+      };
+      document.addEventListener("keydown", this.onGlobalKeyDown);
+      const refreshAll = () => {
         this.dock?.render();
+        this.contextBanner?.render();
         this.shell?.refreshIfOpen();
       };
       this.unsubs.push(
-        Store.subscribe(refreshDockAndOpen),
-        ToolEngine.subscribe(refreshDockAndOpen),
-        ActivityLog.subscribe(() => this.shell?.refreshIfOpen())
+        Store.subscribe(refreshAll),
+        ToolEngine.subscribe(refreshAll),
+        TroopReservationLedger.subscribe(() => this.shell?.refreshIfOpen()),
+        ActivityLog.subscribe(() => this.shell?.refreshIfOpen()),
+        EventBus.on("queue:updated", () => this.shell?.refreshIfOpen())
       );
       if (this.clockTimer !== null) window.clearInterval(this.clockTimer);
       this.clockTimer = window.setInterval(() => {
         this.shell?.updateLiveChrome();
       }, 75);
+      if (this.dockTimer !== null) window.clearInterval(this.dockTimer);
+      this.dockTimer = window.setInterval(() => {
+        this.dock?.updateLiveTimers();
+      }, 1e3);
     }
     static destroy() {
       if (this.clockTimer !== null) {
         window.clearInterval(this.clockTimer);
         this.clockTimer = null;
+      }
+      if (this.dockTimer !== null) {
+        window.clearInterval(this.dockTimer);
+        this.dockTimer = null;
+      }
+      if (this.onGlobalKeyDown) {
+        document.removeEventListener("keydown", this.onGlobalKeyDown);
+        this.onGlobalKeyDown = null;
       }
       this.unsubs.forEach((fn) => fn());
       this.unsubs = [];
@@ -7860,6 +9425,8 @@ ${message}`
       this.root?.remove();
       this.shell = null;
       this.dock = null;
+      this.palette = null;
+      this.contextBanner = null;
       this.toasts = null;
       this.root = null;
     }
@@ -7884,7 +9451,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.0.1",
+      version: "3.1.0",
       destroy: destroyHub
     };
     ActivityLog.add(

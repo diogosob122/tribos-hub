@@ -22,6 +22,10 @@ export interface HubEventMap {
     "clock:calibrated": { offsetMs: number; rttMs: number };
     "toast:show": { message: string; level?: "info" | "success" | "warn" | "error"; durationMs?: number };
     "state:saved": { timestamp: number };
+    "troops:reserved": { reservationId: string; villageId: number; source: string; units: Record<string, number> };
+    "troops:released": { reservationId: string; villageId: number };
+    "queue:updated": { pending: number; criticalPending: number; runningLabel: string | null };
+    "tab:sync": { kind: string; payload?: unknown; senderId: string; timestamp: number };
 }
 
 type EventKey = keyof HubEventMap;

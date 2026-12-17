@@ -4,7 +4,7 @@ import JavaScriptObfuscator from "javascript-obfuscator";
 
 const REPO_SLUG = "diogosob122/tribos-hub";
 const BRANCH = "main";
-const VERSION = "3.0.1";
+const VERSION = "3.1.0";
 
 const distDir = path.resolve("dist");
 const inputPath = path.join(distDir, "tribos-hub.user.js");
@@ -83,8 +83,8 @@ const loaderSource = `// ==UserScript==
     "use strict";
     const CACHE_KEY = "tribos-hub:loader-cache:v3";
     const SOURCES = [
-        "https://cdn.jsdelivr.net/gh/${REPO_SLUG}@${BRANCH}/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 300000),
-        "https://raw.githubusercontent.com/${REPO_SLUG}/${BRANCH}/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 300000)
+        "https://raw.githubusercontent.com/${REPO_SLUG}/${BRANCH}/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 60000),
+        "https://cdn.jsdelivr.net/gh/${REPO_SLUG}@${BRANCH}/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 300000)
     ];
 
     function showError(msg) {

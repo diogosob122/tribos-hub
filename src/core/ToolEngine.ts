@@ -5,15 +5,17 @@ import { CaptchaGuard } from "./CaptchaGuard";
 import { RequestQueue } from "./RequestQueue";
 import { EventBus } from "./EventBus";
 import { ServerClock } from "./ServerClock";
+import { TabCoordinator } from "./TabCoordinator";
+import { TroopReservationLedger } from "./TroopReservationLedger";
 import { getPageWindow } from "../game/pageWindow";
 import { ICONS } from "../ui/icons";
 
 export const CATEGORIES: CategoryMeta[] = [
-    { id: "inicio", label: "Início & Farm", color: "#22c55e", icon: ICONS.sprout },
-    { id: "defesa", label: "Defesa", color: "#3b82f6", icon: ICONS.shield },
-    { id: "ataque", label: "Ataque & Tática", color: "#ef4444", icon: ICONS.swords },
-    { id: "recursos", label: "Recursos & Gestão", color: "#f59e0b", icon: ICONS.coins },
-    { id: "utilidades", label: "Utilidades", color: "#8b5cf6", icon: ICONS.wrench }
+    { id: "inicio", label: "Início & Farm", color: "#10b981", icon: ICONS.sprout },
+    { id: "defesa", label: "Defesa", color: "#2dd4bf", icon: ICONS.shield },
+    { id: "ataque", label: "Ataque & Tática", color: "#f43f5e", icon: ICONS.swords },
+    { id: "recursos", label: "Recursos & Gestão", color: "#e5a93b", icon: ICONS.coins },
+    { id: "utilidades", label: "Utilidades", color: "#38bdf8", icon: ICONS.wrench }
 ];
 
 export function getCurrentScreenInfo(): { screen: string; mode: string } {
@@ -39,9 +41,11 @@ class ToolEngineImpl {
     private tools: HubTool[] = [];
     private toolMap = new Map<string, HubTool>();
     private activeMap = new Set<string>();
+    private mountedWidgets = new Set<string>();
     private tickTimer: number | null = null;
     private listeners = new Set<() => void>();
     private unsubCaptcha: (() => void) | null = null;
+    private unsubTabSync: (() => void) | null = null;
 
     public register(tool: HubTool): void {
         if (this.toolMap.has(tool.id)) return;
@@ -61,6 +65,16 @@ class ToolEngineImpl {
         return this.tools.filter(t => t.category === category);
     }
 
+    /** Ferramentas dedicadas ao ecrã atual (exclui ferramentas "toda a tela" se `specificOnly`) */
+    public getToolsForCurrentScreen(specificOnly = false): HubTool[] {
+        const { screen, mode } = getCurrentScreenInfo();
+        return this.tools.filter(t => {
+            if (!t.matchesScreen(screen, mode)) return false;
+            if (specificOnly && !t.targetScreen) return false;
+            return true;
+        });
+    }
+
     public isEnabled(toolId: string): boolean {
         return Store.isToolEnabled(toolId);
     }
@@ -73,9 +87,13 @@ class ToolEngineImpl {
         return Store.load().globalPaused;
     }
 
-    /** Indica se existe alguma ferramenta crítica armada (Snipe / Agendador) que impede reloads automáticos */
+    /** Indica se existe alguma ferramenta crítica armada (Snipe / Desvio / Agendador) que impede reloads automáticos */
     public hasCriticalArmedTool(): boolean {
-        for (const id of ["cancel-snipe", "precision-scheduler"]) {
+        for (const tool of this.tools) {
+            const info = tool.getRuntimeInfo();
+            if (info.priority === "critical" && info.running) return true;
+        }
+        for (const id of ["cancel-snipe", "precision-scheduler", "troop-dodge"]) {
             const t = this.toolMap.get(id);
             if (t && t.getRuntimeInfo().running) return true;
         }
@@ -84,6 +102,7 @@ class ToolEngineImpl {
 
     public setGlobalPaused(paused: boolean): void {
         Store.update({ globalPaused: paused });
+        TabCoordinator.broadcast("hub:pause", { paused });
         if (paused) {
             RequestQueue.pause();
             this.disableAllRunning();
@@ -130,8 +149,11 @@ class ToolEngineImpl {
     public start(): void {
         ServerClock.init();
         CaptchaGuard.start();
+        TabCoordinator.start(Store.getScope(), () => this.hasCriticalArmedTool());
+
         this.unsubCaptcha?.();
         this.unsubCaptcha = EventBus.on("captcha:detected", ({ reason }) => {
+            TabCoordinator.broadcast("hub:captcha", { reason });
             this.disableAllRunning();
             ActivityLog.add(
                 "security-alerts",
@@ -147,6 +169,30 @@ class ToolEngineImpl {
             this.emit();
         });
 
+        this.unsubTabSync?.();
+        this.unsubTabSync = EventBus.on("tab:sync", ({ kind, payload }) => {
+            if (kind === "hub:captcha") {
+                RequestQueue.pause();
+                this.disableAllRunning();
+                EventBus.emit("toast:show", {
+                    message: "CAPTCHA detetado noutra aba — execução pausada!",
+                    level: "error",
+                    durationMs: 5500
+                });
+                this.emit();
+            } else if (kind === "hub:pause") {
+                const paused = Boolean((payload as { paused?: boolean } | undefined)?.paused);
+                if (paused) {
+                    RequestQueue.pause();
+                    this.disableAllRunning();
+                } else if (!CaptchaGuard.isDetected()) {
+                    RequestQueue.resume();
+                    this.syncEnabledTools();
+                }
+                this.emit();
+            }
+        });
+
         this.syncEnabledTools();
         if (this.tickTimer !== null) window.clearInterval(this.tickTimer);
         this.tickTimer = window.setInterval(() => this.tick(), 1000);
@@ -159,6 +205,9 @@ class ToolEngineImpl {
         }
         this.unsubCaptcha?.();
         this.unsubCaptcha = null;
+        this.unsubTabSync?.();
+        this.unsubTabSync = null;
+        TabCoordinator.stop();
         CaptchaGuard.stop();
         RequestQueue.clear("Hub desligado.");
         this.disableAllRunning();
@@ -186,11 +235,27 @@ class ToolEngineImpl {
         } catch (err) {
             ActivityLog.add(tool.id, tool.name, `Erro ao iniciar: ${String(err)}`, "error");
         }
+        if (tool.inPageMount && !this.mountedWidgets.has(tool.id)) {
+            this.mountedWidgets.add(tool.id);
+            try {
+                tool.inPageMount();
+            } catch (err) {
+                ActivityLog.add(tool.id, tool.name, `Erro ao montar widget: ${String(err)}`, "error");
+            }
+        }
     }
 
     private deactivateTool(tool: HubTool): void {
         if (!this.activeMap.has(tool.id)) return;
         this.activeMap.delete(tool.id);
+        if (this.mountedWidgets.has(tool.id)) {
+            this.mountedWidgets.delete(tool.id);
+            try {
+                tool.inPageUnmount?.();
+            } catch {
+                // ignore
+            }
+        }
         try {
             tool.onDisable?.();
         } catch (err) {
@@ -208,6 +273,7 @@ class ToolEngineImpl {
 
     private tick(): void {
         ServerClock.syncFromGame();
+        TroopReservationLedger.pruneExpired();
         if (CaptchaGuard.check()) return;
         if (this.isGlobalPaused()) return;
 

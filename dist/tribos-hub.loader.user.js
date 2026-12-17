@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.0.1
+// @version      3.1.0
 // @description  Carregador leve do Tribos Hub com atualização automática via GitHub/jsDelivr
 // @author       Diogo Sobral
 // @updateURL    https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.loader.user.js
@@ -23,8 +23,8 @@
     "use strict";
     const CACHE_KEY = "tribos-hub:loader-cache:v3";
     const SOURCES = [
-        "https://cdn.jsdelivr.net/gh/diogosob122/tribos-hub@main/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 300000),
-        "https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 300000)
+        "https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 60000),
+        "https://cdn.jsdelivr.net/gh/diogosob122/tribos-hub@main/dist/tribos-hub.protected.bundle.js?t=" + Math.floor(Date.now() / 300000)
     ];
 
     function showError(msg) {
