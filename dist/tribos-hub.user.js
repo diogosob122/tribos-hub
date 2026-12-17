@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.3.0
+// @version      3.4.0
 // @author       Diogo Sobral
 // @description  Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)
 // @downloadURL  https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
@@ -4451,7 +4451,7 @@
     };
     return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
   }
-  const DEFAULTS$g = {
+  const DEFAULTS$i = {
     sendMode: "models",
     modelA: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     modelB: { spear: 5, sword: 5, axe: 0, spy: 0, light: 3, heavy: 0, ram: 0, catapult: 0 },
@@ -4497,15 +4497,15 @@
     importMsg = "";
     loadedBarbs = false;
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$g);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$i);
       return {
-        ...DEFAULTS$g,
+        ...DEFAULTS$i,
         ...raw,
-        modelA: { ...DEFAULTS$g.modelA, ...raw.modelA ?? {} },
-        modelB: { ...DEFAULTS$g.modelB, ...raw.modelB ?? {} },
-        speedCaps: { ...DEFAULTS$g.speedCaps, ...raw.speedCaps ?? {} },
-        speedMins: { ...DEFAULTS$g.speedMins, ...raw.speedMins ?? {} },
-        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$g.modelCUnits,
+        modelA: { ...DEFAULTS$i.modelA, ...raw.modelA ?? {} },
+        modelB: { ...DEFAULTS$i.modelB, ...raw.modelB ?? {} },
+        speedCaps: { ...DEFAULTS$i.speedCaps, ...raw.speedCaps ?? {} },
+        speedMins: { ...DEFAULTS$i.speedMins, ...raw.speedMins ?? {} },
+        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$i.modelCUnits,
         wallBreaker: {
           ...DEFAULT_WALL_BREAKER_CONFIG,
           ...raw.wallBreaker ?? {},
@@ -5237,7 +5237,7 @@
     autoReloadSec: 300,
     switchVillageWhenEmpty: false
   };
-  const DEFAULTS$f = {
+  const DEFAULTS$h = {
     activeProfileId: "default",
     profiles: [DEFAULT_PROFILE]
   };
@@ -5258,7 +5258,7 @@
     lastRunAt = null;
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$f);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$h);
       const profiles = Array.isArray(raw.profiles) && raw.profiles.length > 0 ? raw.profiles.map((p) => ({ ...DEFAULT_PROFILE, ...p })) : [DEFAULT_PROFILE];
       const activeId = profiles.some((p) => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
       return { activeProfileId: activeId, profiles };
@@ -5688,7 +5688,7 @@
       targets: { main: 20, storage: 30, market: 20, wood: 30, stone: 30, iron: 30, farm: 24, wall: 20 }
     }
   ];
-  const DEFAULTS$e = {
+  const DEFAULTS$g = {
     autoBuild: false,
     autoInstantFree: true,
     autoCollectRewards: true,
@@ -5733,9 +5733,9 @@
     importMessage = "";
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$e);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$g);
       return {
-        ...DEFAULTS$e,
+        ...DEFAULTS$g,
         ...raw,
         targetsByVillage: raw.targetsByVillage ?? {},
         plansByVillage: raw.plansByVillage ?? {}
@@ -6058,7 +6058,7 @@
     { id: "def_full", name: "Defesa (Lan+Esp+CP)", units: { spear: 15, sword: 15, heavy: 3 } },
     { id: "fast_hc", name: "Snipe Rápido (CP)", units: { heavy: 5 } }
   ];
-  const DEFAULTS$d = {
+  const DEFAULTS$f = {
     mode: "normal",
     intervalSec: 45,
     reservePop: 100,
@@ -6099,13 +6099,13 @@
     cycles = 0;
     statusText = "Pronto";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$d);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$f);
       return {
-        ...DEFAULTS$d,
+        ...DEFAULTS$f,
         ...cfg,
         intervalSec: Math.max(15, Number(cfg.intervalSec) || 45),
         reservePop: Math.max(0, Number(cfg.reservePop) || 0),
-        units: { ...DEFAULTS$d.units, ...cfg.units ?? {} }
+        units: { ...DEFAULTS$f.units, ...cfg.units ?? {} }
       };
     }
     matchesScreen(screen) {
@@ -6320,7 +6320,7 @@
   }
   const OPTIMAL_WEIGHTS = [15, 6, 3, 2];
   const SCAVENGE_UNITS = ["spear", "sword", "axe", "archer", "light", "marcher", "heavy"];
-  const DEFAULTS$c = {
+  const DEFAULTS$e = {
     strategy: "optimal",
     preferredOption: 4,
     enabledTiers: [1, 2, 3, 4],
@@ -6366,13 +6366,13 @@
     dispatches = 0;
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$c);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$e);
       return {
-        ...DEFAULTS$c,
+        ...DEFAULTS$e,
         ...raw,
         enabledTiers: Array.isArray(raw.enabledTiers) && raw.enabledTiers.length > 0 ? raw.enabledTiers : [1, 2, 3, 4],
-        enabledUnits: Array.isArray(raw.enabledUnits) ? raw.enabledUnits : DEFAULTS$c.enabledUnits,
-        reserves: { ...DEFAULTS$c.reserves, ...raw.reserves ?? {} }
+        enabledUnits: Array.isArray(raw.enabledUnits) ? raw.enabledUnits : DEFAULTS$e.enabledUnits,
+        reserves: { ...DEFAULTS$e.reserves, ...raw.reserves ?? {} }
       };
     }
     matchesScreen(screen, mode) {
@@ -6814,7 +6814,7 @@
       { short: "DED", label: "[Dead]", bg: "#22c55e", fg: "#052e16", threat: "safe" }
     ]
   };
-  const DEFAULTS$b = {
+  const DEFAULTS$d = {
     fontSize: 10,
     lang: "PT",
     preserveOriginalText: false,
@@ -6909,9 +6909,9 @@
     lastRunAt = null;
     lastRenamedCount = 0;
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$b);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$d);
       return {
-        ...DEFAULTS$b,
+        ...DEFAULTS$d,
         ...cfg,
         tags: Array.isArray(cfg.tags) && cfg.tags.length > 0 ? cfg.tags : LANG_TAGS.PT,
         templates: {
@@ -7861,7 +7861,7 @@
     }
   }
   const DODGE_UNITS = ["spear", "sword", "axe", "spy", "light", "heavy", "ram", "catapult", "snob"];
-  const DEFAULTS$a = {
+  const DEFAULTS$c = {
     autoDodge: false,
     dodgeSmall: false,
     dodgeMedium: true,
@@ -7915,9 +7915,9 @@
     logs = [];
     statusText = "Em espera";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$a);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$c);
       return {
-        ...DEFAULTS$a,
+        ...DEFAULTS$c,
         ...cfg,
         keepInVillage: { ...cfg.keepInVillage ?? {} }
       };
@@ -8301,7 +8301,7 @@
     }
   }
   const SNIPE_UNITS = ["spear", "sword", "axe", "light", "heavy", "ram", "snob"];
-  const DEFAULTS$9 = {
+  const DEFAULTS$b = {
     mode: "cancel-snipe",
     windowMode: "between_cmds",
     targetTime: "12:00:00",
@@ -8369,11 +8369,11 @@
     statusText = "Em espera";
     syncTestResult = "";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$9);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$b);
       return {
-        ...DEFAULTS$9,
+        ...DEFAULTS$b,
         ...cfg,
-        customUnits: { ...DEFAULTS$9.customUnits, ...cfg.customUnits ?? {} }
+        customUnits: { ...DEFAULTS$b.customUnits, ...cfg.customUnits ?? {} }
       };
     }
     matchesScreen(screen) {
@@ -8817,7 +8817,7 @@
     }
   }
   const SUPPORT_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
-  const DEFAULTS$8 = {
+  const DEFAULTS$a = {
     targetCoord: "500|500",
     arrivalTime: "20:47:13",
     arrivalMs: 787,
@@ -8856,11 +8856,11 @@
       });
     }
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$a);
       return {
-        ...DEFAULTS$8,
+        ...DEFAULTS$a,
         ...cfg,
-        unitsPerSupport: { ...DEFAULTS$8.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
+        unitsPerSupport: { ...DEFAULTS$a.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
       };
     }
     matchesScreen() {
@@ -9068,7 +9068,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$7 = {
+  const DEFAULTS$9 = {
     targetCoord: "500|500",
     sendAs: "attack",
     intervalMs: 220,
@@ -9097,7 +9097,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     attempts = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$7);
+      return Store.getToolConfig(this.id, DEFAULTS$9);
     }
     matchesScreen() {
       return true;
@@ -9241,7 +9241,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     }
   }
   const CALL_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
-  const DEFAULTS$6 = {
+  const DEFAULTS$8 = {
     maxDistance: 40,
     maxTravelHours: 12,
     distribution: "max",
@@ -9268,15 +9268,15 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     running = false;
     lastSummary = "";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$6);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
       return {
-        ...DEFAULTS$6,
+        ...DEFAULTS$8,
         ...cfg,
-        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$6.enabledUnits,
-        totals: { ...DEFAULTS$6.totals, ...cfg.totals ?? {} },
-        minPerVillage: { ...DEFAULTS$6.minPerVillage, ...cfg.minPerVillage ?? {} },
-        maxPerVillage: { ...DEFAULTS$6.maxPerVillage, ...cfg.maxPerVillage ?? {} },
-        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$6.presets
+        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$8.enabledUnits,
+        totals: { ...DEFAULTS$8.totals, ...cfg.totals ?? {} },
+        minPerVillage: { ...DEFAULTS$8.minPerVillage, ...cfg.minPerVillage ?? {} },
+        maxPerVillage: { ...DEFAULTS$8.maxPerVillage, ...cfg.maxPerVillage ?? {} },
+        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$8.presets
       };
     }
     matchesScreen(screen, mode) {
@@ -9453,7 +9453,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$5 = {
+  const DEFAULTS$7 = {
     antiCaptchaPause: true,
     discordEnabled: false,
     discordWebhook: "",
@@ -9479,7 +9479,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     unsubCaptcha = null;
     testStatus = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$5);
+      return Store.getToolConfig(this.id, DEFAULTS$7);
     }
     matchesScreen() {
       return true;
@@ -9698,12 +9698,38 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$4 = {
+  const CATAPULT_TARGETS = [
+    ["", "Padrão (Muralha)"],
+    ["wall", "Muralha"],
+    ["place", "Praça de Reuniões"],
+    ["farm", "Quinta"],
+    ["main", "Edifício Principal"],
+    ["smith", "Ferreiro"],
+    ["snob", "Academia"],
+    ["storage", "Armazém"],
+    ["barracks", "Quartel"],
+    ["stable", "Estábulo"]
+  ];
+  const DEFAULTS$6 = {
     commandType: "attack",
     triggerMode: "arrival",
     targetTime: "12:00:00",
     targetMs: 100,
     offsetMs: 0,
+    catapultTarget: "",
+    reserveWhenArmed: true,
+    opScenario: "full_op",
+    opTargetCoord: "505|485",
+    opArrivalTime: "08:00:00",
+    opArrivalMs: 100,
+    opClearOrigins: "",
+    opNobleOrigin: "",
+    opSupportOrigins: "",
+    opGapMs: 100,
+    opCatapultTarget: "wall",
+    bvTargetCoord: "500|500",
+    bvTimes: 3,
+    bvSendAs: "attack",
     btOriginCoord: "",
     btEnemyCoord: "",
     btEnemyImpactHms: "14:00:00",
@@ -9713,40 +9739,62 @@ ${message}`
   };
   class PrecisionSchedulerTool {
     id = "precision-scheduler";
-    name = "Agendador de Precisão";
-    shortDesc = "Agenda ataques, apoios, fakes e backtimes ao milissegundo com calibração automática.";
-    infoBanner = "Dispara na página de confirmação (Praça > Confirmar) usando o relógio sincronizado do servidor. Inclui calculadora integrada de Backtime.";
+    name = "Agendador & OP Builder";
+    shortDesc = "Disparo ao milissegundo, construtor de OPs multi-onda (5 cenários), alvo de catapulta e Backtime.";
+    infoBanner = "Dispara na confirmação da Praça ao milissegundo exato, escolhe o alvo da Catapulta automaticamente e planeia Operações completas (Limpeza + NT + Anti-snipe + Apoio pós-nobre).";
     category = "ataque";
-    screenLabel = "Praça > Confirmar";
+    screenLabel = "Praça > Confirmar / Toda tela";
     targetScreen = { screen: "place" };
-    accent = "#ef4444";
+    accent = "#f43f5e";
     icon = ICONS.clock;
     armed = false;
     cancelFn = null;
     armedLaunchTs = null;
+    reservationId = null;
+    opWaves = [];
+    bvRemaining = 0;
+    bvTimer = null;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$4);
+      return Store.getToolConfig(this.id, DEFAULTS$6);
     }
-    matchesScreen(screen) {
-      return screen === "place";
+    matchesScreen() {
+      return true;
     }
     getSubTabs() {
       return [
         { id: "agendar", label: "Agendar Disparo", icon: ICONS.clock },
-        { id: "backtime", label: "Calc. Backtime", icon: ICONS.swords }
+        { id: "op", label: "OP Builder", icon: ICONS.swords, badge: this.opWaves.length || void 0 },
+        { id: "batevolta", label: "Bate-e-Volta", icon: ICONS.refresh, badge: this.bvRemaining || void 0 },
+        { id: "backtime", label: "Calc. Backtime", icon: ICONS.target }
       ];
     }
     onDisable() {
       this.disarm();
+      this.stopBateVolta();
+    }
+    releaseReservation() {
+      if (this.reservationId) {
+        TroopReservationLedger.release(this.reservationId);
+        this.reservationId = null;
+      }
     }
     disarm() {
       this.cancelFn?.();
       this.cancelFn = null;
       this.armed = false;
       this.armedLaunchTs = null;
+      this.releaseReservation();
       this.statusText = "Desarmado";
       ToolEngine.notifyUpdate();
+    }
+    applyCatapultTargetOnConfirm(building) {
+      if (!building) return;
+      const sel = document.querySelector("select[name='building']");
+      if (sel && Array.from(sel.options).some((o) => o.value === building)) {
+        sel.value = building;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     }
     arm() {
       const submitBtn = GameSelectors.getConfirmSubmitBtn();
@@ -9776,8 +9824,7 @@ ${message}`
             this.statusText = "Não foi possível ler a duração de marcha na página.";
             return;
           }
-          const delta = arrivalTs - curArrTs;
-          launchTs = now + delta;
+          launchTs = now + (arrivalTs - curArrTs);
         }
       }
       if (launchTs === null || launchTs <= now + 50) {
@@ -9788,10 +9835,21 @@ ${message}`
       this.disarm();
       this.armed = true;
       this.armedLaunchTs = launchTs;
+      if (cfg.reserveWhenArmed && GameData.villageId) {
+        this.reservationId = TroopReservationLedger.reserve({
+          villageId: GameData.villageId,
+          source: "scheduler",
+          label: `${cfg.commandType.toUpperCase()} às ${ServerClock.formatMs(launchTs).slice(0, 8)}`,
+          units: PlaceDispatcher.readHomeUnitsFromDom(document),
+          expiresAt: launchTs + 3e4
+        });
+      }
       this.statusText = `Armado (${cfg.commandType.toUpperCase()}): envio às ${ServerClock.formatMs(launchTs)}`;
       ActivityLog.add(this.id, this.name, this.statusText, "success");
       this.cancelFn = ServerClock.scheduleAt(launchTs, () => {
+        this.applyCatapultTargetOnConfirm(cfg.catapultTarget);
         GameSelectors.getConfirmSubmitBtn()?.click();
+        this.releaseReservation();
         this.armed = false;
         this.armedLaunchTs = null;
         this.statusText = `Disparado às ${ServerClock.formatMs()}`;
@@ -9801,41 +9859,129 @@ ${message}`
       });
       ToolEngine.notifyUpdate();
     }
+    buildOpPlan() {
+      const cfg = this.getConfig();
+      const target = cfg.opTargetCoord.trim();
+      if (!/^\d{3}\|\d{3}$/.test(target)) {
+        EventBus.emit("toast:show", { message: "Define uma coordenada alvo válida (XXX|YYY).", level: "warn" });
+        return;
+      }
+      const baseTs = ServerClock.resolveTargetTimestamp(cfg.opArrivalTime, cfg.opArrivalMs, 0);
+      if (!baseTs) {
+        EventBus.emit("toast:show", { message: "Hora de chegada do 1º nobre inválida.", level: "warn" });
+        return;
+      }
+      const fallbackOrig = GameData.villageCoord || "500|500";
+      const clearCoords = cfg.opClearOrigins.match(/\b\d{3}\|\d{3}\b/g) ?? [fallbackOrig];
+      const nobleOrigin = cfg.opNobleOrigin.match(/\b\d{3}\|\d{3}\b/)?.[0] ?? fallbackOrig;
+      const supCoords = cfg.opSupportOrigins.match(/\b\d{3}\|\d{3}\b/g) ?? [fallbackOrig];
+      const gap = Math.max(50, Math.min(500, Number(cfg.opGapMs) || 100));
+      const now = ServerClock.now();
+      const waves = [];
+      if (cfg.opScenario === "clear_nt" || cfg.opScenario === "full_op") {
+        waves.push({ role: "Limpeza", offsetMs: -50, unit: "ram", origin: clearCoords[0] });
+      }
+      waves.push({ role: "Nobre", offsetMs: 0, unit: "snob", origin: nobleOrigin });
+      if (cfg.opScenario === "nt_antisnipe" || cfg.opScenario === "full_op") {
+        waves.push({ role: "Anti-Snipe", offsetMs: Math.round(gap / 2), unit: "axe", origin: clearCoords[1] ?? clearCoords[0] });
+      }
+      waves.push({ role: "Nobre", offsetMs: gap, unit: "snob", origin: nobleOrigin });
+      waves.push({ role: "Nobre", offsetMs: gap * 2, unit: "snob", origin: nobleOrigin });
+      waves.push({ role: "Nobre", offsetMs: gap * 3, unit: "snob", origin: nobleOrigin });
+      if (cfg.opScenario === "nt_support" || cfg.opScenario === "full_op") {
+        waves.push({ role: "Apoio", offsetMs: gap * 3 + 50, unit: "sword", origin: supCoords[0] });
+      }
+      this.opWaves = waves.map((w) => {
+        const dist = calcDistance(w.origin, target);
+        const travelSec = WorldConfig.travelSeconds(w.unit, dist);
+        const arrivalTs = baseTs + w.offsetMs;
+        const launchTs = arrivalTs - travelSec * 1e3;
+        return {
+          role: w.role,
+          offsetMs: w.offsetMs,
+          slowestUnit: w.unit,
+          originCoord: w.origin,
+          targetCoord: target,
+          arrivalTs,
+          launchTs,
+          feasible: launchTs > now + 5e3
+        };
+      });
+      EventBus.emit("toast:show", {
+        message: `Operação gerada com ${this.opWaves.length} ondas (${this.opWaves.filter((w) => w.feasible).length} viáveis).`,
+        level: "success"
+      });
+    }
+    formatOpBbCode() {
+      const cfg = this.getConfig();
+      const header = `[b]Operação — Alvo [coord]${cfg.opTargetCoord}[/coord][/b]${cfg.opCatapultTarget ? ` · Catapulta: ${cfg.opCatapultTarget}` : ""}
+`;
+      const lines = this.opWaves.map(
+        (w, i) => `${i + 1}. [b]${w.role}[/b] ([coord]${w.originCoord}[/coord] → ${UNIT_SPECS[w.slowestUnit].short}) · Saída: [b]${ServerClock.formatMs(w.launchTs)}[/b] · Chegada: ${ServerClock.formatMs(w.arrivalTs)}`
+      );
+      return header + lines.join("\n");
+    }
+    stopBateVolta() {
+      this.bvRemaining = 0;
+      if (this.bvTimer !== null) {
+        window.clearTimeout(this.bvTimer);
+        this.bvTimer = null;
+      }
+    }
+    async runBateVoltaStep() {
+      if (this.bvRemaining <= 0) return;
+      const cfg = this.getConfig();
+      const home = await PlaceDispatcher.fetchHomeUnits();
+      const total = Object.values(home).reduce((s, n) => s + (n ?? 0), 0);
+      if (total > 0) {
+        const res = await PlaceDispatcher.sendCommand(cfg.bvTargetCoord.trim(), home, {
+          commandType: cfg.bvSendAs
+        });
+        if (res.ok) {
+          this.bvRemaining--;
+          ActivityLog.add(this.id, this.name, `Bate-e-Volta enviado para ${cfg.bvTargetCoord} (restam ${this.bvRemaining}).`, "success");
+        }
+      }
+      if (this.bvRemaining > 0) {
+        const origin = GameData.villageCoord;
+        const dist = origin ? calcDistance(origin, cfg.bvTargetCoord.trim()) : 1;
+        const waitMs = Math.max(3e4, WorldConfig.travelSeconds("light", dist) * 2 * 1e3 + 4e3);
+        this.bvTimer = window.setTimeout(() => void this.runBateVoltaStep(), waitMs);
+      }
+      ToolEngine.notifyUpdate();
+    }
     getRuntimeInfo() {
       const countdownSec = this.armed && this.armedLaunchTs ? Math.max(0, Math.round((this.armedLaunchTs - ServerClock.now()) / 1e3)) : null;
       return {
-        running: this.armed,
-        statusText: this.statusText,
+        running: this.armed || this.bvRemaining > 0,
+        statusText: this.bvRemaining > 0 ? `Bate-e-Volta (${this.bvRemaining} restantes)` : this.statusText,
         countdownSec,
         nextRunAt: this.armedLaunchTs,
-        alert: this.armed
+        alert: this.armed,
+        priority: this.armed ? "critical" : "normal"
       };
     }
     renderTab(activeSubTab = "agendar") {
+      if (activeSubTab === "op") return this.renderOpBuilderTab();
+      if (activeSubTab === "batevolta") return this.renderBateVoltaTab();
       if (activeSubTab === "backtime") return this.renderBacktimeTab();
+      return this.renderScheduleTab();
+    }
+    renderScheduleTab() {
       const cfg = this.getConfig();
       const onConfirm = Boolean(GameSelectors.getConfirmSubmitBtn());
       const arrivalDom = GameSelectors.readArrivalClockHms() ?? "—";
       const marchSec = GameSelectors.readMarchDurationSec();
       return `
             <div class="th-kpi-row">
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Chegada se enviar agora</span>
-                    <strong class="th-mini-val th-mono">${escapeHtml(arrivalDom)}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Duração de marcha</span>
-                    <strong class="th-mini-val th-mono">${marchSec ? ServerClock.formatCountdown(marchSec) : "—"}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Ping / RTT</span>
-                    <strong class="th-mini-val th-mono">${ServerClock.getState().rttMs} ms</strong>
-                </div>
+                <div class="th-mini-stat"><span class="th-mini-label">Chegada se enviar agora</span><strong class="th-mini-val th-mono">${escapeHtml(arrivalDom)}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Duração de marcha</span><strong class="th-mini-val th-mono">${marchSec ? ServerClock.formatCountdown(marchSec) : "—"}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Ping / RTT</span><strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${ServerClock.getState().rttMs} ms</strong></div>
             </div>
 
             <div class="th-panel">
                 <div class="th-panel-title">Agendar Comando ao Milissegundo</div>
-                <div class="th-form-grid">
+                <div class="th-form-grid th-grid-3">
                     <label class="th-field">
                         <span>Tipo de comando</span>
                         <select class="th-input" data-cfg="commandType">
@@ -9853,17 +9999,18 @@ ${message}`
                         </select>
                     </label>
                     <label class="th-field">
-                        <span>Hora Alvo (HH:MM:SS)</span>
-                        <input class="th-input" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}" placeholder="14:30:00">
+                        <span>Alvo da Catapulta</span>
+                        <select class="th-input" data-cfg="catapultTarget">
+                            ${CATAPULT_TARGETS.map(([val, label]) => `<option value="${val}" ${cfg.catapultTarget === val ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}
+                        </select>
                     </label>
-                    <label class="th-field">
-                        <span>Milissegundos (0–999)</span>
-                        <input class="th-input" type="number" min="0" max="999" data-cfg="targetMs" value="${cfg.targetMs}">
-                    </label>
-                    <label class="th-field">
-                        <span>Offset de compensação (ms — pode ser negativo)</span>
-                        <input class="th-input" type="number" min="-1500" max="1500" data-cfg="offsetMs" value="${cfg.offsetMs}">
-                    </label>
+                    <label class="th-field"><span>Hora Alvo (HH:MM:SS)</span><input class="th-input th-mono" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}"></label>
+                    <label class="th-field"><span>Milissegundos (0–999)</span><input class="th-input th-mono" type="number" min="0" max="999" data-cfg="targetMs" value="${cfg.targetMs}"></label>
+                    <label class="th-field"><span>Offset compensação (ms)</span><input class="th-input th-mono" type="number" min="-1500" max="1500" data-cfg="offsetMs" value="${cfg.offsetMs}"></label>
+                </div>
+
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="reserveWhenArmed" ${cfg.reserveWhenArmed ? "checked" : ""}><span>Reservar tropas no Livro de Reservas enquanto armado</span></label>
                 </div>
 
                 <div class="th-btn-row">
@@ -9872,6 +10019,96 @@ ${message}`
                     ${this.armed ? `<button type="button" class="th-btn th-btn-danger" data-tool-action="disarm">Desarmar</button>` : `<button type="button" class="th-btn th-btn-primary" data-tool-action="arm" ${onConfirm ? "" : "disabled"}>${onConfirm ? "Armar disparo" : "Abre a confirmação de ataque"}</button>`}
                 </div>
                 <p class="th-status-msg">${escapeHtml(this.statusText)}</p>
+            </div>
+        `;
+    }
+    renderOpBuilderTab() {
+      const cfg = this.getConfig();
+      const scenarios = [
+        { id: "nt_only", label: "Só Trem de Nobres", desc: "4 nobres sincronizados" },
+        { id: "clear_nt", label: "Limpeza + Nobres", desc: "Full -50ms antes + 4 nobres" },
+        { id: "nt_antisnipe", label: "Nobres + Anti-Snipe", desc: "Anti-snipe dentro da brecha do NT" },
+        { id: "nt_support", label: "Nobres + Apoio", desc: "Apoio +50ms após o último nobre" },
+        { id: "full_op", label: "Operação Completa", desc: "Limpeza + NT + Anti-snipe + Apoio" }
+      ];
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Cenários Prontos de Operação (Multi-Onda ao ms)</div>
+                <div class="th-chips" style="margin-bottom:12px">
+                    ${scenarios.map((s) => `
+                        <button type="button" class="th-chip ${cfg.opScenario === s.id ? "is-active" : ""}" data-tool-action="set-op-scenario" data-scenario="${s.id}" title="${escapeHtml(s.desc)}">
+                            ${escapeHtml(s.label)}
+                        </button>
+                    `).join("")}
+                </div>
+
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Alvo da OP (XXX|YYY)</span><input class="th-input th-mono" type="text" data-cfg="opTargetCoord" value="${escapeHtml(cfg.opTargetCoord)}"></label>
+                    <label class="th-field"><span>Chegada 1º Nobre (HH:MM:SS)</span><input class="th-input th-mono" type="text" data-cfg="opArrivalTime" value="${escapeHtml(cfg.opArrivalTime)}"></label>
+                    <label class="th-field"><span>Ms do 1º Nobre / Gap (ms)</span>
+                        <div style="display:flex;gap:6px">
+                            <input class="th-input th-mono" type="number" min="0" max="999" data-cfg="opArrivalMs" value="${cfg.opArrivalMs}" title="Milissegundo do 1º nobre">
+                            <input class="th-input th-mono" type="number" min="50" max="500" data-cfg="opGapMs" value="${cfg.opGapMs}" title="Espaçamento entre nobres (ms)">
+                        </div>
+                    </label>
+                    <label class="th-field"><span>Origens Limpeza / Anti-Snipe</span><input class="th-input th-mono" type="text" data-cfg="opClearOrigins" value="${escapeHtml(cfg.opClearOrigins)}" placeholder="498|485 499|486"></label>
+                    <label class="th-field"><span>Origem do NT</span><input class="th-input th-mono" type="text" data-cfg="opNobleOrigin" value="${escapeHtml(cfg.opNobleOrigin)}" placeholder="498|485"></label>
+                    <label class="th-field"><span>Origem Apoio Pós-Nobre</span><input class="th-input th-mono" type="text" data-cfg="opSupportOrigins" value="${escapeHtml(cfg.opSupportOrigins)}" placeholder="495|488"></label>
+                </div>
+
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="build-op">${ICONS.swords} Gerar Cronograma da OP</button>
+                    ${this.opWaves.length > 0 ? `<button type="button" class="th-btn th-btn-ghost" data-tool-action="copy-op-bb">Copiar Plano BB-Code</button>` : ""}
+                </div>
+            </div>
+
+            ${this.opWaves.length > 0 ? `
+                <div class="th-panel">
+                    <div class="th-panel-title">Linha Temporal da Operação (${this.opWaves.length} ondas)</div>
+                    <div class="th-table-wrap">
+                        <table class="th-table">
+                            <thead><tr><th>Onda</th><th>Origem</th><th>Unidade</th><th>Chegada Exata</th><th>Lançar às</th><th>Estado</th><th></th></tr></thead>
+                            <tbody>
+                                ${this.opWaves.map((w, idx) => {
+      const badgeCls = w.role === "Nobre" ? "th-badge-red" : w.role === "Limpeza" ? "th-badge-amber" : w.role === "Apoio" ? "th-badge-green" : "th-badge-blue";
+      return `
+                                        <tr>
+                                            <td><span class="th-badge ${badgeCls}">${escapeHtml(w.role)}</span></td>
+                                            <td class="th-mono">${escapeHtml(w.originCoord)}</td>
+                                            <td>${renderUnitIcon(w.slowestUnit, 16)} ${escapeHtml(UNIT_SPECS[w.slowestUnit].short)}</td>
+                                            <td class="th-mono">${ServerClock.formatMs(w.arrivalTs)}</td>
+                                            <td class="th-mono"><strong>${ServerClock.formatMs(w.launchTs)}</strong></td>
+                                            <td>${w.feasible ? `<span class="th-badge th-badge-green">Viável</span>` : `<span class="th-badge th-badge-red">Passou</span>`}</td>
+                                            <td class="th-num"><button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="load-wave" data-idx="${idx}">Carregar</button></td>
+                                        </tr>
+                                    `;
+    }).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            ` : ""}
+        `;
+    }
+    renderBateVoltaTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Bate-e-Volta Automático</div>
+                <p class="th-help">Reenvia automaticamente as tropas para o mesmo alvo logo após regressarem, repetindo N vezes (ideal para catapultar ou limpar em ondas).</p>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Alvo (XXX|YYY)</span><input class="th-input th-mono" type="text" data-cfg="bvTargetCoord" value="${escapeHtml(cfg.bvTargetCoord)}"></label>
+                    <label class="th-field"><span>Repetições (vezes)</span><input class="th-input th-mono" type="number" min="1" max="50" data-cfg="bvTimes" value="${cfg.bvTimes}"></label>
+                    <label class="th-field"><span>Tipo</span>
+                        <select class="th-input" data-cfg="bvSendAs">
+                            <option value="attack" ${cfg.bvSendAs === "attack" ? "selected" : ""}>Ataque</option>
+                            <option value="support" ${cfg.bvSendAs === "support" ? "selected" : ""}>Apoio</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="th-btn-row">
+                    ${this.bvRemaining > 0 ? `<button type="button" class="th-btn th-btn-danger" data-tool-action="bv-stop">Parar Bate-e-Volta (${this.bvRemaining} restantes)</button>` : `<button type="button" class="th-btn th-btn-primary" data-tool-action="bv-start">${ICONS.refresh} Iniciar Bate-e-Volta</button>`}
+                </div>
             </div>
         `;
     }
@@ -9887,55 +10124,29 @@ ${message}`
       return `
             <div class="th-panel">
                 <div class="th-panel-title">Calculadora de Backtime</div>
-                <p class="th-help">No Tribal Wars, tropas que regressam à aldeia chegam sempre em <code>:000ms</code>. Calcula exatamente quando lançar para bater logo após o regresso inimigo.</p>
+                <p class="th-help">No Tribal Wars, tropas de regresso chegam sempre em <code>:000ms</code>. Calcula exatamente quando lançar para apanhar o Full inimigo na aldeia.</p>
                 <div class="th-form-grid">
-                    <label class="th-field">
-                        <span>Tua aldeia (XXX|YYY)</span>
-                        <input class="th-input" type="text" data-cfg="btOriginCoord" value="${escapeHtml(cfg.btOriginCoord)}" placeholder="512|488">
-                    </label>
-                    <label class="th-field">
-                        <span>Aldeia inimiga (XXX|YYY)</span>
-                        <input class="th-input" type="text" data-cfg="btEnemyCoord" value="${escapeHtml(cfg.btEnemyCoord)}" placeholder="515|490">
-                    </label>
-                    <label class="th-field">
-                        <span>Hora do impacto inimigo em ti (HH:MM:SS)</span>
-                        <input class="th-input" type="text" data-cfg="btEnemyImpactHms" value="${escapeHtml(cfg.btEnemyImpactHms)}">
-                    </label>
-                    <label class="th-field">
-                        <span>Unidade mais lenta do inimigo</span>
-                        <select class="th-input" data-cfg="btEnemyUnit">${unitOpts(cfg.btEnemyUnit)}</select>
-                    </label>
-                    <label class="th-field">
-                        <span>Unidade mais lenta do teu Backtime</span>
-                        <select class="th-input" data-cfg="btMyUnit">${unitOpts(cfg.btMyUnit)}</select>
-                    </label>
-                    <label class="th-field">
-                        <span>Margem após regresso (ms)</span>
-                        <input class="th-input" type="number" min="50" max="2000" data-cfg="btBufferMs" value="${cfg.btBufferMs}">
-                    </label>
+                    <label class="th-field"><span>Tua aldeia (XXX|YYY)</span><input class="th-input th-mono" type="text" data-cfg="btOriginCoord" value="${escapeHtml(cfg.btOriginCoord)}" placeholder="512|488"></label>
+                    <label class="th-field"><span>Aldeia inimiga (XXX|YYY)</span><input class="th-input th-mono" type="text" data-cfg="btEnemyCoord" value="${escapeHtml(cfg.btEnemyCoord)}" placeholder="515|490"></label>
+                    <label class="th-field"><span>Hora do impacto inimigo em ti (HH:MM:SS)</span><input class="th-input th-mono" type="text" data-cfg="btEnemyImpactHms" value="${escapeHtml(cfg.btEnemyImpactHms)}"></label>
+                    <label class="th-field"><span>Unidade mais lenta do inimigo</span><select class="th-input" data-cfg="btEnemyUnit">${unitOpts(cfg.btEnemyUnit)}</select></label>
+                    <label class="th-field"><span>Unidade mais lenta do teu Backtime</span><select class="th-input" data-cfg="btMyUnit">${unitOpts(cfg.btMyUnit)}</select></label>
+                    <label class="th-field"><span>Margem após regresso (ms)</span><input class="th-input th-mono" type="number" min="50" max="2000" data-cfg="btBufferMs" value="${cfg.btBufferMs}"></label>
                 </div>
 
                 ${enemyReturnTs && myLaunchTs ? `
                     <div class="th-kpi-row" style="margin-top:14px">
-                        <div class="th-mini-stat">
-                            <span class="th-mini-label">Regresso inimigo</span>
-                            <strong class="th-mini-val th-text-amber th-mono">${ServerClock.formatMs(enemyReturnTs)}</strong>
-                        </div>
-                        <div class="th-mini-stat">
-                            <span class="th-mini-label">Lançar Backtime às</span>
-                            <strong class="th-mini-val th-text-green th-mono">${ServerClock.formatMs(myLaunchTs)}</strong>
-                        </div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Regresso inimigo</span><strong class="th-mini-val th-text-amber th-mono">${ServerClock.formatMs(enemyReturnTs)}</strong></div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Lançar Backtime às</span><strong class="th-mini-val th-text-green th-mono">${ServerClock.formatMs(myLaunchTs)}</strong></div>
                     </div>
                     <div class="th-btn-row">
-                        <button type="button" class="th-btn th-btn-primary" data-tool-action="copy-bt-to-scheduler">
-                            Enviar para o Agendador
-                        </button>
+                        <button type="button" class="th-btn th-btn-primary" data-tool-action="copy-bt-to-scheduler">Enviar para o Agendador</button>
                     </div>
                 ` : ""}
             </div>
         `;
     }
-    async onAction(action) {
+    async onAction(action, target) {
       const cfg = this.getConfig();
       if (action === "arm") {
         this.arm();
@@ -9948,6 +10159,34 @@ ${message}`
       } else if (action === "sync-now") {
         const hms = cfg.triggerMode === "arrival" ? GameSelectors.readArrivalClockHms() : ServerClock.formatMs().slice(0, 8);
         if (hms) Store.setToolConfig(this.id, { targetTime: hms });
+      } else if (action === "set-op-scenario" && target.dataset.scenario) {
+        Store.setToolConfig(this.id, { opScenario: target.dataset.scenario });
+      } else if (action === "build-op") {
+        this.buildOpPlan();
+      } else if (action === "copy-op-bb") {
+        void navigator.clipboard?.writeText(this.formatOpBbCode());
+        EventBus.emit("toast:show", { message: "Plano da OP em BB-Code copiado!", level: "success" });
+      } else if (action === "load-wave") {
+        const w = this.opWaves[Number(target.dataset.idx)];
+        if (!w) return;
+        const formatted = ServerClock.formatMs(w.arrivalTs);
+        Store.setToolConfig(this.id, {
+          commandType: w.role === "Apoio" ? "support" : "attack",
+          triggerMode: "arrival",
+          targetTime: formatted.slice(0, 8),
+          targetMs: Number(formatted.slice(9, 12)),
+          catapultTarget: cfg.opCatapultTarget
+        });
+        EventBus.emit("toast:show", { message: `Onda "${w.role}" carregada no Agendador (${formatted})!`, level: "success" });
+      } else if (action === "bv-start") {
+        if (!/^\d{3}\|\d{3}$/.test(cfg.bvTargetCoord.trim())) {
+          EventBus.emit("toast:show", { message: "Coordenada alvo inválida.", level: "warn" });
+          return;
+        }
+        this.bvRemaining = Math.max(1, cfg.bvTimes);
+        void this.runBateVoltaStep();
+      } else if (action === "bv-stop") {
+        this.stopBateVolta();
       } else if (action === "copy-bt-to-scheduler") {
         const dist = calcDistance(cfg.btOriginCoord, cfg.btEnemyCoord);
         const enemyTravelSec = WorldConfig.travelSeconds(cfg.btEnemyUnit, dist);
@@ -9968,7 +10207,7 @@ ${message}`
     onChange(target) {
       const key = target.dataset.cfg;
       if (!key) return;
-      const val = target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
@@ -9984,7 +10223,7 @@ ${message}`
     { level: 4, axe: 120, ram: 12, spy: 1 },
     { level: 5, axe: 180, ram: 18, spy: 1 }
   ];
-  const DEFAULTS$3 = {
+  const DEFAULTS$5 = {
     targets: [],
     presets: DEFAULT_PRESETS,
     defaultPresetId: "light",
@@ -10024,9 +10263,9 @@ ${message}`
     sentSession = 0;
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$3);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$5);
       return {
-        ...DEFAULTS$3,
+        ...DEFAULTS$5,
         ...raw,
         targets: Array.isArray(raw.targets) ? raw.targets : [],
         presets: Array.isArray(raw.presets) && raw.presets.length > 0 ? raw.presets : DEFAULT_PRESETS,
@@ -10406,7 +10645,7 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$2 = {
+  const DEFAULTS$4 = {
     coordsText: "",
     order: "sequential",
     cursor: 0,
@@ -10432,7 +10671,7 @@ ${message}`
     icon = ICONS.target;
     lastFilled = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$2);
+      return Store.getToolConfig(this.id, DEFAULTS$4);
     }
     matchesScreen(screen) {
       return screen === "place";
@@ -10545,15 +10784,22 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$1 = {
-    intervalSec: 60
+  const DEFAULTS$3 = {
+    intervalSec: 60,
+    feederEnabled: false,
+    feederDestCoords: "",
+    feederCalcMode: "coin_pack",
+    feederReservePct: 10,
+    feederMaxWood: 0,
+    feederMaxStone: 0,
+    feederMaxIron: 0
   };
   class MintCoinsTool {
     id = "mint-coins";
-    name = "Cunhar Moedas";
-    shortDesc = "Cunha moedas automaticamente na Academia com seletor dedicado e seguro.";
+    name = "Cunhar Moedas & Feeder";
+    shortDesc = "Cunha moedas automaticamente na Academia e abastece aldeias cunhadoras (pacotes 28k/30k/25k).";
     category = "recursos";
-    screenLabel = "Academia";
+    screenLabel = "Academia / Mercado";
     targetScreen = { screen: "snob" };
     accent = "#eab308";
     icon = ICONS.coins;
@@ -10561,12 +10807,19 @@ ${message}`
     nextRunAt = 0;
     lastRunAt = null;
     mintedCycles = 0;
+    fedCount = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$1);
+      return Store.getToolConfig(this.id, DEFAULTS$3);
     }
-    matchesScreen(screen) {
-      return screen === "snob";
+    matchesScreen(screen, mode) {
+      return screen === "snob" || screen === "market" && (mode === "send" || mode === "");
+    }
+    getSubTabs() {
+      return [
+        { id: "cunhar", label: "Cunhagem", icon: ICONS.coins, badge: this.mintedCycles || void 0 },
+        { id: "feeder", label: "Enviar Recursos (Feeder)", icon: ICONS.send, badge: this.fedCount || void 0 }
+      ];
     }
     onEnable() {
       this.running = true;
@@ -10580,11 +10833,18 @@ ${message}`
     }
     onTick(now) {
       if (!this.running || now < this.nextRunAt) return;
-      this.tryMint();
+      const screen = new URLSearchParams(window.location.search).get("screen") ?? "";
+      if (screen === "snob") {
+        this.tryMint();
+      } else if (screen === "market" && this.getConfig().feederEnabled) {
+        this.fillFeederInMarket();
+      }
       this.nextRunAt = now + Math.max(20, Number(this.getConfig().intervalSec) || 60) * 1e3;
     }
     executeNow() {
-      this.tryMint();
+      const screen = new URLSearchParams(window.location.search).get("screen") ?? "";
+      if (screen === "market") this.fillFeederInMarket();
+      else this.tryMint();
     }
     tryMint() {
       if (CaptchaGuard.check()) return;
@@ -10601,27 +10861,113 @@ ${message}`
         this.statusText = "Sem recursos suficientes para cunhar";
       }
     }
+    /** Preenche o envio no Mercado (`screen=market&mode=send`) no rácio exato de pacotes de moedas (28k/30k/25k) */
+    fillFeederInMarket() {
+      const cfg = this.getConfig();
+      const dest = cfg.feederDestCoords.match(/\b\d{3}\|\d{3}\b/)?.[0];
+      if (!dest) {
+        EventBus.emit("toast:show", { message: "Define uma coordenada destino de cunhagem primeiro.", level: "warn" });
+        return;
+      }
+      const [x, y] = dest.split("|");
+      const wInp = document.querySelector("input[name='wood']");
+      const sInp = document.querySelector("input[name='stone']");
+      const iInp = document.querySelector("input[name='iron']");
+      const xInp = document.querySelector("input[name='x'], #inputx");
+      const yInp = document.querySelector("input[name='y'], #inputy");
+      if (!wInp || !sInp || !iInp) {
+        EventBus.emit("toast:show", { message: "Abre Mercado > Enviar recursos para preencher o Feeder.", level: "warn" });
+        return;
+      }
+      const res = ResourcesManager.getAll();
+      const keepFactor = 1 - Math.max(0, Math.min(90, cfg.feederReservePct)) / 100;
+      const availW = Math.floor(res.wood * keepFactor);
+      const availS = Math.floor(res.stone * keepFactor);
+      const availI = Math.floor(res.iron * keepFactor);
+      const merchAvail = Number(document.getElementById("market_merchant_available_count")?.textContent?.replace(/\D/g, "") ?? 0);
+      const maxCarry = merchAvail > 0 ? merchAvail * 1e3 : availW + availS + availI;
+      let sendW = 0;
+      let sendS = 0;
+      let sendI = 0;
+      if (cfg.feederCalcMode === "coin_pack") {
+        const maxByCarry = maxCarry / 83e3;
+        const maxByRes = Math.min(availW / 28e3, availS / 3e4, availI / 25e3);
+        const packs = Math.min(maxByCarry, maxByRes);
+        sendW = Math.floor(packs * 28e3);
+        sendS = Math.floor(packs * 3e4);
+        sendI = Math.floor(packs * 25e3);
+      } else {
+        const third = Math.floor(maxCarry / 3);
+        sendW = Math.min(availW, third);
+        sendS = Math.min(availS, third);
+        sendI = Math.min(availI, third);
+      }
+      if (cfg.feederMaxWood > 0) sendW = Math.min(sendW, cfg.feederMaxWood);
+      if (cfg.feederMaxStone > 0) sendS = Math.min(sendS, cfg.feederMaxStone);
+      if (cfg.feederMaxIron > 0) sendI = Math.min(sendI, cfg.feederMaxIron);
+      wInp.value = String(sendW);
+      sInp.value = String(sendS);
+      iInp.value = String(sendI);
+      if (xInp) xInp.value = x;
+      if (yInp) yInp.value = y;
+      [wInp, sInp, iInp].forEach((el) => el.dispatchEvent(new Event("input", { bubbles: true })));
+      this.fedCount++;
+      this.statusText = `Feeder preenchido -> ${dest} (${sendW}/${sendS}/${sendI})`;
+      ActivityLog.add(this.id, this.name, this.statusText, "success");
+      EventBus.emit("toast:show", { message: `Feeder preenchido para ${dest}! Revê e envia.`, level: "success" });
+    }
     getRuntimeInfo() {
+      const cfg = this.getConfig();
       const sec = this.running && this.nextRunAt > 0 ? Math.max(0, Math.round((this.nextRunAt - Date.now()) / 1e3)) : null;
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         badge: this.mintedCycles > 0 ? this.mintedCycles : void 0,
         countdownSec: sec,
+        intervalSec: Math.max(20, cfg.intervalSec),
         nextRunAt: this.running ? this.nextRunAt : null,
         lastRunAt: this.lastRunAt,
         canExecuteNow: true
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "cunhar") {
       const cfg = this.getConfig();
+      if (activeSubTab === "feeder") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Enviar Recursos para Cunhagem (Feeder)</div>
+                    <p class="th-help">Calcula automaticamente o rácio exato de pacotes de moedas (<strong>28k / 30k / 25k</strong>) limitado pelos comerciantes livres e reserva da aldeia.</p>
+                    <div class="th-form-grid th-grid-3">
+                        <label class="th-field"><span>Aldeia(s) que cunham (XXX|YYY)</span><input class="th-input th-mono" type="text" data-cfg="feederDestCoords" value="${escapeHtml(cfg.feederDestCoords)}" placeholder="498|485"></label>
+                        <label class="th-field">
+                            <span>Tipo de cálculo</span>
+                            <select class="th-input" data-cfg="feederCalcMode">
+                                <option value="coin_pack" ${cfg.feederCalcMode === "coin_pack" ? "selected" : ""}>Pacote 1 moeda (28k/30k/25k)</option>
+                                <option value="equal" ${cfg.feederCalcMode === "equal" ? "selected" : ""}>Igualar (1/3 cada)</option>
+                            </select>
+                        </label>
+                        <label class="th-field"><span>Reservar na origem (%)</span><input class="th-input th-mono" type="number" min="0" max="90" data-cfg="feederReservePct" value="${cfg.feederReservePct}"></label>
+                        <label class="th-field"><span>Teto Madeira (0 = livre)</span><input class="th-input th-mono" type="number" min="0" data-cfg="feederMaxWood" value="${cfg.feederMaxWood}"></label>
+                        <label class="th-field"><span>Teto Argila (0 = livre)</span><input class="th-input th-mono" type="number" min="0" data-cfg="feederMaxStone" value="${cfg.feederMaxStone}"></label>
+                        <label class="th-field"><span>Teto Ferro (0 = livre)</span><input class="th-input th-mono" type="number" min="0" data-cfg="feederMaxIron" value="${cfg.feederMaxIron}"></label>
+                    </div>
+                    <div class="th-check-row">
+                        <label class="th-check"><input type="checkbox" data-cfg="feederEnabled" ${cfg.feederEnabled ? "checked" : ""}><span>Preencher Feeder automaticamente quando abrir o Mercado</span></label>
+                    </div>
+                    <div class="th-btn-row">
+                        <button type="button" class="th-btn th-btn-primary" data-tool-action="fill-feeder">${ICONS.send} Preencher Feeder no Mercado</button>
+                        <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("market", "send"))}">Abrir Mercado &gt; Enviar</a>
+                    </div>
+                </div>
+            `;
+      }
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Configuração de Cunhagem</div>
+                <div class="th-panel-title">Cunhagem Automática na Academia</div>
                 <div class="th-form-grid">
                     <label class="th-field">
                         <span>Intervalo de verificação (segundos)</span>
-                        <input class="th-input" type="number" min="20" max="3600" data-cfg="intervalSec" value="${cfg.intervalSec}">
+                        <input class="th-input th-mono" type="number" min="20" max="3600" data-cfg="intervalSec" value="${cfg.intervalSec}">
                     </label>
                 </div>
                 <div class="th-btn-row">
@@ -10632,17 +10978,630 @@ ${message}`
     }
     onAction(action) {
       if (action === "mint-now") this.tryMint();
+      else if (action === "fill-feeder") this.fillFeederInMarket();
     }
     onChange(target) {
-      if (target.dataset.cfg === "intervalSec") {
-        Store.setToolConfig(this.id, { intervalSec: Math.max(20, Number(target.value) || 60) });
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Math.max(0, Number(target.value) || 0) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const STRATEGIES = [
+    { id: "big_to_small", label: "Padrão: as grandes abastecem", desc: "Acima de 5.000 pts envia excedentes para aldeias em evolução." },
+    { id: "supply_small", label: "Devolver abastecendo as pequenas", desc: "Prioriza aldeias pequenas antes de redistribuir o resto." },
+    { id: "pull_small", label: "Puxar para as pequenas", desc: "Concentra recursos nas aldeias com menor pontuação." },
+    { id: "gradual_small", label: "Ajudar as pequenas aos poucos", desc: "Envios moderados sem secar as aldeias grandes." },
+    { id: "equalize_all", label: "Igualar entre todas", desc: "Equilibra madeira/argila/ferro proporcionalmente ao armazém." },
+    { id: "level_resources", label: "Nivelar os recursos (1:1:1)", desc: "Corrige desequilíbrios entre Madeira, Argila e Ferro." },
+    { id: "custom", label: "Personalizado", desc: "Usa a reserva e limites definidos manualmente." }
+  ];
+  const PULL_KEY = "tribos-hub:pending-build-pull";
+  const DEFAULTS$2 = {
+    strategy: "big_to_small",
+    autoBalance: false,
+    intervalMin: 10,
+    pullMode: "until_have",
+    pullDivision: "closest",
+    pullWood: true,
+    pullStone: true,
+    pullIron: true,
+    targetWood: 1e4,
+    targetStone: 1e4,
+    targetIron: 1e4,
+    keepMode: "pct",
+    keepWood: 15,
+    keepStone: 15,
+    keepIron: 15,
+    freeMerchantsReserve: 2,
+    maxDurationHours: 6,
+    minSendAmount: 1e3,
+    injectMainBuildButtons: true,
+    subtractIncomingForBuild: true
+  };
+  class ResourceBalancerTool {
+    id = "resource-balancer";
+    name = "Balanceador & Pedir Recursos";
+    shortDesc = "Balanceador (7 estratégias), Pedir Recursos no Mercado e botão 'Pedir' no Edifício Principal.";
+    infoBanner = "No Edifício Principal, clica no botão 'Pedir' junto de qualquer edifício sem recursos para puxar exatamente a madeira/argila/ferro em falta no Mercado.";
+    category = "recursos";
+    screenLabel = "Edifício Principal / Mercado";
+    targetScreen = { screen: "market", mode: "call" };
+    accent = "#e5a93b";
+    icon = ICONS.scale;
+    running = false;
+    lastSummary = "";
+    getConfig() {
+      return Store.getToolConfig(this.id, DEFAULTS$2);
+    }
+    matchesScreen(screen, mode) {
+      return screen === "main" || screen === "market" && (mode === "call" || mode === "send" || mode === "");
+    }
+    getSubTabs() {
+      return [
+        { id: "pedir", label: "Pedir Recursos", icon: ICONS.send },
+        { id: "construir", label: "Pedir p/ Construir", icon: ICONS.hammer },
+        { id: "balancear", label: "Balanceador (7 Modos)", icon: ICONS.scale }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+      this.checkPendingBuildPull();
+    }
+    onDisable() {
+      this.running = false;
+    }
+    inPageMount() {
+      const screen = new URLSearchParams(window.location.search).get("screen") ?? "";
+      if (screen === "main" && this.getConfig().injectMainBuildButtons) {
+        this.injectBuildPullButtons();
       }
+      if (screen === "market") {
+        this.checkPendingBuildPull();
+      }
+    }
+    inPageUnmount() {
+      document.querySelectorAll(".th-build-pull-btn").forEach((el) => el.remove());
+    }
+    onTick() {
+      if (!this.running) return;
+      const screen = new URLSearchParams(window.location.search).get("screen") ?? "";
+      if (screen === "main" && this.getConfig().injectMainBuildButtons) {
+        this.injectBuildPullButtons();
+      }
+    }
+    executeNow() {
+      this.fillMarketCallTable();
+    }
+    /** Injeta botão discreto "Pedir" junto de cada edifício no Edifício Principal */
+    injectBuildPullButtons() {
+      const res = ResourcesManager.getAll();
+      document.querySelectorAll("tr[id^='main_buildrow_']").forEach((row) => {
+        if (row.querySelector(".th-build-pull-btn")) return;
+        const bld = row.id.replace("main_buildrow_", "");
+        const woodCost = Number(row.querySelector(".cost_wood")?.getAttribute("data-cost") ?? 0);
+        const stoneCost = Number(row.querySelector(".cost_stone")?.getAttribute("data-cost") ?? 0);
+        const ironCost = Number(row.querySelector(".cost_iron")?.getAttribute("data-cost") ?? 0);
+        const missWood = Math.max(0, woodCost - res.wood);
+        const missStone = Math.max(0, stoneCost - res.stone);
+        const missIron = Math.max(0, ironCost - res.iron);
+        if (missWood + missStone + missIron <= 0) return;
+        const actionCell = row.querySelector("td:last-child");
+        if (!actionCell) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "th-build-pull-btn";
+        btn.textContent = "Pedir";
+        btn.title = `Puxar recursos em falta: M ${missWood.toLocaleString()} · A ${missStone.toLocaleString()} · F ${missIron.toLocaleString()}`;
+        btn.style.cssText = `
+                margin-left:6px;padding:3px 9px;border-radius:6px;border:1px solid rgba(229,169,59,0.55);
+                background:#141b2a;color:#f6ce74;font:700 11px/1.2 sans-serif;cursor:pointer;
+            `;
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const payload = {
+            building: bld,
+            wood: missWood,
+            stone: missStone,
+            iron: missIron,
+            ts: Date.now()
+          };
+          sessionStorage.setItem(PULL_KEY, JSON.stringify(payload));
+          window.location.href = buildGameUrl("market", "call");
+        });
+        actionCell.appendChild(btn);
+      });
+    }
+    checkPendingBuildPull() {
+      const mode = new URLSearchParams(window.location.search).get("mode") ?? "";
+      if (mode !== "call") return;
+      const raw = sessionStorage.getItem(PULL_KEY);
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        if (Date.now() - p.ts > 12e4) {
+          sessionStorage.removeItem(PULL_KEY);
+          return;
+        }
+        sessionStorage.removeItem(PULL_KEY);
+        Store.setToolConfig(this.id, {
+          pullMode: "receive",
+          pullWood: p.wood > 0,
+          pullStone: p.stone > 0,
+          pullIron: p.iron > 0,
+          targetWood: p.wood,
+          targetStone: p.stone,
+          targetIron: p.iron
+        });
+        window.setTimeout(() => this.fillMarketCallTable(), 400);
+      } catch {
+        sessionStorage.removeItem(PULL_KEY);
+      }
+    }
+    fillMarketCallTable() {
+      const table = document.querySelector("#village_list");
+      if (!table) {
+        this.lastSummary = "Abre Mercado > Pedir recursos para preencher automaticamente.";
+        EventBus.emit("toast:show", { message: this.lastSummary, level: "warn" });
+        return;
+      }
+      const cfg = this.getConfig();
+      const storageMax = GameData.storageMax ?? 4e5;
+      const cur = ResourcesManager.getAll();
+      const computeNeed = (enabled, target, current) => {
+        if (!enabled) return 0;
+        if (cfg.pullMode === "fill_storage") return Math.max(0, storageMax - current);
+        if (cfg.pullMode === "all_possible") return 9999999;
+        if (cfg.pullMode === "until_have") return Math.max(0, target - current);
+        return Math.max(0, target);
+      };
+      const need = {
+        wood: computeNeed(cfg.pullWood, cfg.targetWood, cur.wood),
+        stone: computeNeed(cfg.pullStone, cfg.targetStone, cur.stone),
+        iron: computeNeed(cfg.pullIron, cfg.targetIron, cur.iron)
+      };
+      const rows = Array.from(table.querySelectorAll("tr[id^='village_']"));
+      let usedVillages = 0;
+      for (const row of rows) {
+        if (need.wood + need.stone + need.iron <= 0) break;
+        const wInp = row.querySelector("input[name*='[wood]'], input.wood");
+        const sInp = row.querySelector("input[name*='[stone]'], input.stone");
+        const iInp = row.querySelector("input[name*='[iron]'], input.iron");
+        const chk = row.querySelector("input[type='checkbox']");
+        if (!wInp || !sInp || !iInp) continue;
+        const availWood = Number(row.querySelector(".wood")?.textContent?.replace(/\D/g, "") ?? 0);
+        const availStone = Number(row.querySelector(".stone")?.textContent?.replace(/\D/g, "") ?? 0);
+        const availIron = Number(row.querySelector(".iron")?.textContent?.replace(/\D/g, "") ?? 0);
+        const applyKeep = (avail, keepVal) => cfg.keepMode === "pct" ? Math.max(0, Math.floor(avail * (1 - keepVal / 100))) : Math.max(0, avail - keepVal);
+        const sendW = Math.min(need.wood, applyKeep(availWood, cfg.keepWood));
+        const sendS = Math.min(need.stone, applyKeep(availStone, cfg.keepStone));
+        const sendI = Math.min(need.iron, applyKeep(availIron, cfg.keepIron));
+        if (sendW + sendS + sendI < cfg.minSendAmount) continue;
+        if (chk && !chk.checked) chk.click();
+        wInp.value = String(sendW);
+        sInp.value = String(sendS);
+        iInp.value = String(sendI);
+        [wInp, sInp, iInp].forEach((el) => el.dispatchEvent(new Event("input", { bubbles: true })));
+        need.wood -= sendW;
+        need.stone -= sendS;
+        need.iron -= sendI;
+        usedVillages++;
+      }
+      this.lastSummary = `Pedido preenchido em ${usedVillages} aldeia(s)! Revê e clica em 'Pedir recursos'.`;
+      ActivityLog.add(this.id, this.name, this.lastSummary, "success");
+      EventBus.emit("toast:show", { message: this.lastSummary, level: "success" });
+    }
+    getRuntimeInfo() {
+      return {
+        running: this.running,
+        statusText: this.lastSummary || (this.running ? "Pronto (Edifício Principal / Mercado)" : "Desligado"),
+        canExecuteNow: true
+      };
+    }
+    renderTab(activeSubTab = "pedir") {
+      const cfg = this.getConfig();
+      if (activeSubTab === "balancear") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Estratégia do Balanceador de Recursos</div>
+                    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+                        ${STRATEGIES.map((s) => `
+                            <button type="button" class="th-mode-card ${cfg.strategy === s.id ? "is-selected" : ""}" data-tool-action="set-strategy" data-strategy="${s.id}">
+                                <div class="th-mode-text">
+                                    <strong>${escapeHtml(s.label)}</strong>
+                                    <span>${escapeHtml(s.desc)}</span>
+                                </div>
+                                ${cfg.strategy === s.id ? `<span class="th-in-use">ativa</span>` : ""}
+                            </button>
+                        `).join("")}
+                    </div>
+                    <div class="th-form-grid">
+                        <label class="th-field"><span>Repetir a cada (minutos)</span><input class="th-input th-mono" type="number" min="5" max="120" data-cfg="intervalMin" value="${cfg.intervalMin}"></label>
+                        <div class="th-field" style="justify-content:flex-end">
+                            <label class="th-check"><input type="checkbox" data-cfg="autoBalance" ${cfg.autoBalance ? "checked" : ""}><span>Balancear automaticamente no Mercado</span></label>
+                        </div>
+                    </div>
+                </div>
+            `;
+      }
+      if (activeSubTab === "construir") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Pedir Recursos para Construir (Edifício Principal)</div>
+                    <p class="th-help">Injeta automaticamente um botão dourado <strong>Pedir</strong> ao lado de cada edifício sem recursos no Edifício Principal. Ao clicar, abre o Mercado já preenchido com a diferença exata!</p>
+                    <div class="th-check-row" style="margin-top:0;margin-bottom:12px">
+                        <label class="th-check"><input type="checkbox" data-cfg="injectMainBuildButtons" ${cfg.injectMainBuildButtons ? "checked" : ""}><span>Mostrar botão "Pedir" junto de cada edifício no Edifício Principal</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="subtractIncomingForBuild" ${cfg.subtractIncomingForBuild ? "checked" : ""}><span>Descontar recursos que já estão a chegar</span></label>
+                    </div>
+                    <div class="th-btn-row">
+                        <a class="th-btn th-btn-primary" href="${escapeHtml(buildGameUrl("main"))}">Abrir Edifício Principal</a>
+                        <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("market", "call"))}">Abrir Mercado &gt; Pedir</a>
+                    </div>
+                </div>
+            `;
+      }
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Pedir Recursos no Mercado (mode=call)</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field">
+                        <span>Modo de pedido</span>
+                        <select class="th-input" data-cfg="pullMode">
+                            <option value="receive" ${cfg.pullMode === "receive" ? "selected" : ""}>Receber quantidade exata</option>
+                            <option value="until_have" ${cfg.pullMode === "until_have" ? "selected" : ""}>Até ficar com</option>
+                            <option value="fill_storage" ${cfg.pullMode === "fill_storage" ? "selected" : ""}>Encher armazém</option>
+                            <option value="all_possible" ${cfg.pullMode === "all_possible" ? "selected" : ""}>Tudo o que der</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Divisão entre aldeias</span>
+                        <select class="th-input" data-cfg="pullDivision">
+                            <option value="closest" ${cfg.pullDivision === "closest" ? "selected" : ""}>Mais próximas primeiro</option>
+                            <option value="proportional" ${cfg.pullDivision === "proportional" ? "selected" : ""}>Proporcional</option>
+                            <option value="equal" ${cfg.pullDivision === "equal" ? "selected" : ""}>Igual</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Manter em cada aldeia em</span>
+                        <select class="th-input" data-cfg="keepMode">
+                            <option value="pct" ${cfg.keepMode === "pct" ? "selected" : ""}>% do armazém</option>
+                            <option value="amount" ${cfg.keepMode === "amount" ? "selected" : ""}>Quantidade fixa</option>
+                        </select>
+                    </label>
+                    <label class="th-field"><span>Alvo Madeira</span><input class="th-input th-mono" type="number" min="0" data-cfg="targetWood" value="${cfg.targetWood}"></label>
+                    <label class="th-field"><span>Alvo Argila</span><input class="th-input th-mono" type="number" min="0" data-cfg="targetStone" value="${cfg.targetStone}"></label>
+                    <label class="th-field"><span>Alvo Ferro</span><input class="th-input th-mono" type="number" min="0" data-cfg="targetIron" value="${cfg.targetIron}"></label>
+                    <label class="th-field"><span>Manter Madeira (${cfg.keepMode === "pct" ? "%" : "un"})</span><input class="th-input th-mono" type="number" min="0" data-cfg="keepWood" value="${cfg.keepWood}"></label>
+                    <label class="th-field"><span>Manter Argila (${cfg.keepMode === "pct" ? "%" : "un"})</span><input class="th-input th-mono" type="number" min="0" data-cfg="keepStone" value="${cfg.keepStone}"></label>
+                    <label class="th-field"><span>Manter Ferro (${cfg.keepMode === "pct" ? "%" : "un"})</span><input class="th-input th-mono" type="number" min="0" data-cfg="keepIron" value="${cfg.keepIron}"></label>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="fill-call">${ICONS.play} Preencher pedido no Mercado</button>
+                    <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("market", "call"))}">Abrir Pedir Recursos</a>
+                </div>
+                ${this.lastSummary ? `<p class="th-status-msg">${escapeHtml(this.lastSummary)}</p>` : ""}
+            </div>
+        `;
+    }
+    onAction(action, target) {
+      if (action === "fill-call") {
+        this.fillMarketCallTable();
+      } else if (action === "set-strategy" && target.dataset.strategy) {
+        Store.setToolConfig(this.id, { strategy: target.dataset.strategy });
+      }
+    }
+    onChange(target) {
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const DEFAULTS$1 = {
+    mode: "off",
+    aggressivenessSec: 10,
+    buyWood: true,
+    buyStone: true,
+    buyIron: true,
+    minRateWood: 64,
+    minRateStone: 64,
+    minRateIron: 64,
+    buyChunk: 1e3,
+    buyLimitMode: "pct",
+    buyLimitVal: 85,
+    minStock: 1e3,
+    sellWood: true,
+    sellStone: true,
+    sellIron: true,
+    maxRateWood: 120,
+    maxRateStone: 120,
+    maxRateIron: 120,
+    sellChunk: 5e3,
+    sellReserveMode: "amount",
+    sellReserveWood: 5e3,
+    sellReserveStone: 5e3,
+    sellReserveIron: 5e3,
+    progressiveSell: false,
+    idlePauseMin: 5,
+    dailyRestEnabled: false,
+    restStartHour: 0,
+    restEndHour: 6
+  };
+  class PremiumExchangeTool {
+    id = "premium-exchange";
+    name = "Troca Premium";
+    shortDesc = "Compra e venda automática na Bolsa Premium por taxa alvo, frações e descanso diário.";
+    infoBanner = "Lê em tempo real as taxas e stocks da Bolsa Premium. Para mundos com Pontos Premium ativos — respeita limites de armazém, reservas e descanso diário.";
+    category = "recursos";
+    screenLabel = "Mercado > Troca Premium";
+    targetScreen = { screen: "market", mode: "exchange" };
+    accent = "#a78bfa";
+    icon = ICONS.sparkles;
+    running = false;
+    nextCheckAt = 0;
+    tradesCount = 0;
+    debugLog = [];
+    statusText = "Pronto";
+    getConfig() {
+      return Store.getToolConfig(this.id, DEFAULTS$1);
+    }
+    matchesScreen(screen, mode) {
+      return screen === "market" && mode === "exchange";
+    }
+    getSubTabs() {
+      return [
+        { id: "config", label: "Compra & Venda", icon: ICONS.sliders },
+        { id: "ritmo", label: "Ritmo & Descanso", icon: ICONS.clock },
+        { id: "debug", label: "Debug Log", icon: ICONS.list, badge: this.debugLog.length || void 0 }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+      this.nextCheckAt = Date.now() + 2500;
+      this.statusText = "A vigiar taxas da Bolsa";
+    }
+    onDisable() {
+      this.running = false;
+      this.nextCheckAt = 0;
+      this.statusText = "Desligado";
+    }
+    onTick(now) {
+      if (!this.running || now < this.nextCheckAt) return;
+      const cfg = this.getConfig();
+      this.evaluateExchange(cfg);
+      this.nextCheckAt = now + Math.max(5, cfg.aggressivenessSec) * 1e3;
+    }
+    executeNow() {
+      this.evaluateExchange(this.getConfig());
+    }
+    readExchangeDom() {
+      const readNum = (id) => Number(document.getElementById(id)?.textContent?.replace(/\D/g, "") ?? 0);
+      return {
+        wood: { rate: readNum("premium_exchange_rate_wood"), stock: readNum("premium_exchange_stock_wood") },
+        stone: { rate: readNum("premium_exchange_rate_stone"), stock: readNum("premium_exchange_stock_stone") },
+        iron: { rate: readNum("premium_exchange_rate_iron"), stock: readNum("premium_exchange_stock_iron") }
+      };
+    }
+    isInRest(cfg) {
+      if (!cfg.dailyRestEnabled) return false;
+      const h = (/* @__PURE__ */ new Date()).getHours();
+      if (cfg.restStartHour === cfg.restEndHour) return false;
+      if (cfg.restStartHour < cfg.restEndHour) return h >= cfg.restStartHour && h < cfg.restEndHour;
+      return h >= cfg.restStartHour || h < cfg.restEndHour;
+    }
+    logDebug(msg) {
+      this.debugLog.unshift(`[${ServerClock.formatMs().slice(0, 8)}] ${msg}`);
+      if (this.debugLog.length > 60) this.debugLog.pop();
+    }
+    evaluateExchange(cfg) {
+      if (CaptchaGuard.check()) return;
+      if (cfg.mode === "off") {
+        this.statusText = "Troca em modo desativado";
+        return;
+      }
+      if (this.isInRest(cfg)) {
+        this.statusText = `Em descanso diário (${cfg.restStartHour}h–${cfg.restEndHour}h)`;
+        return;
+      }
+      const snap = this.readExchangeDom();
+      const storageMax = GameData.storageMax ?? 4e5;
+      const currentRes = {
+        wood: GameData.wood,
+        stone: GameData.stone,
+        iron: GameData.iron
+      };
+      if (cfg.mode === "buy") {
+        const candidates = [
+          { key: "wood", enabled: cfg.buyWood, minRate: cfg.minRateWood },
+          { key: "stone", enabled: cfg.buyStone, minRate: cfg.minRateStone },
+          { key: "iron", enabled: cfg.buyIron, minRate: cfg.minRateIron }
+        ];
+        const limitQty = cfg.buyLimitMode === "pct" ? Math.floor(storageMax * cfg.buyLimitVal / 100) : cfg.buyLimitVal;
+        for (const c of candidates) {
+          if (!c.enabled) continue;
+          const info = snap[c.key];
+          if (info.rate < c.minRate || info.stock < cfg.minStock) continue;
+          const room = Math.max(0, limitQty - currentRes[c.key]);
+          const qty = Math.min(cfg.buyChunk, info.stock, room);
+          if (qty < info.rate) continue;
+          const inp = document.querySelector(`input[name='buy_${c.key}']`);
+          const calcBtn = document.querySelector("input.btn-premium-exchange-buy");
+          if (inp && calcBtn) {
+            inp.value = String(qty);
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+            calcBtn.click();
+            this.tradesCount++;
+            this.statusText = `Compra ${c.key}: ${qty} @ ${info.rate}`;
+            this.logDebug(this.statusText);
+            ActivityLog.add(this.id, this.name, this.statusText, "success");
+            return;
+          }
+        }
+        this.statusText = "A aguardar taxa de compra alvo...";
+        return;
+      }
+      const sellCands = [
+        { key: "wood", enabled: cfg.sellWood, maxRate: cfg.maxRateWood, resVal: cfg.sellReserveWood },
+        { key: "stone", enabled: cfg.sellStone, maxRate: cfg.maxRateStone, resVal: cfg.sellReserveStone },
+        { key: "iron", enabled: cfg.sellIron, maxRate: cfg.maxRateIron, resVal: cfg.sellReserveIron }
+      ];
+      for (const c of sellCands) {
+        if (!c.enabled) continue;
+        const info = snap[c.key];
+        if (info.rate <= 0 || c.maxRate > 0 && info.rate > c.maxRate) continue;
+        const keepQty = cfg.sellReserveMode === "pct" ? Math.floor(storageMax * c.resVal / 100) : c.resVal;
+        const avail = Math.max(0, currentRes[c.key] - keepQty);
+        let qty = Math.min(avail, cfg.sellChunk);
+        if (cfg.progressiveSell && c.maxRate > 0 && info.rate < c.maxRate * 0.85) {
+          qty = Math.min(avail, Math.round(cfg.sellChunk * 1.5));
+        }
+        if (qty < info.rate) continue;
+        const inp = document.querySelector(`input[name='sell_${c.key}']`);
+        const calcBtn = document.querySelector("input.btn-premium-exchange-buy");
+        if (inp && calcBtn) {
+          inp.value = String(qty);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          calcBtn.click();
+          this.tradesCount++;
+          this.statusText = `Venda ${c.key}: ${qty} @ ${info.rate}`;
+          this.logDebug(this.statusText);
+          ActivityLog.add(this.id, this.name, this.statusText, "success");
+          return;
+        }
+      }
+      this.statusText = "A aguardar taxa de venda alvo...";
+    }
+    getRuntimeInfo() {
+      const cfg = this.getConfig();
+      const sec = this.running && this.nextCheckAt > 0 ? Math.max(0, Math.round((this.nextCheckAt - Date.now()) / 1e3)) : null;
+      return {
+        running: this.running && cfg.mode !== "off",
+        statusText: this.running ? this.statusText : "Desligado",
+        badge: this.tradesCount || void 0,
+        countdownSec: sec,
+        intervalSec: Math.max(5, cfg.aggressivenessSec),
+        canExecuteNow: true
+      };
+    }
+    renderTab(activeSubTab = "config") {
+      const cfg = this.getConfig();
+      const snap = this.readExchangeDom();
+      if (activeSubTab === "debug") {
+        return `
+                <div class="th-panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                        <div class="th-panel-title" style="margin:0">Debug Log (${this.debugLog.length})</div>
+                        <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="clear-debug">Limpar</button>
+                    </div>
+                    ${this.debugLog.length === 0 ? `<p class="th-muted">Sem eventos registados.</p>` : `<pre class="th-textarea th-mono" style="margin:0;white-space:pre-wrap">${escapeHtml(this.debugLog.join("\n"))}</pre>`}
+                </div>
+            `;
+      }
+      if (activeSubTab === "ritmo") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Ritmo &amp; Descanso Diário</div>
+                    <div class="th-form-grid th-grid-3">
+                        <label class="th-field">
+                            <span>Agressividade (ler taxas a cada)</span>
+                            <select class="th-input" data-cfg="aggressivenessSec">
+                                <option value="20" ${cfg.aggressivenessSec === 20 ? "selected" : ""}>Conservadora (20s)</option>
+                                <option value="10" ${cfg.aggressivenessSec === 10 ? "selected" : ""}>Normal (10s)</option>
+                                <option value="5" ${cfg.aggressivenessSec === 5 ? "selected" : ""}>Rápida (5s)</option>
+                            </select>
+                        </label>
+                        <label class="th-field"><span>Pausar às (hora 0–23)</span><input class="th-input th-mono" type="number" min="0" max="23" data-cfg="restStartHour" value="${cfg.restStartHour}"></label>
+                        <label class="th-field"><span>Voltar às (hora 0–23)</span><input class="th-input th-mono" type="number" min="0" max="23" data-cfg="restEndHour" value="${cfg.restEndHour}"></label>
+                    </div>
+                    <div class="th-check-row">
+                        <label class="th-check"><input type="checkbox" data-cfg="dailyRestEnabled" ${cfg.dailyRestEnabled ? "checked" : ""}><span>Ativar descanso diário automático</span></label>
+                    </div>
+                </div>
+            `;
+      }
+      return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat"><span class="th-mini-label">Madeira (Taxa / Stock)</span><strong class="th-mini-val th-mono" style="color:var(--th-wood)">${snap.wood.rate || "—"} / ${snap.wood.stock.toLocaleString()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Argila (Taxa / Stock)</span><strong class="th-mini-val th-mono" style="color:var(--th-clay)">${snap.stone.rate || "—"} / ${snap.stone.stock.toLocaleString()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Ferro (Taxa / Stock)</span><strong class="th-mini-val th-mono" style="color:var(--th-iron)">${snap.iron.rate || "—"} / ${snap.iron.stock.toLocaleString()}</strong></div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Modo nesta Aldeia</div>
+                <div class="th-chips" style="margin-bottom:12px">
+                    <button type="button" class="th-chip ${cfg.mode === "off" ? "is-active" : ""}" data-tool-action="set-mode" data-mode="off">Desativada</button>
+                    <button type="button" class="th-chip ${cfg.mode === "buy" ? "is-active" : ""}" data-tool-action="set-mode" data-mode="buy">Compra Automática</button>
+                    <button type="button" class="th-chip ${cfg.mode === "sell" ? "is-active" : ""}" data-tool-action="set-mode" data-mode="sell">Venda Automática</button>
+                </div>
+
+                <div class="th-form-grid">
+                    <div>
+                        <div class="th-panel-title">Configurações de Compra</div>
+                        <div class="th-inline-controls" style="margin-bottom:8px">
+                            <label class="th-check"><input type="checkbox" data-cfg="buyWood" ${cfg.buyWood ? "checked" : ""}><span>Madeira</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="buyStone" ${cfg.buyStone ? "checked" : ""}><span>Argila</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="buyIron" ${cfg.buyIron ? "checked" : ""}><span>Ferro</span></label>
+                        </div>
+                        <div class="th-form-grid th-grid-3">
+                            <label class="th-field"><span>Taxa Mín. M</span><input class="th-input th-mono" type="number" min="1" data-cfg="minRateWood" value="${cfg.minRateWood}"></label>
+                            <label class="th-field"><span>Taxa Mín. A</span><input class="th-input th-mono" type="number" min="1" data-cfg="minRateStone" value="${cfg.minRateStone}"></label>
+                            <label class="th-field"><span>Taxa Mín. F</span><input class="th-input th-mono" type="number" min="1" data-cfg="minRateIron" value="${cfg.minRateIron}"></label>
+                            <label class="th-field"><span>Fração</span><input class="th-input th-mono" type="number" min="100" step="100" data-cfg="buyChunk" value="${cfg.buyChunk}"></label>
+                            <label class="th-field"><span>Limite (% arm.)</span><input class="th-input th-mono" type="number" min="10" max="100" data-cfg="buyLimitVal" value="${cfg.buyLimitVal}"></label>
+                            <label class="th-field"><span>Stock mín.</span><input class="th-input th-mono" type="number" min="0" data-cfg="minStock" value="${cfg.minStock}"></label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="th-panel-title">Configurações de Venda</div>
+                        <div class="th-inline-controls" style="margin-bottom:8px">
+                            <label class="th-check"><input type="checkbox" data-cfg="sellWood" ${cfg.sellWood ? "checked" : ""}><span>Madeira</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="sellStone" ${cfg.sellStone ? "checked" : ""}><span>Argila</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="sellIron" ${cfg.sellIron ? "checked" : ""}><span>Ferro</span></label>
+                        </div>
+                        <div class="th-form-grid th-grid-3">
+                            <label class="th-field"><span>Taxa Máx. M</span><input class="th-input th-mono" type="number" min="0" data-cfg="maxRateWood" value="${cfg.maxRateWood}"></label>
+                            <label class="th-field"><span>Taxa Máx. A</span><input class="th-input th-mono" type="number" min="0" data-cfg="maxRateStone" value="${cfg.maxRateStone}"></label>
+                            <label class="th-field"><span>Taxa Máx. F</span><input class="th-input th-mono" type="number" min="0" data-cfg="maxRateIron" value="${cfg.maxRateIron}"></label>
+                            <label class="th-field"><span>Fração</span><input class="th-input th-mono" type="number" min="100" step="100" data-cfg="sellChunk" value="${cfg.sellChunk}"></label>
+                            <label class="th-field"><span>Reservar M</span><input class="th-input th-mono" type="number" min="0" data-cfg="sellReserveWood" value="${cfg.sellReserveWood}"></label>
+                            <label class="th-field"><span>Reservar A/F</span><input class="th-input th-mono" type="number" min="0" data-cfg="sellReserveStone" value="${cfg.sellReserveStone}"></label>
+                        </div>
+                        <div class="th-check-row">
+                            <label class="th-check"><input type="checkbox" data-cfg="progressiveSell" ${cfg.progressiveSell ? "checked" : ""}><span>Venda progressiva (vende mais quando a taxa cai muito)</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    onAction(action, target) {
+      if (action === "set-mode" && target.dataset.mode) {
+        Store.setToolConfig(this.id, { mode: target.dataset.mode });
+      } else if (action === "clear-debug") {
+        this.debugLog = [];
+      }
+    }
+    onChange(target) {
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" || key === "aggressivenessSec" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
     }
   }
   const DEFAULTS = {
     alertThresholdPct: 85,
-    watchExchangeStock: false,
-    minStockAlert: 1e3
+    autoAcceptOffers: false,
+    receiveRes: "auto",
+    payRes: "auto",
+    maxRatio: 1,
+    maxHours: 24,
+    tribeOnly: false,
+    fillUpToPct: 95,
+    storageReservePct: 10,
+    maxTradesPerCycle: 5,
+    intervalMin: 30
   };
   function fmtMin(minutes) {
     if (minutes === null) return "—";
@@ -10653,20 +11612,29 @@ ${message}`
   }
   class MarketTool {
     id = "market-tools";
-    name = "Mercado & Armazém";
-    shortDesc = "Previsão de enchimento do armazém, alertas de excesso e monitor da Troca Premium.";
+    name = "Mercado & Ofertas em Massa";
+    shortDesc = "Previsão do armazém, alertas de excesso e aceitação automática de ofertas equilibradas.";
     category = "recursos";
     screenLabel = "Mercado / Toda tela";
-    targetScreen = { screen: "market", mode: "exchange" };
+    targetScreen = { screen: "market", mode: "other_offer" };
     accent = "#f59e0b";
     icon = ICONS.scale;
     running = false;
     lastAlertAt = 0;
+    lastOfferCheckAt = 0;
+    acceptedCount = 0;
+    lastOfferMsg = "";
     getConfig() {
       return Store.getToolConfig(this.id, DEFAULTS);
     }
     matchesScreen() {
       return true;
+    }
+    getSubTabs() {
+      return [
+        { id: "armazem", label: "Armazém & Previsão", icon: ICONS.scale },
+        { id: "ofertas", label: "Aceitar Ofertas em Massa", icon: ICONS.refresh, badge: this.acceptedCount || void 0 }
+      ];
     }
     onEnable() {
       this.running = true;
@@ -10675,17 +11643,65 @@ ${message}`
       this.running = false;
     }
     onTick(now) {
-      if (!this.running || now - this.lastAlertAt < 6e4) return;
+      if (!this.running || CaptchaGuard.check()) return;
       const cfg = this.getConfig();
-      const forecasts = ResourcesManager.getForecasts();
-      const high = Object.entries(forecasts).filter(
-        ([, f]) => f.fillPercent !== null && f.fillPercent >= Number(cfg.alertThresholdPct)
-      );
-      if (high.length > 0) {
-        this.lastAlertAt = now;
-        const names = high.map(([k]) => ({ wood: "Madeira", stone: "Argila", iron: "Ferro" })[k] ?? k).join(", ");
-        ActivityLog.add(this.id, this.name, `Armazém acima de ${cfg.alertThresholdPct}%: ${names}.`, "warn");
+      if (now - this.lastAlertAt >= 6e4) {
+        const forecasts = ResourcesManager.getForecasts();
+        const high = Object.entries(forecasts).filter(
+          ([, f]) => f.fillPercent !== null && f.fillPercent >= Number(cfg.alertThresholdPct)
+        );
+        if (high.length > 0) {
+          this.lastAlertAt = now;
+          const names = high.map(([k]) => ({ wood: "Madeira", stone: "Argila", iron: "Ferro" })[k] ?? k).join(", ");
+          ActivityLog.add(this.id, this.name, `Armazém acima de ${cfg.alertThresholdPct}%: ${names}.`, "warn");
+        }
       }
+      const params = new URLSearchParams(window.location.search);
+      if (cfg.autoAcceptOffers && params.get("screen") === "market" && params.get("mode") === "other_offer" && now - this.lastOfferCheckAt >= Math.max(5, cfg.intervalMin) * 6e4) {
+        this.lastOfferCheckAt = now;
+        this.tryAcceptMatchingOffer(cfg);
+      }
+    }
+    executeNow() {
+      this.tryAcceptMatchingOffer(this.getConfig());
+    }
+    tryAcceptMatchingOffer(cfg) {
+      const rows = Array.from(document.querySelectorAll("#market_other_offers tr"));
+      if (rows.length === 0) {
+        this.lastOfferMsg = "Abre Mercado > Outras ofertas para aceitar ofertas em massa.";
+        EventBus.emit("toast:show", { message: this.lastOfferMsg, level: "warn" });
+        return;
+      }
+      const res = ResourcesManager.getAll();
+      const lowestKey = res.wood <= res.stone && res.wood <= res.iron ? "wood" : res.stone <= res.iron ? "stone" : "iron";
+      const highestKey = res.wood >= res.stone && res.wood >= res.iron ? "wood" : res.stone >= res.iron ? "stone" : "iron";
+      const want = cfg.receiveRes === "auto" ? lowestKey : cfg.receiveRes;
+      const pay = cfg.payRes === "auto" ? highestKey : cfg.payRes;
+      for (const row of rows) {
+        const form = row.querySelector("form[action*='accept_offer']");
+        if (!form) continue;
+        const cells = Array.from(row.querySelectorAll("td"));
+        const ratioText = cells.find((c) => /\d+[.,]\d+/.test(c.textContent ?? ""))?.textContent?.trim() ?? "1";
+        const ratio = parseFloat(ratioText.replace(",", "."));
+        if (Number.isFinite(ratio) && ratio > cfg.maxRatio) continue;
+        const durText = cells.find((c) => /\d+:\d{2}:\d{2}/.test(c.textContent ?? ""))?.textContent?.trim() ?? "";
+        const hours = durText ? Number(durText.split(":")[0]) : 0;
+        if (hours > cfg.maxHours) continue;
+        const offerHtml = cells[0]?.innerHTML ?? "";
+        const forHtml = cells[1]?.innerHTML ?? "";
+        if (!offerHtml.includes(want) || !forHtml.includes(pay)) continue;
+        const submit = form.querySelector("input[type='submit']");
+        if (submit) {
+          submit.click();
+          this.acceptedCount++;
+          this.lastOfferMsg = `Oferta aceite (${want} por ${pay} · rácio ${ratioText})!`;
+          ActivityLog.add(this.id, this.name, this.lastOfferMsg, "success");
+          EventBus.emit("toast:show", { message: this.lastOfferMsg, level: "success" });
+          return;
+        }
+      }
+      this.lastOfferMsg = `Nenhuma oferta compatível (${want} por ${pay} <= rácio ${cfg.maxRatio}).`;
+      EventBus.emit("toast:show", { message: this.lastOfferMsg, level: "info" });
     }
     getRuntimeInfo() {
       const forecasts = ResourcesManager.getForecasts();
@@ -10697,16 +11713,48 @@ ${message}`
       return {
         running: this.running,
         statusText: maxPct > 0 ? `Armazém máx. ${maxPct}%` : "Pronto",
-        alert: maxPct >= Number(this.getConfig().alertThresholdPct)
+        badge: this.acceptedCount || void 0,
+        alert: maxPct >= Number(this.getConfig().alertThresholdPct),
+        canExecuteNow: true
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "armazem") {
       const cfg = this.getConfig();
+      if (activeSubTab === "ofertas") {
+        const resOpts = (val) => `
+                <option value="auto" ${val === "auto" ? "selected" : ""}>Automático (equilibrar)</option>
+                <option value="wood" ${val === "wood" ? "selected" : ""}>Madeira</option>
+                <option value="stone" ${val === "stone" ? "selected" : ""}>Argila</option>
+                <option value="iron" ${val === "iron" ? "selected" : ""}>Ferro</option>
+            `;
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Aceitar Ofertas em Massa (Outras Ofertas)</div>
+                    <div class="th-form-grid th-grid-3">
+                        <label class="th-field"><span>Recebe</span><select class="th-input" data-cfg="receiveRes">${resOpts(cfg.receiveRes)}</select></label>
+                        <label class="th-field"><span>Paga com</span><select class="th-input" data-cfg="payRes">${resOpts(cfg.payRes)}</select></label>
+                        <label class="th-field"><span>Razão máxima</span><input class="th-input th-mono" type="number" step="0.1" min="0.5" max="2" data-cfg="maxRatio" value="${cfg.maxRatio}"></label>
+                        <label class="th-field"><span>Tempo máximo (horas)</span><input class="th-input th-mono" type="number" min="1" max="72" data-cfg="maxHours" value="${cfg.maxHours}"></label>
+                        <label class="th-field"><span>Encher armazém até (%)</span><input class="th-input th-mono" type="number" min="50" max="100" data-cfg="fillUpToPct" value="${cfg.fillUpToPct}"></label>
+                        <label class="th-field"><span>Reserva do armazém (%)</span><input class="th-input th-mono" type="number" min="0" max="80" data-cfg="storageReservePct" value="${cfg.storageReservePct}"></label>
+                    </div>
+                    <div class="th-check-row">
+                        <label class="th-check"><input type="checkbox" data-cfg="autoAcceptOffers" ${cfg.autoAcceptOffers ? "checked" : ""}><span>Aceitar ofertas compatíveis automaticamente quando em Outras Ofertas</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="tribeOnly" ${cfg.tribeOnly ? "checked" : ""}><span>Apenas ofertas da minha tribo</span></label>
+                    </div>
+                    <div class="th-btn-row">
+                        <button type="button" class="th-btn th-btn-primary" data-tool-action="accept-now">Aceitar oferta agora</button>
+                        <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("market", "other_offer"))}">Abrir Outras Ofertas</a>
+                    </div>
+                    ${this.lastOfferMsg ? `<p class="th-status-msg">${escapeHtml(this.lastOfferMsg)}</p>` : ""}
+                </div>
+            `;
+      }
       const forecasts = ResourcesManager.getForecasts();
       const items = [
-        ["wood", "Madeira", "#22c55e"],
-        ["stone", "Argila", "#f59e0b"],
-        ["iron", "Ferro", "#94a3b8"]
+        ["wood", "Madeira", "var(--th-wood)"],
+        ["stone", "Argila", "var(--th-clay)"],
+        ["iron", "Ferro", "var(--th-iron)"]
       ];
       const bars = items.map(([key, label, color]) => {
         const f = forecasts[key];
@@ -10715,7 +11763,7 @@ ${message}`
                 <div class="th-res-item">
                     <div class="th-res-head">
                         <span>${label}</span>
-                        <span><strong>${f.amount.toLocaleString()}</strong> / ${f.storageMax ? f.storageMax.toLocaleString() : "—"} (${pct}%)</span>
+                        <span class="th-mono"><strong>${f.amount.toLocaleString()}</strong> / ${f.storageMax ? f.storageMax.toLocaleString() : "—"} (${pct}%)</span>
                     </div>
                     <div class="th-progress-track">
                         <div class="th-progress-fill" style="width:${pct}%;background:${color}"></div>
@@ -10732,8 +11780,9 @@ ${message}`
                 <div class="th-panel-title">Estado do Armazém</div>
                 ${bars}
                 <div class="th-btn-row" style="margin-top:14px">
-                    <a class="th-btn th-btn-primary" href="${escapeHtml(buildGameUrl("market", "exchange"))}">Abrir Troca Premium</a>
+                    <a class="th-btn th-btn-primary" href="${escapeHtml(buildGameUrl("market", "other_offer"))}">Outras Ofertas</a>
                     <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("market", "send"))}">Enviar Recursos</a>
+                    <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("market", "exchange"))}">Troca Premium</a>
                 </div>
             </div>
 
@@ -10742,16 +11791,20 @@ ${message}`
                 <div class="th-form-grid">
                     <label class="th-field">
                         <span>Alertar quando armazém atingir (%)</span>
-                        <input class="th-input" type="number" min="50" max="100" data-cfg="alertThresholdPct" value="${cfg.alertThresholdPct}">
+                        <input class="th-input th-mono" type="number" min="50" max="100" data-cfg="alertThresholdPct" value="${cfg.alertThresholdPct}">
                     </label>
                 </div>
             </div>
         `;
     }
+    onAction(action) {
+      if (action === "accept-now") this.tryAcceptMatchingOffer(this.getConfig());
+    }
     onChange(target) {
       const key = target.dataset.cfg;
       if (!key) return;
-      Store.setToolConfig(this.id, { [key]: Number(target.value) || 85 });
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
     }
   }
   const NOTE_LIMIT = 5e3;
@@ -10939,6 +11992,8 @@ ${message}`
       new FakesTool(),
       // Recursos & Gestão
       new MintCoinsTool(),
+      new ResourceBalancerTool(),
+      new PremiumExchangeTool(),
       new MarketTool(),
       // Utilidades
       new ReportNotesTool(),
@@ -12797,7 +13852,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.3.0",
+      version: "3.4.0",
       destroy: destroyHub
     };
     ActivityLog.add(

@@ -15,6 +15,8 @@ import { PrecisionSchedulerTool } from "./tactical/PrecisionSchedulerTool";
 import { FarmPlayersTool } from "./FarmPlayersTool";
 import { FakesTool } from "./FakesTool";
 import { MintCoinsTool } from "./MintCoinsTool";
+import { ResourceBalancerTool } from "./ResourceBalancerTool";
+import { PremiumExchangeTool } from "./PremiumExchangeTool";
 import { MarketTool } from "./MarketTool";
 import { ReportNotesTool } from "./ReportNotesTool";
 import { QuickShortcutsTool } from "./QuickShortcutsTool";
@@ -48,6 +50,8 @@ export function registerAllTools(): void {
 
         // Recursos & Gestão
         new MintCoinsTool(),
+        new ResourceBalancerTool(),
+        new PremiumExchangeTool(),
         new MarketTool(),
 
         // Utilidades

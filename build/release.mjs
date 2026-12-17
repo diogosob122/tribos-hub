@@ -4,7 +4,7 @@ import JavaScriptObfuscator from "javascript-obfuscator";
 
 const REPO_SLUG = "diogosob122/tribos-hub";
 const BRANCH = "main";
-const VERSION = "3.3.0";
+const VERSION = "3.4.0";
 
 const distDir = path.resolve("dist");
 const inputPath = path.join(distDir, "tribos-hub.user.js");
