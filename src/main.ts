@@ -34,7 +34,7 @@ function bootHub(): void {
     void WorldConfig.fetchFromServer();
 
     window.__TRIBOS_HUB_V3__ = {
-        version: "3.4.0",
+        version: "3.5.0",
         destroy: destroyHub
     };
 

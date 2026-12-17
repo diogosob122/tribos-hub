@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.4.0
+// @version      3.5.0
 // @author       Diogo Sobral
 // @description  Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)
 // @downloadURL  https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
@@ -2923,8 +2923,11 @@
     refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
     sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>`,
     sparkles: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
+    alertTriangle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     crosshair: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>`,
     shuffle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
+    map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+    flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
     sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
     shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
     swords: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
@@ -4451,7 +4454,7 @@
     };
     return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
   }
-  const DEFAULTS$i = {
+  const DEFAULTS$l = {
     sendMode: "models",
     modelA: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     modelB: { spear: 5, sword: 5, axe: 0, spy: 0, light: 3, heavy: 0, ram: 0, catapult: 0 },
@@ -4497,15 +4500,15 @@
     importMsg = "";
     loadedBarbs = false;
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$i);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$l);
       return {
-        ...DEFAULTS$i,
+        ...DEFAULTS$l,
         ...raw,
-        modelA: { ...DEFAULTS$i.modelA, ...raw.modelA ?? {} },
-        modelB: { ...DEFAULTS$i.modelB, ...raw.modelB ?? {} },
-        speedCaps: { ...DEFAULTS$i.speedCaps, ...raw.speedCaps ?? {} },
-        speedMins: { ...DEFAULTS$i.speedMins, ...raw.speedMins ?? {} },
-        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$i.modelCUnits,
+        modelA: { ...DEFAULTS$l.modelA, ...raw.modelA ?? {} },
+        modelB: { ...DEFAULTS$l.modelB, ...raw.modelB ?? {} },
+        speedCaps: { ...DEFAULTS$l.speedCaps, ...raw.speedCaps ?? {} },
+        speedMins: { ...DEFAULTS$l.speedMins, ...raw.speedMins ?? {} },
+        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$l.modelCUnits,
         wallBreaker: {
           ...DEFAULT_WALL_BREAKER_CONFIG,
           ...raw.wallBreaker ?? {},
@@ -5237,7 +5240,7 @@
     autoReloadSec: 300,
     switchVillageWhenEmpty: false
   };
-  const DEFAULTS$h = {
+  const DEFAULTS$k = {
     activeProfileId: "default",
     profiles: [DEFAULT_PROFILE]
   };
@@ -5258,7 +5261,7 @@
     lastRunAt = null;
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$h);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$k);
       const profiles = Array.isArray(raw.profiles) && raw.profiles.length > 0 ? raw.profiles.map((p) => ({ ...DEFAULT_PROFILE, ...p })) : [DEFAULT_PROFILE];
       const activeId = profiles.some((p) => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
       return { activeProfileId: activeId, profiles };
@@ -5688,7 +5691,7 @@
       targets: { main: 20, storage: 30, market: 20, wood: 30, stone: 30, iron: 30, farm: 24, wall: 20 }
     }
   ];
-  const DEFAULTS$g = {
+  const DEFAULTS$j = {
     autoBuild: false,
     autoInstantFree: true,
     autoCollectRewards: true,
@@ -5733,9 +5736,9 @@
     importMessage = "";
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$g);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$j);
       return {
-        ...DEFAULTS$g,
+        ...DEFAULTS$j,
         ...raw,
         targetsByVillage: raw.targetsByVillage ?? {},
         plansByVillage: raw.plansByVillage ?? {}
@@ -6058,7 +6061,7 @@
     { id: "def_full", name: "Defesa (Lan+Esp+CP)", units: { spear: 15, sword: 15, heavy: 3 } },
     { id: "fast_hc", name: "Snipe Rápido (CP)", units: { heavy: 5 } }
   ];
-  const DEFAULTS$f = {
+  const DEFAULTS$i = {
     mode: "normal",
     intervalSec: 45,
     reservePop: 100,
@@ -6099,13 +6102,13 @@
     cycles = 0;
     statusText = "Pronto";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$f);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$i);
       return {
-        ...DEFAULTS$f,
+        ...DEFAULTS$i,
         ...cfg,
         intervalSec: Math.max(15, Number(cfg.intervalSec) || 45),
         reservePop: Math.max(0, Number(cfg.reservePop) || 0),
-        units: { ...DEFAULTS$f.units, ...cfg.units ?? {} }
+        units: { ...DEFAULTS$i.units, ...cfg.units ?? {} }
       };
     }
     matchesScreen(screen) {
@@ -6320,7 +6323,7 @@
   }
   const OPTIMAL_WEIGHTS = [15, 6, 3, 2];
   const SCAVENGE_UNITS = ["spear", "sword", "axe", "archer", "light", "marcher", "heavy"];
-  const DEFAULTS$e = {
+  const DEFAULTS$h = {
     strategy: "optimal",
     preferredOption: 4,
     enabledTiers: [1, 2, 3, 4],
@@ -6366,13 +6369,13 @@
     dispatches = 0;
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$e);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$h);
       return {
-        ...DEFAULTS$e,
+        ...DEFAULTS$h,
         ...raw,
         enabledTiers: Array.isArray(raw.enabledTiers) && raw.enabledTiers.length > 0 ? raw.enabledTiers : [1, 2, 3, 4],
-        enabledUnits: Array.isArray(raw.enabledUnits) ? raw.enabledUnits : DEFAULTS$e.enabledUnits,
-        reserves: { ...DEFAULTS$e.reserves, ...raw.reserves ?? {} }
+        enabledUnits: Array.isArray(raw.enabledUnits) ? raw.enabledUnits : DEFAULTS$h.enabledUnits,
+        reserves: { ...DEFAULTS$h.reserves, ...raw.reserves ?? {} }
       };
     }
     matchesScreen(screen, mode) {
@@ -6814,7 +6817,7 @@
       { short: "DED", label: "[Dead]", bg: "#22c55e", fg: "#052e16", threat: "safe" }
     ]
   };
-  const DEFAULTS$d = {
+  const DEFAULTS$g = {
     fontSize: 10,
     lang: "PT",
     preserveOriginalText: false,
@@ -6909,9 +6912,9 @@
     lastRunAt = null;
     lastRenamedCount = 0;
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$d);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$g);
       return {
-        ...DEFAULTS$d,
+        ...DEFAULTS$g,
         ...cfg,
         tags: Array.isArray(cfg.tags) && cfg.tags.length > 0 ? cfg.tags : LANG_TAGS.PT,
         templates: {
@@ -7861,7 +7864,7 @@
     }
   }
   const DODGE_UNITS = ["spear", "sword", "axe", "spy", "light", "heavy", "ram", "catapult", "snob"];
-  const DEFAULTS$c = {
+  const DEFAULTS$f = {
     autoDodge: false,
     dodgeSmall: false,
     dodgeMedium: true,
@@ -7915,9 +7918,9 @@
     logs = [];
     statusText = "Em espera";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$c);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$f);
       return {
-        ...DEFAULTS$c,
+        ...DEFAULTS$f,
         ...cfg,
         keepInVillage: { ...cfg.keepInVillage ?? {} }
       };
@@ -8301,7 +8304,7 @@
     }
   }
   const SNIPE_UNITS = ["spear", "sword", "axe", "light", "heavy", "ram", "snob"];
-  const DEFAULTS$b = {
+  const DEFAULTS$e = {
     mode: "cancel-snipe",
     windowMode: "between_cmds",
     targetTime: "12:00:00",
@@ -8369,11 +8372,11 @@
     statusText = "Em espera";
     syncTestResult = "";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$b);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$e);
       return {
-        ...DEFAULTS$b,
+        ...DEFAULTS$e,
         ...cfg,
-        customUnits: { ...DEFAULTS$b.customUnits, ...cfg.customUnits ?? {} }
+        customUnits: { ...DEFAULTS$e.customUnits, ...cfg.customUnits ?? {} }
       };
     }
     matchesScreen(screen) {
@@ -8817,7 +8820,7 @@
     }
   }
   const SUPPORT_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
-  const DEFAULTS$a = {
+  const DEFAULTS$d = {
     targetCoord: "500|500",
     arrivalTime: "20:47:13",
     arrivalMs: 787,
@@ -8856,11 +8859,11 @@
       });
     }
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$a);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$d);
       return {
-        ...DEFAULTS$a,
+        ...DEFAULTS$d,
         ...cfg,
-        unitsPerSupport: { ...DEFAULTS$a.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
+        unitsPerSupport: { ...DEFAULTS$d.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
       };
     }
     matchesScreen() {
@@ -9068,7 +9071,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$9 = {
+  const DEFAULTS$c = {
     targetCoord: "500|500",
     sendAs: "attack",
     intervalMs: 220,
@@ -9097,7 +9100,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     attempts = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$9);
+      return Store.getToolConfig(this.id, DEFAULTS$c);
     }
     matchesScreen() {
       return true;
@@ -9241,7 +9244,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     }
   }
   const CALL_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
-  const DEFAULTS$8 = {
+  const DEFAULTS$b = {
     maxDistance: 40,
     maxTravelHours: 12,
     distribution: "max",
@@ -9268,15 +9271,15 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     running = false;
     lastSummary = "";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$b);
       return {
-        ...DEFAULTS$8,
+        ...DEFAULTS$b,
         ...cfg,
-        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$8.enabledUnits,
-        totals: { ...DEFAULTS$8.totals, ...cfg.totals ?? {} },
-        minPerVillage: { ...DEFAULTS$8.minPerVillage, ...cfg.minPerVillage ?? {} },
-        maxPerVillage: { ...DEFAULTS$8.maxPerVillage, ...cfg.maxPerVillage ?? {} },
-        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$8.presets
+        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$b.enabledUnits,
+        totals: { ...DEFAULTS$b.totals, ...cfg.totals ?? {} },
+        minPerVillage: { ...DEFAULTS$b.minPerVillage, ...cfg.minPerVillage ?? {} },
+        maxPerVillage: { ...DEFAULTS$b.maxPerVillage, ...cfg.maxPerVillage ?? {} },
+        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$b.presets
       };
     }
     matchesScreen(screen, mode) {
@@ -9453,7 +9456,239 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$7 = {
+  const DEFAULT_RULES = [
+    { id: "r1", label: "Ofensiva completa", coordsCsv: "", color: "#f43f5e", enabled: true },
+    { id: "r2", label: "Aldeias de Defesa", coordsCsv: "", color: "#2dd4bf", enabled: true },
+    { id: "r3", label: "Cunhar Nobres", coordsCsv: "", color: "#e5a93b", enabled: true }
+  ];
+  const DEFAULTS$a = {
+    highlightUnderAttack: true,
+    dimOtherMinimap: true,
+    dimMode: "darken",
+    dimIntensityPct: 55,
+    paintBigMap: true,
+    showTowerRadius: false,
+    towerLevel: 10,
+    rules: DEFAULT_RULES
+  };
+  const WATCHTOWER_RADIUS = {
+    1: 1.1,
+    2: 1.3,
+    3: 1.5,
+    4: 1.7,
+    5: 2,
+    6: 2.3,
+    7: 2.6,
+    8: 3,
+    9: 3.4,
+    10: 3.9,
+    11: 4.4,
+    12: 5.1,
+    13: 5.8,
+    14: 6.7,
+    15: 7.6,
+    16: 8.7,
+    17: 10,
+    18: 11.5,
+    19: 13.1,
+    20: 15
+  };
+  class MapVisualsTool {
+    id = "map-visuals";
+    name = "Cores & Radar no Mapa";
+    shortDesc = "Destaca aldeias sob ataque, aplica filtros no minimapa, cores por grupo e raios de Torre.";
+    infoBanner = "Personaliza visualmente o Mapa e o Minimapa: esbate o ruído visual, destaca ataques ativos e organiza grupos estratégicos por cor.";
+    category = "defesa";
+    screenLabel = "Mapa";
+    targetScreen = { screen: "map" };
+    accent = "#38bdf8";
+    icon = ICONS.map;
+    running = false;
+    getConfig() {
+      const raw = Store.getToolConfig(this.id, DEFAULTS$a);
+      return {
+        ...DEFAULTS$a,
+        ...raw,
+        rules: Array.isArray(raw.rules) && raw.rules.length > 0 ? raw.rules : DEFAULT_RULES
+      };
+    }
+    matchesScreen(screen) {
+      return screen === "map";
+    }
+    getSubTabs() {
+      return [
+        { id: "cores", label: "Cores & Minimapa", icon: ICONS.palette },
+        { id: "torres", label: "Igrejas & Torres", icon: ICONS.compass }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+      this.applyMapStyling();
+    }
+    onDisable() {
+      this.running = false;
+      this.clearMapStyling();
+    }
+    inPageMount() {
+      this.applyMapStyling();
+    }
+    inPageUnmount() {
+      this.clearMapStyling();
+    }
+    onTick() {
+      if (!this.running) return;
+      this.applyMapStyling();
+    }
+    applyMapStyling() {
+      const cfg = this.getConfig();
+      const minimap = document.getElementById("minimap");
+      if (minimap) {
+        if (cfg.dimOtherMinimap) {
+          const factor = Math.max(0.15, Math.min(1, 1 - cfg.dimIntensityPct / 100 * 0.75));
+          if (cfg.dimMode === "grayscale") {
+            minimap.style.filter = `grayscale(${cfg.dimIntensityPct}%)`;
+          } else if (cfg.dimMode === "fade") {
+            minimap.style.filter = `contrast(${Math.round(factor * 100)}%) opacity(${Math.round(factor * 100)}%)`;
+          } else {
+            minimap.style.filter = `brightness(${Math.round(factor * 100)}%)`;
+          }
+        } else {
+          minimap.style.filter = "";
+        }
+      }
+      if (cfg.highlightUnderAttack) {
+        document.querySelectorAll("#map img[src*='attack']").forEach((img) => {
+          img.style.filter = "drop-shadow(0 0 5px #f43f5e) brightness(1.25)";
+        });
+      }
+    }
+    clearMapStyling() {
+      const minimap = document.getElementById("minimap");
+      if (minimap) minimap.style.filter = "";
+      document.querySelectorAll("#map img[src*='attack']").forEach((img) => {
+        img.style.filter = "";
+      });
+    }
+    getRuntimeInfo() {
+      return {
+        running: this.running,
+        statusText: this.running ? "Filtros ativos no Mapa" : "Desligado"
+      };
+    }
+    renderTab(activeSubTab = "cores") {
+      const cfg = this.getConfig();
+      if (activeSubTab === "torres") {
+        const radius = WATCHTOWER_RADIUS[cfg.towerLevel] ?? 3.9;
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Referência de Alcance — Torre de Vigia &amp; Igreja</div>
+                    <div class="th-kpi-row">
+                        <div class="th-mini-stat"><span class="th-mini-label">Torre Nível ${cfg.towerLevel}</span><strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${radius.toFixed(1)} campos</strong></div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Igreja Nível 1 / 2 / 3</span><strong class="th-mini-val th-mono">4 / 6 / 8 campos</strong></div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Primeira Igreja</span><strong class="th-mini-val th-mono">6 campos</strong></div>
+                    </div>
+                    <label class="th-field">
+                        <span>Simular nível da Torre de Vigia (Nível ${cfg.towerLevel} → ${radius.toFixed(1)} campos)</span>
+                        <input class="th-input" type="range" min="1" max="20" data-cfg="towerLevel" value="${cfg.towerLevel}">
+                    </label>
+                    <p class="th-help" style="margin-top:10px">Usa esta referência para planear onde posicionar Torres na fronteira de modo a cobrir ataques com 10–15 campos de antecedência.</p>
+                </div>
+            `;
+      }
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Minimapa &amp; Destaque de Ataques</div>
+                <div class="th-check-row" style="margin-top:0;margin-bottom:12px">
+                    <label class="th-check"><input type="checkbox" data-cfg="highlightUnderAttack" ${cfg.highlightUnderAttack ? "checked" : ""}><span>Destacar aldeias sob ataque no mapa grande (glow carmesim)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="dimOtherMinimap" ${cfg.dimOtherMinimap ? "checked" : ""}><span>Atenuar outras aldeias no minimapa</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="paintBigMap" ${cfg.paintBigMap ? "checked" : ""}><span>Aplicar realce também no mapa grande</span></label>
+                </div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Modo de atenuação do minimapa</span>
+                        <select class="th-input" data-cfg="dimMode">
+                            <option value="darken" ${cfg.dimMode === "darken" ? "selected" : ""}>Escurecer</option>
+                            <option value="fade" ${cfg.dimMode === "fade" ? "selected" : ""}>Desbotar</option>
+                            <option value="grayscale" ${cfg.dimMode === "grayscale" ? "selected" : ""}>Escala de Cinza</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Intensidade (${cfg.dimIntensityPct}%)</span>
+                        <input class="th-input" type="range" min="10" max="90" step="5" data-cfg="dimIntensityPct" value="${cfg.dimIntensityPct}">
+                    </label>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <div class="th-panel-title" style="margin:0">Grupos de Cores Estratégicas (${cfg.rules.length})</div>
+                    <button type="button" class="th-btn th-btn-primary th-btn-xs" data-tool-action="add-rule">+ Novo grupo</button>
+                </div>
+                ${cfg.rules.map((r, i) => `
+                    <div class="th-tool-row" style="border:1px solid var(--th-border);border-radius:10px;margin-bottom:7px;background:rgba(5,7,12,0.45)">
+                        <input type="color" data-rule-color="${i}" value="${escapeHtml(r.color)}" style="width:28px;height:28px;border:none;background:transparent;cursor:pointer">
+                        <input class="th-input" style="max-width:170px" type="text" data-rule-label="${i}" value="${escapeHtml(r.label)}" placeholder="Nome do grupo">
+                        <input class="th-input th-mono" type="text" data-rule-coords="${i}" value="${escapeHtml(r.coordsCsv)}" placeholder="Coordenadas (ex.: 498|485 501|489)">
+                        <label class="th-switch"><input type="checkbox" data-rule-enabled="${i}" ${r.enabled ? "checked" : ""}><span class="th-slider"></span></label>
+                        <button type="button" class="th-icon-btn" data-tool-action="del-rule" data-idx="${i}">${ICONS.close}</button>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    }
+    onAction(action, target) {
+      const cfg = this.getConfig();
+      if (action === "add-rule") {
+        const next = {
+          id: `r_${Date.now().toString(36)}`,
+          label: `Grupo ${cfg.rules.length + 1}`,
+          coordsCsv: "",
+          color: "#10b981",
+          enabled: true
+        };
+        Store.setToolConfig(this.id, { rules: [...cfg.rules, next] });
+      } else if (action === "del-rule") {
+        const idx = Number(target.dataset.idx);
+        if (Number.isInteger(idx)) {
+          Store.setToolConfig(this.id, { rules: cfg.rules.filter((_, i) => i !== idx) });
+          EventBus.emit("toast:show", { message: "Grupo removido.", level: "info" });
+        }
+      }
+    }
+    onChange(target) {
+      const cfg = this.getConfig();
+      if (target.dataset.ruleColor !== void 0) {
+        const idx = Number(target.dataset.ruleColor);
+        const rules = cfg.rules.map((r, i) => i === idx ? { ...r, color: target.value } : r);
+        Store.setToolConfig(this.id, { rules });
+        return;
+      }
+      if (target.dataset.ruleLabel !== void 0) {
+        const idx = Number(target.dataset.ruleLabel);
+        const rules = cfg.rules.map((r, i) => i === idx ? { ...r, label: target.value } : r);
+        Store.setToolConfig(this.id, { rules });
+        return;
+      }
+      if (target.dataset.ruleCoords !== void 0) {
+        const idx = Number(target.dataset.ruleCoords);
+        const rules = cfg.rules.map((r, i) => i === idx ? { ...r, coordsCsv: target.value } : r);
+        Store.setToolConfig(this.id, { rules });
+        return;
+      }
+      if (target.dataset.ruleEnabled !== void 0 && target instanceof HTMLInputElement) {
+        const idx = Number(target.dataset.ruleEnabled);
+        const rules = cfg.rules.map((r, i) => i === idx ? { ...r, enabled: target.checked } : r);
+        Store.setToolConfig(this.id, { rules });
+        return;
+      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : key === "dimIntensityPct" || key === "towerLevel" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+      if (this.running) this.applyMapStyling();
+    }
+  }
+  const DEFAULTS$9 = {
     antiCaptchaPause: true,
     discordEnabled: false,
     discordWebhook: "",
@@ -9479,7 +9714,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     unsubCaptcha = null;
     testStatus = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$7);
+      return Store.getToolConfig(this.id, DEFAULTS$9);
     }
     matchesScreen() {
       return true;
@@ -9710,7 +9945,7 @@ ${message}`
     ["barracks", "Quartel"],
     ["stable", "Estábulo"]
   ];
-  const DEFAULTS$6 = {
+  const DEFAULTS$8 = {
     commandType: "attack",
     triggerMode: "arrival",
     targetTime: "12:00:00",
@@ -9756,7 +9991,7 @@ ${message}`
     bvTimer = null;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$6);
+      return Store.getToolConfig(this.id, DEFAULTS$8);
     }
     matchesScreen() {
       return true;
@@ -10223,7 +10458,7 @@ ${message}`
     { level: 4, axe: 120, ram: 12, spy: 1 },
     { level: 5, axe: 180, ram: 18, spy: 1 }
   ];
-  const DEFAULTS$5 = {
+  const DEFAULTS$7 = {
     targets: [],
     presets: DEFAULT_PRESETS,
     defaultPresetId: "light",
@@ -10263,9 +10498,9 @@ ${message}`
     sentSession = 0;
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$5);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$7);
       return {
-        ...DEFAULTS$5,
+        ...DEFAULTS$7,
         ...raw,
         targets: Array.isArray(raw.targets) ? raw.targets : [],
         presets: Array.isArray(raw.presets) && raw.presets.length > 0 ? raw.presets : DEFAULT_PRESETS,
@@ -10645,7 +10880,7 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$4 = {
+  const DEFAULTS$6 = {
     coordsText: "",
     order: "sequential",
     cursor: 0,
@@ -10671,7 +10906,7 @@ ${message}`
     icon = ICONS.target;
     lastFilled = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$4);
+      return Store.getToolConfig(this.id, DEFAULTS$6);
     }
     matchesScreen(screen) {
       return screen === "place";
@@ -10784,7 +11019,7 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$3 = {
+  const DEFAULTS$5 = {
     intervalSec: 60,
     feederEnabled: false,
     feederDestCoords: "",
@@ -10810,7 +11045,7 @@ ${message}`
     fedCount = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$3);
+      return Store.getToolConfig(this.id, DEFAULTS$5);
     }
     matchesScreen(screen, mode) {
       return screen === "snob" || screen === "market" && (mode === "send" || mode === "");
@@ -10997,7 +11232,7 @@ ${message}`
     { id: "custom", label: "Personalizado", desc: "Usa a reserva e limites definidos manualmente." }
   ];
   const PULL_KEY = "tribos-hub:pending-build-pull";
-  const DEFAULTS$2 = {
+  const DEFAULTS$4 = {
     strategy: "big_to_small",
     autoBalance: false,
     intervalMin: 10,
@@ -11032,7 +11267,7 @@ ${message}`
     running = false;
     lastSummary = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$2);
+      return Store.getToolConfig(this.id, DEFAULTS$4);
     }
     matchesScreen(screen, mode) {
       return screen === "main" || screen === "market" && (mode === "call" || mode === "send" || mode === "");
@@ -11298,7 +11533,7 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$1 = {
+  const DEFAULTS$3 = {
     mode: "off",
     aggressivenessSec: 10,
     buyWood: true,
@@ -11344,7 +11579,7 @@ ${message}`
     debugLog = [];
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$1);
+      return Store.getToolConfig(this.id, DEFAULTS$3);
     }
     matchesScreen(screen, mode) {
       return screen === "market" && mode === "exchange";
@@ -11590,7 +11825,7 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS = {
+  const DEFAULTS$2 = {
     alertThresholdPct: 85,
     autoAcceptOffers: false,
     receiveRes: "auto",
@@ -11625,7 +11860,7 @@ ${message}`
     acceptedCount = 0;
     lastOfferMsg = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS);
+      return Store.getToolConfig(this.id, DEFAULTS$2);
     }
     matchesScreen() {
       return true;
@@ -11807,6 +12042,357 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
+  const DEFAULTS$1 = {
+    sumProductionWarehouse: true,
+    autoRecruitNobles: false,
+    nobleIntervalSec: 120,
+    maxNoblesToQueue: 1,
+    savedGroupsJson: ""
+  };
+  class AccountUtilitiesTool {
+    id = "account-utilities";
+    name = "Somar Armazéns & Nobres";
+    shortDesc = "Soma total de recursos na Visão Produção, recrutamento automático de Nobres e backup de grupos.";
+    infoBanner = "Em Visão Geral > Produção calcula automaticamente o total de Madeira, Argila e Ferro de toda a conta. Na Academia pode recrutar nobres automaticamente.";
+    category = "utilidades";
+    screenLabel = "Produção / Academia";
+    targetScreen = { screen: "overview_villages", mode: "prod" };
+    accent = "#e5a93b";
+    icon = ICONS.layers;
+    running = false;
+    lastNobleCheck = 0;
+    recruitedNobles = 0;
+    lastTotals = null;
+    groupsExportText = "";
+    getConfig() {
+      return Store.getToolConfig(this.id, DEFAULTS$1);
+    }
+    matchesScreen(screen, mode) {
+      return screen === "overview_villages" && (mode === "prod" || mode === "groups" || mode === "") || screen === "snob";
+    }
+    getSubTabs() {
+      return [
+        { id: "armazens", label: "Somar Armazéns", icon: ICONS.layers },
+        { id: "nobres", label: "Recrutar Nobres", icon: ICONS.castle, badge: this.recruitedNobles || void 0 },
+        { id: "grupos", label: "Exportar Grupos", icon: ICONS.cloud }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+      this.injectProductionSummary();
+    }
+    onDisable() {
+      this.running = false;
+      document.getElementById("th-prod-sum-bar")?.remove();
+    }
+    inPageMount() {
+      this.injectProductionSummary();
+    }
+    inPageUnmount() {
+      document.getElementById("th-prod-sum-bar")?.remove();
+    }
+    onTick(now) {
+      if (!this.running || CaptchaGuard.check()) return;
+      const cfg = this.getConfig();
+      const params = new URLSearchParams(window.location.search);
+      const screen = params.get("screen") ?? "";
+      if (screen === "overview_villages" && cfg.sumProductionWarehouse) {
+        this.injectProductionSummary();
+      }
+      if (screen === "snob" && cfg.autoRecruitNobles && now - this.lastNobleCheck >= Math.max(30, cfg.nobleIntervalSec) * 1e3) {
+        this.lastNobleCheck = now;
+        this.tryRecruitNoble(cfg);
+      }
+    }
+    executeNow() {
+      const screen = new URLSearchParams(window.location.search).get("screen") ?? "";
+      if (screen === "snob") this.tryRecruitNoble(this.getConfig());
+      else this.injectProductionSummary();
+    }
+    computeProductionTotals() {
+      const table = document.getElementById("production_table");
+      if (!table) return null;
+      let villages = 0;
+      let wood = 0;
+      let stone = 0;
+      let iron = 0;
+      let storageTotal = 0;
+      table.querySelectorAll("tbody tr.nowrap, tbody tr.row_a, tbody tr.row_b").forEach((row) => {
+        const w = Number(row.querySelector(".res.wood")?.textContent?.replace(/\D/g, "") ?? 0);
+        const s = Number(row.querySelector(".res.stone")?.textContent?.replace(/\D/g, "") ?? 0);
+        const i = Number(row.querySelector(".res.iron")?.textContent?.replace(/\D/g, "") ?? 0);
+        if (w + s + i === 0 && !row.querySelector(".res.wood")) return;
+        villages++;
+        wood += w;
+        stone += s;
+        iron += i;
+        const cells = Array.from(row.querySelectorAll("td"));
+        const stCell = cells[4]?.textContent?.replace(/\D/g, "");
+        if (stCell) storageTotal += Number(stCell);
+      });
+      if (villages === 0) return null;
+      return { villages, wood, stone, iron, storageTotal };
+    }
+    injectProductionSummary() {
+      if (!this.getConfig().sumProductionWarehouse) return;
+      const totals = this.computeProductionTotals();
+      if (!totals) return;
+      this.lastTotals = totals;
+      const table = document.getElementById("production_table");
+      if (!table || !table.parentElement) return;
+      let bar = document.getElementById("th-prod-sum-bar");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "th-prod-sum-bar";
+        bar.style.cssText = `
+                display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+                margin:8px 0;padding:10px 14px;border-radius:10px;
+                background:#0e131e;border:1px solid rgba(229,169,59,0.4);color:#f3f6fb;
+                font:600 12px/1.4 "Segoe UI",system-ui,sans-serif;
+            `;
+        table.parentElement.insertBefore(bar, table);
+      }
+      const totalAll = totals.wood + totals.stone + totals.iron;
+      bar.innerHTML = `
+            <span style="color:#f6ce74;font-weight:800">TRIBOS HUB · Soma de Armazéns (${totals.villages} aldeias)</span>
+            <span style="font-family:Consolas,monospace">
+                Madeira: <strong style="color:#d29756">${totals.wood.toLocaleString()}</strong> ·
+                Argila: <strong style="color:#de7550">${totals.stone.toLocaleString()}</strong> ·
+                Ferro: <strong style="color:#a8bbd0">${totals.iron.toLocaleString()}</strong> ·
+                Total: <strong style="color:#2dd4bf">${totalAll.toLocaleString()}</strong>
+            </span>
+        `;
+    }
+    tryRecruitNoble(cfg) {
+      const trainBtn = document.querySelector(
+        "#snob_train_form a.btn-recruit, a[href*='action=train'][href*='snob'], input[type='submit'][value*='Nobre']"
+      );
+      if (!trainBtn) return;
+      const inQueue = document.querySelectorAll("#trainqueue_snob tr.sortable_row").length;
+      if (inQueue >= Math.max(1, cfg.maxNoblesToQueue)) return;
+      trainBtn.click();
+      this.recruitedNobles++;
+      ActivityLog.add(this.id, this.name, `Ordem de recrutamento de Nobre enviada (#${this.recruitedNobles}).`, "success");
+      EventBus.emit("toast:show", { message: "Nobre colocado em recrutamento!", level: "success" });
+    }
+    scanGroupsFromDom() {
+      const items = [];
+      const groupMap = /* @__PURE__ */ new Map();
+      document.querySelectorAll("#group_assign_table tr").forEach((row) => {
+        const coord = row.textContent?.match(/\b\d{3}\|\d{3}\b/)?.[0];
+        if (!coord) return;
+        const grpCell = row.querySelector("td:nth-child(4)");
+        const names = (grpCell?.textContent ?? "").split(";").map((s) => s.trim()).filter(Boolean);
+        for (const g of names) {
+          const list = groupMap.get(g) ?? [];
+          list.push(coord);
+          groupMap.set(g, list);
+        }
+      });
+      for (const [name, coords] of groupMap.entries()) {
+        items.push({ name, coords });
+      }
+      this.groupsExportText = JSON.stringify(items, null, 2);
+      Store.setToolConfig(this.id, { savedGroupsJson: this.groupsExportText });
+      EventBus.emit("toast:show", {
+        message: items.length > 0 ? `${items.length} grupo(s) exportado(s)!` : "Abre Visão Geral > Grupos para extrair os grupos.",
+        level: items.length > 0 ? "success" : "warn"
+      });
+    }
+    getRuntimeInfo() {
+      return {
+        running: this.running,
+        statusText: this.lastTotals ? `${this.lastTotals.villages} aldeias somadas` : this.running ? "Ativo" : "Desligado",
+        canExecuteNow: true
+      };
+    }
+    renderTab(activeSubTab = "armazens") {
+      const cfg = this.getConfig();
+      if (activeSubTab === "nobres") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Recrutar Nobres Automaticamente (Academia)</div>
+                    <div class="th-form-grid">
+                        <label class="th-field"><span>Intervalo de verificação (segundos)</span><input class="th-input th-mono" type="number" min="30" max="1800" data-cfg="nobleIntervalSec" value="${cfg.nobleIntervalSec}"></label>
+                        <label class="th-field"><span>Máx. nobres simultâneos na fila</span><input class="th-input th-mono" type="number" min="1" max="5" data-cfg="maxNoblesToQueue" value="${cfg.maxNoblesToQueue}"></label>
+                    </div>
+                    <div class="th-check-row">
+                        <label class="th-check"><input type="checkbox" data-cfg="autoRecruitNobles" ${cfg.autoRecruitNobles ? "checked" : ""}><span>Recrutar Nobres automaticamente quando estiver na Academia</span></label>
+                    </div>
+                    <div class="th-btn-row">
+                        <button type="button" class="th-btn th-btn-primary" data-tool-action="recruit-noble">Recrutar Nobre agora</button>
+                        <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("snob"))}">Abrir Academia</a>
+                    </div>
+                </div>
+            `;
+      }
+      if (activeSubTab === "grupos") {
+        const text = this.groupsExportText || cfg.savedGroupsJson;
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Exportar / Guardar Grupos de Aldeias</div>
+                    <p class="th-help">Abre <strong>Visão Geral &gt; Grupos</strong> e clica em <strong>Extrair grupos da tela</strong> para gerar um backup estruturado por coordenadas.</p>
+                    <textarea class="th-textarea th-mono" rows="7" readonly>${escapeHtml(text || "Sem grupos extraídos ainda.")}</textarea>
+                    <div class="th-btn-row">
+                        <button type="button" class="th-btn th-btn-primary" data-tool-action="scan-groups">Extrair grupos da tela</button>
+                        <button type="button" class="th-btn th-btn-ghost" data-tool-action="copy-groups">Copiar JSON</button>
+                        <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("overview_villages", "groups"))}">Abrir Grupos</a>
+                    </div>
+                </div>
+            `;
+      }
+      const t = this.lastTotals;
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Somar Recursos do Armazém (Visão Produção)</div>
+                ${t ? `
+                    <div class="th-kpi-row">
+                        <div class="th-mini-stat"><span class="th-mini-label">Madeira Total (${t.villages} ald.)</span><strong class="th-mini-val th-mono" style="color:var(--th-wood)">${t.wood.toLocaleString()}</strong></div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Argila Total</span><strong class="th-mini-val th-mono" style="color:var(--th-clay)">${t.stone.toLocaleString()}</strong></div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Ferro Total</span><strong class="th-mini-val th-mono" style="color:var(--th-iron)">${t.iron.toLocaleString()}</strong></div>
+                        <div class="th-mini-stat"><span class="th-mini-label">Total Combinado</span><strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${(t.wood + t.stone + t.iron).toLocaleString()}</strong></div>
+                    </div>
+                ` : `<p class="th-muted">Abre <strong>Visão Geral &gt; Produção</strong> para somar os armazéns de toda a conta.</p>`}
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="sumProductionWarehouse" ${cfg.sumProductionWarehouse ? "checked" : ""}><span>Injetar barra de soma total diretamente acima da tabela de Produção</span></label>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="sum-now">Atualizar soma agora</button>
+                    <a class="th-btn th-btn-ghost" href="${escapeHtml(buildGameUrl("overview_villages", "prod"))}">Abrir Visão Produção</a>
+                </div>
+            </div>
+        `;
+    }
+    onAction(action) {
+      if (action === "sum-now") this.injectProductionSummary();
+      else if (action === "recruit-noble") this.tryRecruitNoble(this.getConfig());
+      else if (action === "scan-groups") this.scanGroupsFromDom();
+      else if (action === "copy-groups") {
+        const text = this.groupsExportText || this.getConfig().savedGroupsJson;
+        if (text) {
+          void navigator.clipboard?.writeText(text);
+          EventBus.emit("toast:show", { message: "JSON de grupos copiado!", level: "success" });
+        }
+      }
+    }
+    onChange(target) {
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : Number(target.value);
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const DEFAULTS = {
+    recruitGroup: "",
+    dismissGroup: "",
+    cycleIntervalMin: 30,
+    maxNoblesPerCycle: 1
+  };
+  class FlagFarmerTool {
+    id = "flag-farmer";
+    name = "Farmar Bandeiras";
+    shortDesc = "Automatiza ciclos de recrutar e dispensar nobres por grupo para ganhar bandeiras.";
+    infoBanner = "Define o grupo para recrutar e o grupo para dispensar nobres. Em cada ciclo executa na Academia ou ecrã de dispensa sem interferir com comandos críticos.";
+    category = "utilidades";
+    screenLabel = "Academia / Dispensa";
+    targetScreen = { screen: "snob" };
+    accent = "#10b981";
+    icon = ICONS.flag;
+    running = false;
+    nextCycleAt = 0;
+    lastCycleAt = null;
+    totalCycles = 0;
+    statusText = "Pronto";
+    getConfig() {
+      return Store.getToolConfig(this.id, DEFAULTS);
+    }
+    matchesScreen(screen) {
+      return screen === "snob" || screen === "train";
+    }
+    onEnable() {
+      this.running = true;
+      this.nextCycleAt = Date.now() + 5e3;
+      this.statusText = "A aguardar ciclo";
+    }
+    onDisable() {
+      this.running = false;
+      this.nextCycleAt = 0;
+      this.statusText = "Desligado";
+    }
+    onTick(now) {
+      if (!this.running || now < this.nextCycleAt || CaptchaGuard.check()) return;
+      const cfg = this.getConfig();
+      this.runCycle(cfg);
+      this.nextCycleAt = now + Math.max(5, cfg.cycleIntervalMin) * 6e4;
+    }
+    executeNow() {
+      this.runCycle(this.getConfig());
+    }
+    runCycle(cfg) {
+      if (!cfg.recruitGroup.trim() && !cfg.dismissGroup.trim()) {
+        this.statusText = "Define pelo menos um grupo antes de executar";
+        EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
+        return;
+      }
+      const screen = new URLSearchParams(window.location.search).get("screen") ?? "";
+      if (screen === "snob" && cfg.recruitGroup.trim()) {
+        const btn = document.querySelector("a[href*='action=train'][href*='snob']");
+        if (btn) {
+          btn.click();
+          this.totalCycles++;
+          this.lastCycleAt = Date.now();
+          this.statusText = `Ciclo #${this.totalCycles}: nobre recrutado`;
+          ActivityLog.add(this.id, this.name, this.statusText, "success");
+          return;
+        }
+      }
+      this.lastCycleAt = Date.now();
+      this.statusText = "A aguardar recursos ou ecrã de Academia";
+    }
+    getRuntimeInfo() {
+      const cfg = this.getConfig();
+      const cd = this.running && this.nextCycleAt > 0 ? Math.max(0, Math.round((this.nextCycleAt - Date.now()) / 1e3)) : null;
+      return {
+        running: this.running,
+        statusText: this.running ? this.statusText : "Desligado",
+        badge: this.totalCycles || void 0,
+        countdownSec: cd,
+        intervalSec: Math.max(5, cfg.cycleIntervalMin) * 60,
+        lastRunAt: this.lastCycleAt,
+        canExecuteNow: true
+      };
+    }
+    renderTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat"><span class="th-mini-label">Ciclos executados</span><strong class="th-mini-val th-mono">${this.totalCycles}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Intervalo</span><strong class="th-mini-val th-mono">${cfg.cycleIntervalMin} min</strong></div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Configuração de Farmar Bandeiras</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Grupo para recrutar nobres</span><input class="th-input" type="text" data-cfg="recruitGroup" value="${escapeHtml(cfg.recruitGroup)}" placeholder="Ex.: FarmBandeiras"></label>
+                    <label class="th-field"><span>Grupo para dispensar nobres</span><input class="th-input" type="text" data-cfg="dismissGroup" value="${escapeHtml(cfg.dismissGroup)}" placeholder="Ex.: DispensarNobres"></label>
+                    <label class="th-field"><span>Intervalo entre ciclos (min)</span><input class="th-input th-mono" type="number" min="5" max="240" data-cfg="cycleIntervalMin" value="${cfg.cycleIntervalMin}"></label>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="run-now">Executar ciclo agora</button>
+                </div>
+            </div>
+        `;
+    }
+    onAction(action) {
+      if (action === "run-now") this.runCycle(this.getConfig());
+    }
+    onChange(target) {
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "number" ? Math.max(1, Number(target.value) || 30) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
   const NOTE_LIMIT = 5e3;
   class ReportNotesTool {
     id = "report-notes";
@@ -11985,8 +12571,9 @@ ${message}`
       new SupportSnipeTool(),
       new BacktimeDodgeTool(),
       new MassSupportRulesTool(),
+      new MapVisualsTool(),
       new SecurityAlertsTool(),
-      // Ataque & Tática
+      // Ataque & Operações
       new PrecisionSchedulerTool(),
       new FarmPlayersTool(),
       new FakesTool(),
@@ -11996,6 +12583,8 @@ ${message}`
       new PremiumExchangeTool(),
       new MarketTool(),
       // Utilidades
+      new AccountUtilitiesTool(),
+      new FlagFarmerTool(),
       new ReportNotesTool(),
       new QuickShortcutsTool()
     ];
@@ -13368,14 +13957,105 @@ ${message}`
         `;
     }
     renderHelp() {
+      const paused = ToolEngine.isGlobalPaused();
+      const captcha = ToolEngine.isCaptchaDetected();
+      const clk = ServerClock.getState();
+      const { screen, mode } = getCurrentScreenInfo();
+      const hereTools = ToolEngine.getToolsForCurrentScreen(false);
+      const activeHere = hereTools.filter((t) => Store.isToolEnabled(t.id)).length;
+      const resCount = TroopReservationLedger.getAllActive().length;
+      const guides = [
+        {
+          category: "Economia & Farm",
+          title: "Saque Clandestino (Mundos Clássicos)",
+          steps: "1. Configura Modelos A/B ou Speed (Teto/Mín.) → 2. Importa bárbaras na aba Lista → 3. Liga o módulo (ou usa teclas A/B/C).",
+          toolId: "clandestine-farm"
+        },
+        {
+          category: "Economia & Farm",
+          title: "Construir Sozinho + Pedir Recursos",
+          steps: "1. Escolhe uma Recomendação no Construtor → 2. Ativa Auto-Quinta e Auto-Armazém → 3. Usa o botão dourado 'Pedir' no Edifício Principal.",
+          toolId: "builder"
+        },
+        {
+          category: "Economia & Farm",
+          title: "Recrutar & Coleta Ótima",
+          steps: "1. Aplica um modelo em Recrutamento com reserva de população → 2. Liga Coleta Ótima com auto-desbloqueio e respeito a reservas.",
+          toolId: "scavenge"
+        },
+        {
+          category: "Economia & Farm",
+          title: "Farmar Jogadores sem Bater em Bónus Noturno",
+          steps: "1. Cola coordenadas de jogadores limpos → 2. Ativa 'Respeitar Bónus Noturno' → 3. Escolhe modelo Leve/Médio.",
+          toolId: "farm-players"
+        },
+        {
+          category: "Defesa & Precisão",
+          title: "Dominar a Defesa Especializada (Modo Treino)",
+          steps: "1. Abre Defesa Especializada → 2. Entra no Modo Treino (NT Clássico) → 3. Simula ondas e testa os botões Desviar / ✂ Snipe.",
+          toolId: "attack-renamer"
+        },
+        {
+          category: "Defesa & Precisão",
+          title: "Primeiro Cancel-Snipe ao Milissegundo",
+          steps: "1. Calibra RTT em Calibração & Teste → 2. Define a brecha do NT → 3. Arma o disparo (tropas ficam reservadas automaticamente).",
+          toolId: "cancel-snipe"
+        },
+        {
+          category: "Defesa & Precisão",
+          title: "Desviar Tropas Protegendo Snipes",
+          steps: "1. Define coordenada segura de Apoio → 2. Deixa 'Guardar tropas agendadas' ativo → 3. Agenda a partir da Defesa Especializada.",
+          toolId: "troop-dodge"
+        },
+        {
+          category: "Ataque & Operações",
+          title: "Planear uma Operação Completa (OP Builder)",
+          steps: "1. Escolhe um dos 5 cenários prontos no OP Builder → 2. Gera o cronograma ao ms → 3. Carrega cada onda ou copia em BB-Code.",
+          toolId: "precision-scheduler"
+        }
+      ];
       return `
             <div class="th-panel">
-                <div class="th-panel-title">${ICONS.sparkles} Tribos Hub — Atalhos & Guia Rápido</div>
-                <p class="th-help">• <strong>Paleta de Comandos (<span class="th-kbd">Ctrl K</span>):</strong> abre a pesquisa instantânea em qualquer ecrã do jogo para saltar para módulos ou executar ações rápidas.</p>
-                <p class="th-help">• <strong>Modo Espreitar (segurar <span class="th-kbd">Alt</span> ou botão Espreitar):</strong> deixa o Hub semitransparente para veres o mapa ou a praça por trás sem fechar o painel.</p>
-                <p class="th-help">• <strong>Fila com Prioridades:</strong> comandos críticos (Cancel-Snipe, Desvio, Agendador ms) passam automaticamente à frente de Farm/Construtor/Mercado.</p>
-                <p class="th-help">• <strong>Livro de Reservas de Tropas:</strong> tropas reservadas para defesas ou OPs ficam protegidas e visíveis na aba <strong>Execução</strong>.</p>
-                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem AS oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, Limite de Fake e atalhos <span class="th-kbd">A</span> <span class="th-kbd">B</span> <span class="th-kbd">C</span>.</p>
+                <div class="th-panel-title">${ICONS.alertTriangle} Diagnóstico Rápido — "Não está a funcionar?"</div>
+                <div class="th-kpi-row" style="margin-bottom:10px">
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Estado Global</span>
+                        <strong class="th-mini-val ${captcha ? "th-text-red" : paused ? "th-text-amber" : "th-text-green"}">${captcha ? "CAPTCHA" : paused ? "Pausado" : "Ativo"}</strong>
+                    </div>
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Tela Atual</span>
+                        <strong class="th-mini-val th-mono" style="font-size:13px">${escapeHtml(screen || "geral")}${mode ? `/${escapeHtml(mode)}` : ""}</strong>
+                    </div>
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Módulos nesta tela</span>
+                        <strong class="th-mini-val th-mono">${activeHere} / ${hereTools.length}</strong>
+                    </div>
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Relógio &amp; Reservas</span>
+                        <strong class="th-mini-val th-mono" style="font-size:13px">${clk.rttMs}ms · ${resCount} res.</strong>
+                    </div>
+                </div>
+                <p class="th-help" style="margin-bottom:0">
+                    • <strong>Paleta Rápida (<span class="th-kbd">Ctrl K</span>)</strong> salta para qualquer módulo ou ação · <strong>Segurar <span class="th-kbd">Alt</span></strong> ativa o modo Espreitar Jogo · <strong>Prioridades</strong> garantem que Snipes e Desvios passam sempre à frente de Farm/Mercado.
+                </p>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">${ICONS.sparkles} Modo Guiado — Passo a Passo por Funcionalidade</div>
+                <div class="th-form-grid">
+                    ${guides.map((g) => `
+                        <div class="th-panel" style="margin-bottom:0;background:rgba(5,7,12,0.52);display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+                            <div>
+                                <span class="th-badge th-badge-blue" style="margin-bottom:6px">${escapeHtml(g.category)}</span>
+                                <div style="font-weight:800;font-size:13px;color:#fff;margin-bottom:4px">${escapeHtml(g.title)}</div>
+                                <p class="th-help" style="margin:0">${escapeHtml(g.steps)}</p>
+                            </div>
+                            <div style="display:flex;justify-content:flex-end">
+                                <button type="button" class="th-btn th-btn-primary th-btn-xs" data-nav="tool:${escapeHtml(g.toolId)}">Começar →</button>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
             </div>
         `;
     }
@@ -13852,7 +14532,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.4.0",
+      version: "3.5.0",
       destroy: destroyHub
     };
     ActivityLog.add(

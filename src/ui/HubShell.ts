@@ -1151,14 +1151,107 @@ export class HubShell {
     }
 
     private renderHelp(): string {
+        const paused = ToolEngine.isGlobalPaused();
+        const captcha = ToolEngine.isCaptchaDetected();
+        const clk = ServerClock.getState();
+        const { screen, mode } = getCurrentScreenInfo();
+        const hereTools = ToolEngine.getToolsForCurrentScreen(false);
+        const activeHere = hereTools.filter(t => Store.isToolEnabled(t.id)).length;
+        const resCount = TroopReservationLedger.getAllActive().length;
+
+        const guides: Array<{ category: string; title: string; steps: string; toolId: string }> = [
+            {
+                category: "Economia & Farm",
+                title: "Saque Clandestino (Mundos Clássicos)",
+                steps: "1. Configura Modelos A/B ou Speed (Teto/Mín.) → 2. Importa bárbaras na aba Lista → 3. Liga o módulo (ou usa teclas A/B/C).",
+                toolId: "clandestine-farm"
+            },
+            {
+                category: "Economia & Farm",
+                title: "Construir Sozinho + Pedir Recursos",
+                steps: "1. Escolhe uma Recomendação no Construtor → 2. Ativa Auto-Quinta e Auto-Armazém → 3. Usa o botão dourado 'Pedir' no Edifício Principal.",
+                toolId: "builder"
+            },
+            {
+                category: "Economia & Farm",
+                title: "Recrutar & Coleta Ótima",
+                steps: "1. Aplica um modelo em Recrutamento com reserva de população → 2. Liga Coleta Ótima com auto-desbloqueio e respeito a reservas.",
+                toolId: "scavenge"
+            },
+            {
+                category: "Economia & Farm",
+                title: "Farmar Jogadores sem Bater em Bónus Noturno",
+                steps: "1. Cola coordenadas de jogadores limpos → 2. Ativa 'Respeitar Bónus Noturno' → 3. Escolhe modelo Leve/Médio.",
+                toolId: "farm-players"
+            },
+            {
+                category: "Defesa & Precisão",
+                title: "Dominar a Defesa Especializada (Modo Treino)",
+                steps: "1. Abre Defesa Especializada → 2. Entra no Modo Treino (NT Clássico) → 3. Simula ondas e testa os botões Desviar / ✂ Snipe.",
+                toolId: "attack-renamer"
+            },
+            {
+                category: "Defesa & Precisão",
+                title: "Primeiro Cancel-Snipe ao Milissegundo",
+                steps: "1. Calibra RTT em Calibração & Teste → 2. Define a brecha do NT → 3. Arma o disparo (tropas ficam reservadas automaticamente).",
+                toolId: "cancel-snipe"
+            },
+            {
+                category: "Defesa & Precisão",
+                title: "Desviar Tropas Protegendo Snipes",
+                steps: "1. Define coordenada segura de Apoio → 2. Deixa 'Guardar tropas agendadas' ativo → 3. Agenda a partir da Defesa Especializada.",
+                toolId: "troop-dodge"
+            },
+            {
+                category: "Ataque & Operações",
+                title: "Planear uma Operação Completa (OP Builder)",
+                steps: "1. Escolhe um dos 5 cenários prontos no OP Builder → 2. Gera o cronograma ao ms → 3. Carrega cada onda ou copia em BB-Code.",
+                toolId: "precision-scheduler"
+            }
+        ];
+
         return `
             <div class="th-panel">
-                <div class="th-panel-title">${ICONS.sparkles} Tribos Hub — Atalhos & Guia Rápido</div>
-                <p class="th-help">• <strong>Paleta de Comandos (<span class="th-kbd">Ctrl K</span>):</strong> abre a pesquisa instantânea em qualquer ecrã do jogo para saltar para módulos ou executar ações rápidas.</p>
-                <p class="th-help">• <strong>Modo Espreitar (segurar <span class="th-kbd">Alt</span> ou botão Espreitar):</strong> deixa o Hub semitransparente para veres o mapa ou a praça por trás sem fechar o painel.</p>
-                <p class="th-help">• <strong>Fila com Prioridades:</strong> comandos críticos (Cancel-Snipe, Desvio, Agendador ms) passam automaticamente à frente de Farm/Construtor/Mercado.</p>
-                <p class="th-help">• <strong>Livro de Reservas de Tropas:</strong> tropas reservadas para defesas ou OPs ficam protegidas e visíveis na aba <strong>Execução</strong>.</p>
-                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem AS oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, Limite de Fake e atalhos <span class="th-kbd">A</span> <span class="th-kbd">B</span> <span class="th-kbd">C</span>.</p>
+                <div class="th-panel-title">${ICONS.alertTriangle} Diagnóstico Rápido — "Não está a funcionar?"</div>
+                <div class="th-kpi-row" style="margin-bottom:10px">
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Estado Global</span>
+                        <strong class="th-mini-val ${captcha ? "th-text-red" : paused ? "th-text-amber" : "th-text-green"}">${captcha ? "CAPTCHA" : paused ? "Pausado" : "Ativo"}</strong>
+                    </div>
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Tela Atual</span>
+                        <strong class="th-mini-val th-mono" style="font-size:13px">${escapeHtml(screen || "geral")}${mode ? `/${escapeHtml(mode)}` : ""}</strong>
+                    </div>
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Módulos nesta tela</span>
+                        <strong class="th-mini-val th-mono">${activeHere} / ${hereTools.length}</strong>
+                    </div>
+                    <div class="th-mini-stat">
+                        <span class="th-mini-label">Relógio &amp; Reservas</span>
+                        <strong class="th-mini-val th-mono" style="font-size:13px">${clk.rttMs}ms · ${resCount} res.</strong>
+                    </div>
+                </div>
+                <p class="th-help" style="margin-bottom:0">
+                    • <strong>Paleta Rápida (<span class="th-kbd">Ctrl K</span>)</strong> salta para qualquer módulo ou ação · <strong>Segurar <span class="th-kbd">Alt</span></strong> ativa o modo Espreitar Jogo · <strong>Prioridades</strong> garantem que Snipes e Desvios passam sempre à frente de Farm/Mercado.
+                </p>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">${ICONS.sparkles} Modo Guiado — Passo a Passo por Funcionalidade</div>
+                <div class="th-form-grid">
+                    ${guides.map(g => `
+                        <div class="th-panel" style="margin-bottom:0;background:rgba(5,7,12,0.52);display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+                            <div>
+                                <span class="th-badge th-badge-blue" style="margin-bottom:6px">${escapeHtml(g.category)}</span>
+                                <div style="font-weight:800;font-size:13px;color:#fff;margin-bottom:4px">${escapeHtml(g.title)}</div>
+                                <p class="th-help" style="margin:0">${escapeHtml(g.steps)}</p>
+                            </div>
+                            <div style="display:flex;justify-content:flex-end">
+                                <button type="button" class="th-btn th-btn-primary th-btn-xs" data-nav="tool:${escapeHtml(g.toolId)}">Começar →</button>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
             </div>
         `;
     }

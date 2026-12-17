@@ -8,7 +8,7 @@ export default defineConfig({
             userscript: {
                 name: "TRIBOS HUB",
                 namespace: "tribos-hub",
-                version: "3.4.0",
+                version: "3.5.0",
                 description: "Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)",
                 author: "Diogo Sobral",
                 updateURL: "https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js",

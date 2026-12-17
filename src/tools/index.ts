@@ -10,6 +10,7 @@ import { CancelSnipeTool } from "./tactical/CancelSnipeTool";
 import { SupportSnipeTool } from "./tactical/SupportSnipeTool";
 import { BacktimeDodgeTool } from "./tactical/BacktimeDodgeTool";
 import { MassSupportRulesTool } from "./tactical/MassSupportRulesTool";
+import { MapVisualsTool } from "./MapVisualsTool";
 import { SecurityAlertsTool } from "./SecurityAlertsTool";
 import { PrecisionSchedulerTool } from "./tactical/PrecisionSchedulerTool";
 import { FarmPlayersTool } from "./FarmPlayersTool";
@@ -18,11 +19,13 @@ import { MintCoinsTool } from "./MintCoinsTool";
 import { ResourceBalancerTool } from "./ResourceBalancerTool";
 import { PremiumExchangeTool } from "./PremiumExchangeTool";
 import { MarketTool } from "./MarketTool";
+import { AccountUtilitiesTool } from "./AccountUtilitiesTool";
+import { FlagFarmerTool } from "./FlagFarmerTool";
 import { ReportNotesTool } from "./ReportNotesTool";
 import { QuickShortcutsTool } from "./QuickShortcutsTool";
 
 /**
- * Regista todas as ferramentas modulares do Tribos Hub.
+ * Regista todos os 24 módulos especializados do Tribos Hub.
  * Para adicionar um novo script: criar ficheiro em src/tools/ e registar aqui.
  */
 export function registerAllTools(): void {
@@ -41,9 +44,10 @@ export function registerAllTools(): void {
         new SupportSnipeTool(),
         new BacktimeDodgeTool(),
         new MassSupportRulesTool(),
+        new MapVisualsTool(),
         new SecurityAlertsTool(),
 
-        // Ataque & Tática
+        // Ataque & Operações
         new PrecisionSchedulerTool(),
         new FarmPlayersTool(),
         new FakesTool(),
@@ -55,6 +59,8 @@ export function registerAllTools(): void {
         new MarketTool(),
 
         // Utilidades
+        new AccountUtilitiesTool(),
+        new FlagFarmerTool(),
         new ReportNotesTool(),
         new QuickShortcutsTool()
     ];
