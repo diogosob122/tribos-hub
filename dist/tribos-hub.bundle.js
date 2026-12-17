@@ -79,8 +79,49 @@
     pointer-events: none;
     z-index: 999990;
     color: var(--th-text);
+    color-scheme: dark;
     font-size: 13px;
     line-height: 1.42;
+}
+
+/* ── CSS SHIELD: Anula totalmente vazamentos de CSS global do Tribal Wars (th bege, links castanhos, inputs, etc.) ── */
+#tribos-hub-root table,
+#tribos-hub-root thead,
+#tribos-hub-root tbody,
+#tribos-hub-root tfoot,
+#tribos-hub-root tr,
+#tribos-hub-root th,
+#tribos-hub-root td {
+    background-image: none !important;
+    background-color: transparent !important;
+    box-shadow: none;
+    text-shadow: none !important;
+    border-color: var(--th-border);
+}
+#tribos-hub-root a,
+#tribos-hub-root a:link,
+#tribos-hub-root a:visited {
+    text-decoration: none;
+}
+#tribos-hub-root select option {
+    background-color: #0e131e !important;
+    color: #f3f6fb !important;
+}
+#tribos-hub-root code {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--th-accent-soft);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 11px;
+    border: 1px solid var(--th-border);
+}
+#tribos-hub-root input[type="range"] {
+    accent-color: var(--th-accent);
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 0 !important;
+    box-shadow: none !important;
 }
 
 /* ── THEME 2: CARBON TEAL (Minimal Graphite + Electric Teal) ── */
@@ -1467,29 +1508,69 @@
     transition: all 0.15s ease;
 }
 .th-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.th-btn-primary {
-    background: linear-gradient(135deg, var(--th-accent), color-mix(in srgb, var(--th-accent) 78%, #000));
-    color: var(--th-accent-fg);
+.th-btn-primary,
+#tribos-hub-root a.th-btn-primary {
+    background: linear-gradient(135deg, var(--th-accent), color-mix(in srgb, var(--th-accent) 78%, #000)) !important;
+    color: var(--th-accent-fg) !important;
     border-color: rgba(255, 255, 255, 0.16);
     box-shadow: 0 4px 14px var(--th-accent-glow);
 }
-.th-btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-.th-btn-danger { background: var(--th-red); color: #fff; }
+.th-btn-primary:hover:not(:disabled),
+#tribos-hub-root a.th-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); color: var(--th-accent-fg) !important; }
+.th-btn-danger,
+#tribos-hub-root a.th-btn-danger { background: var(--th-red) !important; color: #fff !important; }
 .th-btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
-.th-btn-ghost {
-    background: var(--th-surface-2);
+.th-btn-ghost,
+#tribos-hub-root a.th-btn-ghost {
+    background: var(--th-surface-2) !important;
     border-color: var(--th-border-strong);
-    color: var(--th-text-2);
+    color: var(--th-text-2) !important;
 }
-.th-btn-ghost:hover:not(:disabled) { background: var(--th-surface-3); color: #fff; border-color: rgba(255, 255, 255, 0.24); }
+.th-btn-ghost:hover:not(:disabled),
+#tribos-hub-root a.th-btn-ghost:hover { background: var(--th-surface-3) !important; color: #fff !important; border-color: rgba(255, 255, 255, 0.24); }
 .th-btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 7px; }
 
-.th-table-wrap { overflow-x: auto; }
-.th-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.th-table th, .th-table td { padding: 8px 9px; border-bottom: 1px solid var(--th-border); text-align: left; }
-.th-table th { color: var(--th-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-.th-table tr:hover td { background: rgba(255, 255, 255, 0.018); }
-.th-table tr.is-selected { background: var(--th-accent-glow); }
+.th-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--th-border);
+    border-radius: 11px;
+    background: rgba(6, 9, 15, 0.52);
+}
+#tribos-hub-root .th-table {
+    width: 100%;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    font-size: 12px;
+    color: var(--th-text);
+}
+#tribos-hub-root .th-table thead tr th {
+    background-color: rgba(20, 27, 42, 0.92) !important;
+    background-image: none !important;
+    color: #9fb0c8 !important;
+    font-weight: 700 !important;
+    font-size: 10.5px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 9px 10px !important;
+    border-bottom: 1px solid var(--th-border-strong) !important;
+    text-align: left;
+    vertical-align: middle;
+}
+#tribos-hub-root .th-table thead tr th:first-child { border-top-left-radius: 10px; }
+#tribos-hub-root .th-table thead tr th:last-child { border-top-right-radius: 10px; }
+#tribos-hub-root .th-table tbody td {
+    padding: 8px 10px !important;
+    border-bottom: 1px solid var(--th-border) !important;
+    color: var(--th-text) !important;
+    vertical-align: middle;
+    transition: background-color 0.12s ease;
+}
+#tribos-hub-root .th-table tbody tr:last-child td { border-bottom: none !important; }
+#tribos-hub-root .th-table tbody tr:hover td { background-color: rgba(255, 255, 255, 0.032) !important; }
+#tribos-hub-root .th-table tbody tr.is-selected td { background-color: var(--th-accent-glow) !important; }
+#tribos-hub-root .th-table tbody tr.th-return-row td {
+    background-color: rgba(45, 212, 191, 0.075) !important;
+}
 .th-center { text-align: center !important; }
 .th-num { text-align: right !important; font-variant-numeric: tabular-nums; }
 
@@ -1538,19 +1619,19 @@
 .th-progress-fill { height: 100%; border-radius: 99px; }
 
 .th-shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
-.th-shortcut-chip {
+#tribos-hub-root .th-shortcut-chip {
     display: block;
     padding: 9px 11px;
     border-radius: 9px;
     background: rgba(5, 7, 12, 0.72);
     border: 1px solid var(--th-border);
-    color: var(--th-text-2);
+    color: var(--th-text-2) !important;
     text-decoration: none;
     font-weight: 600;
     font-size: 11.5px;
     transition: all 0.14s ease;
 }
-.th-shortcut-chip:hover { border-color: var(--th-accent); color: #fff; }
+#tribos-hub-root .th-shortcut-chip:hover { border-color: var(--th-accent); color: #fff !important; }
 
 .th-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--th-border); }
 .th-log-row { display: flex; align-items: baseline; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--th-border); font-size: 11.5px; }
@@ -5907,10 +5988,12 @@
       return `
             <div class="th-panel">
                 <div class="th-panel-title">Fila de Construção Atual (${queue.length})</div>
-                <table class="th-table">
-                    <thead><tr><th>#</th><th>Edifício</th><th>Restante</th></tr></thead>
-                    <tbody>${queueHtml}</tbody>
-                </table>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr><th>#</th><th>Edifício</th><th>Restante</th></tr></thead>
+                        <tbody>${queueHtml}</tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="th-panel">
@@ -5918,7 +6001,7 @@
                     <div class="th-panel-title" style="margin:0">Modelo de Metas desta Aldeia</div>
                     <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="clear-targets">Limpar metas</button>
                 </div>
-                ${modelRows ? `<table class="th-table"><thead><tr><th>Edifício</th><th>Atual</th><th>Alvo</th><th>Estado</th></tr></thead><tbody>${modelRows}</tbody></table>` : `<p class="th-muted">Abre o Edifício Principal para carregar os níveis atuais da aldeia.</p>`}
+                ${modelRows ? `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>Edifício</th><th>Atual</th><th>Alvo</th><th>Estado</th></tr></thead><tbody>${modelRows}</tbody></table></div>` : `<p class="th-muted">Abre o Edifício Principal para carregar os níveis atuais da aldeia.</p>`}
             </div>
         `;
     }
@@ -13697,7 +13780,7 @@ ${message}`
                         <span class="th-slider"></span>
                     </label>
                     <strong>${escapeHtml(tool.name)}</strong>
-                    <span class="th-text-green">• <span data-live-status>${escapeHtml(info.running ? info.statusText : enabled && !onRightScreen ? "Ligada (aguarda tela)" : info.statusText)}</span></span>
+                    <span class="${info.running ? "th-text-green" : enabled ? "th-text-amber" : "th-muted"}">• <span data-live-status>${escapeHtml(info.running ? info.statusText : enabled && !onRightScreen ? "Ligada (aguarda tela)" : info.statusText)}</span></span>
                     <span class="th-muted th-mono" data-live-countdown>${escapeHtml(countdownText)}</span>
                     ${lastRunText ? `<span class="th-muted">${escapeHtml(lastRunText)}</span>` : ""}
                 </div>
@@ -13746,16 +13829,16 @@ ${message}`
                     ${pendingItems.length > 0 ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="clear-queue">Limpar fila</button>` : ""}
                 </div>
                 ${activeLabel ? `<p class="th-help">Em execução agora: <strong class="th-text-green">${escapeHtml(activeLabel)}</strong></p>` : ""}
-                ${pendingItems.length === 0 ? `<p class="th-muted">Fila livre — pronta para disparo instantâneo.</p>` : `<table class="th-table"><thead><tr><th>Prioridade</th><th>Tarefa</th><th>Estado</th></tr></thead><tbody>${pendingItems.map((p) => {
+                ${pendingItems.length === 0 ? `<p class="th-muted">Fila livre — pronta para disparo instantâneo.</p>` : `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>Prioridade</th><th>Tarefa</th><th>Estado</th></tr></thead><tbody>${pendingItems.map((p) => {
       const badge = p.priority >= RequestPriority.CRITICAL ? `<span class="th-badge th-badge-red">CRÍTICA</span>` : p.priority >= RequestPriority.HIGH ? `<span class="th-badge th-badge-amber">ALTA</span>` : `<span class="th-badge th-badge-blue">NORMAL</span>`;
       return `<tr><td>${badge}</td><td>${escapeHtml(p.label)}</td><td class="th-muted">Em espera</td></tr>`;
-    }).join("")}</tbody></table>`}
+    }).join("")}</tbody></table></div>`}
             </div>
 
             <div class="th-panel">
                 <div class="th-panel-title">${ICONS.lock} Livro de Reservas de Tropas (${reservations.length})</div>
                 <p class="th-help">Tropas reservadas por Snipes, Desvios ou OPs ficam protegidas contra gastos acidentais do Farm e da Coleta.</p>
-                ${reservations.length === 0 ? `<p class="th-muted">Nenhuma tropa reservada de momento.</p>` : `<table class="th-table"><thead><tr><th>Origem</th><th>Aldeia</th><th>Descrição</th><th>Tropas</th><th></th></tr></thead><tbody>${reservations.map((r) => {
+                ${reservations.length === 0 ? `<p class="th-muted">Nenhuma tropa reservada de momento.</p>` : `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>Origem</th><th>Aldeia</th><th>Descrição</th><th>Tropas</th><th></th></tr></thead><tbody>${reservations.map((r) => {
       const unitsTxt = Object.entries(r.units).map(([u, n]) => `${u}:${n}`).join(" · ");
       return `
                             <tr>
@@ -13766,7 +13849,7 @@ ${message}`
                                 <td class="th-num"><button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="release-reservation" data-res-id="${escapeHtml(r.id)}">Libertar</button></td>
                             </tr>
                         `;
-    }).join("")}</tbody></table>`}
+    }).join("")}</tbody></table></div>`}
             </div>
 
             <div class="th-panel">
@@ -13837,7 +13920,7 @@ ${message}`
             </div>
             <div class="th-panel">
                 <div class="th-panel-title">Fila de Construção (${queue.length})</div>
-                ${queue.length ? `<table class="th-table"><thead><tr><th>#</th><th>Edifício</th><th>Tempo restante</th></tr></thead><tbody>${queue.map((q, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(q.name)}</td><td class="th-mono">${escapeHtml(q.remainingTime)}</td></tr>`).join("")}</tbody></table>` : `<p class="th-muted">Sem construções visíveis nesta tela.</p>`}
+                ${queue.length ? `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>#</th><th>Edifício</th><th>Tempo restante</th></tr></thead><tbody>${queue.map((q, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(q.name)}</td><td class="th-mono">${escapeHtml(q.remainingTime)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="th-muted">Sem construções visíveis nesta tela.</p>`}
             </div>
         `;
     }
@@ -14515,7 +14598,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.5.0",
+      version: "3.5.1",
       destroy: destroyHub
     };
     ActivityLog.add(

@@ -408,10 +408,12 @@ export class BuilderTool implements HubTool {
         return `
             <div class="th-panel">
                 <div class="th-panel-title">Fila de Construção Atual (${queue.length})</div>
-                <table class="th-table">
-                    <thead><tr><th>#</th><th>Edifício</th><th>Restante</th></tr></thead>
-                    <tbody>${queueHtml}</tbody>
-                </table>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr><th>#</th><th>Edifício</th><th>Restante</th></tr></thead>
+                        <tbody>${queueHtml}</tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="th-panel">
@@ -420,7 +422,7 @@ export class BuilderTool implements HubTool {
                     <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="clear-targets">Limpar metas</button>
                 </div>
                 ${modelRows
-                    ? `<table class="th-table"><thead><tr><th>Edifício</th><th>Atual</th><th>Alvo</th><th>Estado</th></tr></thead><tbody>${modelRows}</tbody></table>`
+                    ? `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>Edifício</th><th>Atual</th><th>Alvo</th><th>Estado</th></tr></thead><tbody>${modelRows}</tbody></table></div>`
                     : `<p class="th-muted">Abre o Edifício Principal para carregar os níveis atuais da aldeia.</p>`}
             </div>
         `;

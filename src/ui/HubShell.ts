@@ -887,7 +887,7 @@ export class HubShell {
                         <span class="th-slider"></span>
                     </label>
                     <strong>${escapeHtml(tool.name)}</strong>
-                    <span class="th-text-green">• <span data-live-status>${escapeHtml(info.running ? info.statusText : enabled && !onRightScreen ? "Ligada (aguarda tela)" : info.statusText)}</span></span>
+                    <span class="${info.running ? "th-text-green" : enabled ? "th-text-amber" : "th-muted"}">• <span data-live-status>${escapeHtml(info.running ? info.statusText : enabled && !onRightScreen ? "Ligada (aguarda tela)" : info.statusText)}</span></span>
                     <span class="th-muted th-mono" data-live-countdown>${escapeHtml(countdownText)}</span>
                     ${lastRunText ? `<span class="th-muted">${escapeHtml(lastRunText)}</span>` : ""}
                 </div>
@@ -940,14 +940,14 @@ export class HubShell {
                 ${activeLabel ? `<p class="th-help">Em execução agora: <strong class="th-text-green">${escapeHtml(activeLabel)}</strong></p>` : ""}
                 ${pendingItems.length === 0
                     ? `<p class="th-muted">Fila livre — pronta para disparo instantâneo.</p>`
-                    : `<table class="th-table"><thead><tr><th>Prioridade</th><th>Tarefa</th><th>Estado</th></tr></thead><tbody>${pendingItems.map(p => {
+                    : `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>Prioridade</th><th>Tarefa</th><th>Estado</th></tr></thead><tbody>${pendingItems.map(p => {
                         const badge = p.priority >= RequestPriority.CRITICAL
                             ? `<span class="th-badge th-badge-red">CRÍTICA</span>`
                             : p.priority >= RequestPriority.HIGH
                                 ? `<span class="th-badge th-badge-amber">ALTA</span>`
                                 : `<span class="th-badge th-badge-blue">NORMAL</span>`;
                         return `<tr><td>${badge}</td><td>${escapeHtml(p.label)}</td><td class="th-muted">Em espera</td></tr>`;
-                    }).join("")}</tbody></table>`}
+                    }).join("")}</tbody></table></div>`}
             </div>
 
             <div class="th-panel">
@@ -955,7 +955,7 @@ export class HubShell {
                 <p class="th-help">Tropas reservadas por Snipes, Desvios ou OPs ficam protegidas contra gastos acidentais do Farm e da Coleta.</p>
                 ${reservations.length === 0
                     ? `<p class="th-muted">Nenhuma tropa reservada de momento.</p>`
-                    : `<table class="th-table"><thead><tr><th>Origem</th><th>Aldeia</th><th>Descrição</th><th>Tropas</th><th></th></tr></thead><tbody>${reservations.map(r => {
+                    : `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>Origem</th><th>Aldeia</th><th>Descrição</th><th>Tropas</th><th></th></tr></thead><tbody>${reservations.map(r => {
                         const unitsTxt = Object.entries(r.units).map(([u, n]) => `${u}:${n}`).join(" · ");
                         return `
                             <tr>
@@ -966,7 +966,7 @@ export class HubShell {
                                 <td class="th-num"><button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="release-reservation" data-res-id="${escapeHtml(r.id)}">Libertar</button></td>
                             </tr>
                         `;
-                    }).join("")}</tbody></table>`}
+                    }).join("")}</tbody></table></div>`}
             </div>
 
             <div class="th-panel">
@@ -1044,7 +1044,7 @@ export class HubShell {
             <div class="th-panel">
                 <div class="th-panel-title">Fila de Construção (${queue.length})</div>
                 ${queue.length
-                    ? `<table class="th-table"><thead><tr><th>#</th><th>Edifício</th><th>Tempo restante</th></tr></thead><tbody>${queue.map((q, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(q.name)}</td><td class="th-mono">${escapeHtml(q.remainingTime)}</td></tr>`).join("")}</tbody></table>`
+                    ? `<div class="th-table-wrap"><table class="th-table"><thead><tr><th>#</th><th>Edifício</th><th>Tempo restante</th></tr></thead><tbody>${queue.map((q, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(q.name)}</td><td class="th-mono">${escapeHtml(q.remainingTime)}</td></tr>`).join("")}</tbody></table></div>`
                     : `<p class="th-muted">Sem construções visíveis nesta tela.</p>`}
             </div>
         `;

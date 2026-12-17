@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.5.0
+// @version      3.5.1
 // @description  Carregador leve do Tribos Hub com atualização automática via GitHub/jsDelivr
 // @author       Diogo Sobral
 // @updateURL    https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.loader.user.js
