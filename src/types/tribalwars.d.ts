@@ -3,6 +3,9 @@ declare const game_data: {
     screen?: string;
     mode?: string | null;
     csrf?: string;
+    locale?: string;
+    majorVersion?: string;
+    units?: string[];
     player: {
         id: number;
         name: string;
@@ -10,6 +13,7 @@ declare const game_data: {
         points?: string | number;
         rank?: string | number;
         villages?: string | number;
+        sitter?: string | number;
     };
     village: {
         id: number;
@@ -18,6 +22,7 @@ declare const game_data: {
         coord?: string;
         x?: number;
         y?: number;
+        points?: number;
         wood: number;
         stone: number;
         iron: number;
@@ -36,6 +41,13 @@ declare const game_data: {
     };
 };
 
+declare const Timing: {
+    offset_to_server?: number;
+    offset_from_server?: number;
+    getCurrentServerTime?: () => number;
+    getElapsedTimeSinceLoad?: () => number;
+} | undefined;
+
 declare const Accountmanager: {
     farm?: {
         templates?: Record<string, Record<string, number>>;
@@ -43,3 +55,23 @@ declare const Accountmanager: {
         init?: () => void;
     };
 } | undefined;
+
+declare const TribalWars: {
+    buildURL?: (method: string, screen: string, params?: Record<string, string | number>) => string;
+    post?: (
+        screen: string,
+        params: Record<string, unknown>,
+        data: Record<string, unknown>,
+        onSuccess?: (res: unknown) => void,
+        onError?: (err: unknown) => void
+    ) => void;
+} | undefined;
+
+interface Window {
+    __TRIBOS_HUB_V3__?: {
+        version: string;
+        destroy: () => void;
+    };
+    Timing?: typeof Timing;
+    game_data?: typeof game_data;
+}

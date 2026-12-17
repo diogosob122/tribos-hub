@@ -12,6 +12,7 @@ function formatCountdown(sec: number): string {
 
 export class DockBar {
     private el: HTMLDivElement;
+    private activePage: HubPageId = "overview";
     private onToggleWindow: () => void;
     private onOpenPage: (page: HubPageId) => void;
 
@@ -20,13 +21,18 @@ export class DockBar {
         this.onOpenPage = onOpenPage;
 
         this.el = document.createElement("div");
-        this.el.className = "th-dock th-dock-top";
+        this.el.className = "th-dock th-dock-bottom";
         this.el.addEventListener("click", e => this.handleClick(e));
         this.render();
     }
 
     public getElement(): HTMLDivElement {
         return this.el;
+    }
+
+    public setActivePage(page: HubPageId): void {
+        this.activePage = page;
+        this.render();
     }
 
     private handleClick(e: MouseEvent): void {
@@ -38,9 +44,13 @@ export class DockBar {
             return;
         }
         if (target.closest("[data-dock-collapse]")) {
-            const current = Store.load().dockCollapsed;
-            Store.update({ dockCollapsed: !current });
+            Store.update({ dockCollapsed: !Store.load().dockCollapsed });
             this.render();
+            return;
+        }
+        const navBtn = target.closest<HTMLElement>("[data-dock-page]");
+        if (navBtn?.dataset.dockPage) {
+            this.onOpenPage(navBtn.dataset.dockPage as HubPageId);
             return;
         }
         const toolBtn = target.closest<HTMLElement>("[data-dock-tool]");
@@ -72,11 +82,17 @@ export class DockBar {
             : `
                 <div class="th-dock-divider"></div>
                 <div class="th-dock-items">
+                    <button type="button" class="th-dock-btn ${this.activePage === "overview" ? "is-current" : ""}"
+                        data-dock-page="overview" title="Visão Geral">${ICONS.grid}</button>
+                    <button type="button" class="th-dock-btn ${this.activePage === "analytics" ? "is-current" : ""}"
+                        data-dock-page="analytics" title="Analytics & Gráficos">${ICONS.chart}</button>
                     ${dockTools.map(tool => {
                         const enabled = Store.isToolEnabled(tool.id);
                         const info = tool.getRuntimeInfo();
+                        const isCurrent = this.activePage === `tool:${tool.id}`;
                         const cls = [
                             "th-dock-btn",
+                            isCurrent ? "is-current" : "",
                             enabled ? "is-enabled" : "",
                             info.running ? "is-running" : "",
                             info.alert ? "is-alert" : ""
@@ -109,7 +125,7 @@ export class DockBar {
             </button>
             ${itemsHtml}
             <button type="button" class="th-dock-toggle" data-dock-collapse title="${settings.dockCollapsed ? "Expandir barra" : "Recolher barra"}">
-                ${settings.dockCollapsed ? ICONS.chevronDown : ICONS.chevronUp}
+                ${settings.dockCollapsed ? ICONS.chevronUp : ICONS.chevronDown}
             </button>
         `;
     }

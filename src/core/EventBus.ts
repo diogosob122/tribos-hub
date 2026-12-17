@@ -1,23 +1,62 @@
-type EventCallback = (...args: unknown[]) => void;
+export interface HubEventMap {
+    "captcha:detected": { reason: string; timestamp: number };
+    "captcha:cleared": { timestamp: number };
+    "farm:sent": {
+        toolId: string;
+        targetCoord: string;
+        mode: "A" | "B" | "C" | "S" | "WALL";
+        units: Record<string, number>;
+        timestamp: number;
+    };
+    "report:parsed": {
+        coord: string;
+        wood: number;
+        stone: number;
+        iron: number;
+        haulStatus: "full" | "partial" | "empty" | "loss";
+        wallLevel: number | null;
+        timestamp: number;
+    };
+    "attack:incoming": { count: number; delta: number; timestamp: number };
+    "tool:toggled": { toolId: string; enabled: boolean };
+    "clock:calibrated": { offsetMs: number; rttMs: number };
+    "toast:show": { message: string; level?: "info" | "success" | "warn" | "error"; durationMs?: number };
+    "state:saved": { timestamp: number };
+}
 
-export class EventBus {
-    private readonly events = new Map<string, EventCallback[]>();
+type EventKey = keyof HubEventMap;
+type Listener<K extends EventKey> = (payload: HubEventMap[K]) => void;
 
-    public on(event: string, callback: EventCallback): void {
-        const listeners = this.events.get(event) ?? [];
-        listeners.push(callback);
-        this.events.set(event, listeners);
+class EventBusImpl {
+    private listeners = new Map<EventKey, Set<Listener<EventKey>>>();
+
+    public on<K extends EventKey>(event: K, fn: Listener<K>): () => void {
+        let set = this.listeners.get(event);
+        if (!set) {
+            set = new Set();
+            this.listeners.set(event, set);
+        }
+        set.add(fn as Listener<EventKey>);
+        return () => {
+            set?.delete(fn as Listener<EventKey>);
+        };
     }
 
-    public emit(event: string, ...args: unknown[]): void {
-        const listeners = this.events.get(event);
-
-        if (!listeners) {
-            return;
+    public emit<K extends EventKey>(event: K, payload: HubEventMap[K]): void {
+        const set = this.listeners.get(event);
+        if (!set) return;
+        for (const fn of set) {
+            try {
+                fn(payload);
+            } catch (err) {
+                console.error(`[TRIBOS HUB] EventBus listener error (${event}):`, err);
+            }
         }
+    }
 
-        for (const callback of listeners) {
-            callback(...args);
-        }
+    public clear(): void {
+        this.listeners.clear();
     }
 }
+
+export const EventBus = new EventBusImpl();

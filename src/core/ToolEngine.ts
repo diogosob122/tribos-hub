@@ -1,12 +1,16 @@
 import { CategoryMeta, HubTool, ToolCategory } from "./types";
 import { Store } from "./Store";
 import { ActivityLog } from "./ActivityLog";
+import { CaptchaGuard } from "./CaptchaGuard";
+import { RequestQueue } from "./RequestQueue";
+import { EventBus } from "./EventBus";
+import { ServerClock } from "./ServerClock";
 import { ICONS } from "../ui/icons";
 
 export const CATEGORIES: CategoryMeta[] = [
-    { id: "inicio", label: "Início do mundo", color: "#10b981", icon: ICONS.sprout },
+    { id: "inicio", label: "Início & Farm", color: "#22c55e", icon: ICONS.sprout },
     { id: "defesa", label: "Defesa", color: "#3b82f6", icon: ICONS.shield },
-    { id: "ataque", label: "Ataque", color: "#ef4444", icon: ICONS.swords },
+    { id: "ataque", label: "Ataque & Tática", color: "#ef4444", icon: ICONS.swords },
     { id: "recursos", label: "Recursos & Gestão", color: "#f59e0b", icon: ICONS.coins },
     { id: "utilidades", label: "Utilidades", color: "#8b5cf6", icon: ICONS.wrench }
 ];
@@ -34,8 +38,8 @@ class ToolEngineImpl {
     private toolMap = new Map<string, HubTool>();
     private activeMap = new Set<string>();
     private tickTimer: number | null = null;
-    private captchaDetected = false;
     private listeners = new Set<() => void>();
+    private unsubCaptcha: (() => void) | null = null;
 
     public register(tool: HubTool): void {
         if (this.toolMap.has(tool.id)) return;
@@ -60,22 +64,35 @@ class ToolEngineImpl {
     }
 
     public isCaptchaDetected(): boolean {
-        return this.captchaDetected;
+        return CaptchaGuard.isDetected();
     }
 
     public isGlobalPaused(): boolean {
         return Store.load().globalPaused;
     }
 
+    /** Indica se existe alguma ferramenta crítica armada (Snipe / Agendador) que impede reloads automáticos */
+    public hasCriticalArmedTool(): boolean {
+        for (const id of ["cancel-snipe", "precision-scheduler"]) {
+            const t = this.toolMap.get(id);
+            if (t && t.getRuntimeInfo().running) return true;
+        }
+        return false;
+    }
+
     public setGlobalPaused(paused: boolean): void {
         Store.update({ globalPaused: paused });
         if (paused) {
+            RequestQueue.pause();
             this.disableAllRunning();
             ActivityLog.add("hub", "Tribos Hub", "Execução global pausada pelo utilizador.", "warn");
+            EventBus.emit("toast:show", { message: "Execução global pausada", level: "warn" });
         } else {
-            this.captchaDetected = false;
+            CaptchaGuard.reset();
+            RequestQueue.resume();
             this.syncEnabledTools();
             ActivityLog.add("hub", "Tribos Hub", "Execução global retomada.", "success");
+            EventBus.emit("toast:show", { message: "Execução global retomada", level: "success" });
         }
         this.emit();
     }
@@ -87,30 +104,68 @@ class ToolEngineImpl {
         Store.setToolEnabled(toolId, next);
 
         const { screen, mode } = getCurrentScreenInfo();
-        if (next && !this.isGlobalPaused() && !this.captchaDetected && tool.matchesScreen(screen, mode)) {
+        if (next && !this.isGlobalPaused() && !CaptchaGuard.isDetected() && tool.matchesScreen(screen, mode)) {
             this.activateTool(tool);
         } else if (!next) {
             this.deactivateTool(tool);
         }
+
         ActivityLog.add(
             tool.id,
             tool.name,
             next ? "Ferramenta ativada." : "Ferramenta desativada.",
             next ? "success" : "info"
         );
+        EventBus.emit("tool:toggled", { toolId: tool.id, enabled: next });
+        EventBus.emit("toast:show", {
+            message: `${tool.name}: ${next ? "ligada" : "desligada"}`,
+            level: next ? "success" : "info"
+        });
         this.emit();
         return next;
     }
 
     public start(): void {
+        ServerClock.init();
+        CaptchaGuard.start();
+        this.unsubCaptcha?.();
+        this.unsubCaptcha = EventBus.on("captcha:detected", ({ reason }) => {
+            this.disableAllRunning();
+            ActivityLog.add(
+                "security-alerts",
+                "Segurança",
+                `Captcha/Anti-Bot detetado (${reason})! Todas as ferramentas foram pausadas.`,
+                "error"
+            );
+            EventBus.emit("toast:show", {
+                message: "CAPTCHA detetado! Todas as ações pausadas.",
+                level: "error",
+                durationMs: 6000
+            });
+            this.emit();
+        });
+
         this.syncEnabledTools();
         if (this.tickTimer !== null) window.clearInterval(this.tickTimer);
         this.tickTimer = window.setInterval(() => this.tick(), 1000);
     }
 
+    public destroy(): void {
+        if (this.tickTimer !== null) {
+            window.clearInterval(this.tickTimer);
+            this.tickTimer = null;
+        }
+        this.unsubCaptcha?.();
+        this.unsubCaptcha = null;
+        CaptchaGuard.stop();
+        RequestQueue.clear("Hub desligado.");
+        this.disableAllRunning();
+        this.listeners.clear();
+    }
+
     private syncEnabledTools(): void {
         const { screen, mode } = getCurrentScreenInfo();
-        const paused = this.isGlobalPaused() || this.captchaDetected;
+        const paused = this.isGlobalPaused() || CaptchaGuard.isDetected();
         for (const tool of this.tools) {
             const shouldRun = !paused && Store.isToolEnabled(tool.id) && tool.matchesScreen(screen, mode);
             if (shouldRun && !this.activeMap.has(tool.id)) {
@@ -149,32 +204,12 @@ class ToolEngineImpl {
         }
     }
 
-    public detectCaptcha(): boolean {
-        const hasBotCheck = Boolean(
-            document.getElementById("bot_check") ||
-            document.querySelector('iframe[src*="captcha"]') ||
-            document.querySelector(".botcheck-overlay") ||
-            document.body?.dataset?.botProtect !== undefined
-        );
-        if (hasBotCheck && !this.captchaDetected) {
-            this.captchaDetected = true;
-            this.disableAllRunning();
-            ActivityLog.add(
-                "security-alerts",
-                "Segurança",
-                "Proteção anti-bot / Captcha detetado! Todas as ferramentas foram pausadas automaticamente.",
-                "error"
-            );
-            this.emit();
-        }
-        return hasBotCheck;
-    }
-
     private tick(): void {
-        if (this.detectCaptcha()) return;
+        ServerClock.syncFromGame();
+        if (CaptchaGuard.check()) return;
         if (this.isGlobalPaused()) return;
 
-        const now = Date.now();
+        const now = ServerClock.now();
         const { screen, mode } = getCurrentScreenInfo();
 
         for (const tool of this.tools) {
@@ -205,7 +240,7 @@ class ToolEngineImpl {
         for (const tool of this.tools) {
             if (Store.isToolEnabled(tool.id)) {
                 enabledCount++;
-                if (!this.isGlobalPaused() && !this.captchaDetected && tool.matchesScreen(screen, mode)) {
+                if (!this.isGlobalPaused() && !CaptchaGuard.isDetected() && tool.matchesScreen(screen, mode)) {
                     const info = tool.getRuntimeInfo();
                     if (info.running) {
                         runningHereCount++;
@@ -216,8 +251,8 @@ class ToolEngineImpl {
         }
 
         let activeActionText = "Nenhuma ação em curso nesta tela";
-        if (this.captchaDetected) {
-            activeActionText = "CAPTCHA detetado — execução pausada por segurança";
+        if (CaptchaGuard.isDetected()) {
+            activeActionText = `CAPTCHA detetado (${CaptchaGuard.getReason()}) — execução pausada`;
         } else if (this.isGlobalPaused()) {
             activeActionText = "Hub em pausa global";
         } else if (runningNames.length > 0) {
@@ -242,7 +277,13 @@ class ToolEngineImpl {
     }
 
     private emit(): void {
-        this.listeners.forEach(fn => fn());
+        this.listeners.forEach(fn => {
+            try {
+                fn();
+            } catch (err) {
+                console.error("[TRIBOS HUB] ToolEngine listener error:", err);
+            }
+        });
     }
 }
 

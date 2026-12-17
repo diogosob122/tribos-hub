@@ -1,12 +1,14 @@
 {
   "name": "tribos-hub",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "build": "vite build",
-    "build:protected": "vite build && node build/obfuscate.mjs",
+    "build:protected": "vite build && node build/release.mjs",
+    "build:all": "tsc --noEmit && vite build && node build/release.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

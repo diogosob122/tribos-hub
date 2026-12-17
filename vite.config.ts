@@ -6,10 +6,10 @@ export default defineConfig({
         monkey({
             entry: "src/main.ts",
             userscript: {
-                name: "TRIBOS HUB v2",
+                name: "TRIBOS HUB",
                 namespace: "tribos-hub",
-                version: "2.0.0",
-                description: "Hub moderno, modular e minimalista para Tribal Wars com aba dedicada para cada ferramenta",
+                version: "3.0.0",
+                description: "Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)",
                 author: "Diogo Sobral",
                 match: [
                     "https://*.tribalwars.com/*",

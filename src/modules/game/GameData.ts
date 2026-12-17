@@ -9,12 +9,28 @@ export class GameData {
         return host ? host.split(".")[0] : "local";
     }
 
+    public static get csrf(): string {
+        return this.available ? game_data.csrf ?? "" : "";
+    }
+
     public static get playerName(): string {
         return this.available ? game_data.player.name ?? "" : "";
     }
 
     public static get playerId(): number {
         return this.available ? game_data.player.id ?? 0 : 0;
+    }
+
+    public static get playerPoints(): number {
+        if (!this.available) return 0;
+        const n = Number(String(game_data.player.points ?? "0").replace(/\D/g, ""));
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    public static get playerVillages(): number {
+        if (!this.available) return 0;
+        const n = Number(game_data.player.villages ?? 1);
+        return Number.isFinite(n) && n > 0 ? n : 1;
     }
 
     public static get incomings(): number {
@@ -38,11 +54,24 @@ export class GameData {
         return this.available ? game_data.village.display_name ?? "" : "";
     }
 
+    public static get villagePoints(): number {
+        if (!this.available) return 0;
+        const n = Number(game_data.village.points ?? 0);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+
     public static get villageCoord(): string | null {
         if (this.available && game_data.village.coord) return game_data.village.coord;
+        if (this.available && Number.isFinite(game_data.village.x) && Number.isFinite(game_data.village.y)) {
+            return `${game_data.village.x}|${game_data.village.y}`;
+        }
         const src = `${this.villageDisplayName} ${this.villageName}`;
         const m = src.match(/(?:^|\D)(\d{3})\|(\d{3})(?:\D|$)/);
         return m ? `${m[1]}|${m[2]}` : null;
+    }
+
+    public static get hasFarmAssistant(): boolean {
+        return Boolean(this.available && game_data.features?.FarmAssistent?.active);
     }
 
     public static get wood(): number {

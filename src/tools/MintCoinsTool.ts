@@ -1,6 +1,8 @@
 import { HubTool, ToolRuntimeInfo } from "../core/types";
 import { Store } from "../core/Store";
 import { ActivityLog } from "../core/ActivityLog";
+import { GameSelectors } from "../core/GameSelectors";
+import { CaptchaGuard } from "../core/CaptchaGuard";
 import { ICONS } from "../ui/icons";
 
 interface MintConfig extends Record<string, unknown> {
@@ -14,7 +16,7 @@ const DEFAULTS: MintConfig = {
 export class MintCoinsTool implements HubTool {
     public readonly id = "mint-coins";
     public readonly name = "Cunhar Moedas";
-    public readonly shortDesc = "Cunha moedas automaticamente na Academia a cada intervalo configurado.";
+    public readonly shortDesc = "Cunha moedas automaticamente na Academia com seletor dedicado e seguro.";
     public readonly category = "recursos" as const;
     public readonly screenLabel = "Academia";
     public readonly targetScreen = { screen: "snob" };
@@ -23,11 +25,12 @@ export class MintCoinsTool implements HubTool {
 
     private running = false;
     private nextRunAt = 0;
+    private lastRunAt: number | null = null;
     private mintedCycles = 0;
     private statusText = "Pronto";
 
     private getConfig(): MintConfig {
-        return Store.getToolConfig(this.id, DEFAULTS);
+        return Store.getToolConfig<MintConfig>(this.id, DEFAULTS);
     }
 
     public matchesScreen(screen: string): boolean {
@@ -43,26 +46,29 @@ export class MintCoinsTool implements HubTool {
     public onDisable(): void {
         this.running = false;
         this.nextRunAt = 0;
-        this.statusText = "Parado";
+        this.statusText = "Desligado";
     }
 
     public onTick(now: number): void {
         if (!this.running || now < this.nextRunAt) return;
-        const cfg = this.getConfig();
         this.tryMint();
-        this.nextRunAt = now + Math.max(20, Number(cfg.intervalSec) || 60) * 1000;
+        this.nextRunAt = now + Math.max(20, Number(this.getConfig().intervalSec) || 60) * 1000;
+    }
+
+    public executeNow(): void {
+        this.tryMint();
     }
 
     private tryMint(): void {
+        if (CaptchaGuard.check()) return;
         const maxLink = document.querySelector<HTMLAnchorElement>("#coin_mint_fill_max");
         maxLink?.click();
 
-        const btn = document.querySelector<HTMLInputElement>(
-            "input.btn-default[type='submit'], input[value*='Cunhar'], input[value*='Mint']"
-        );
+        const btn = GameSelectors.getMintCoinsBtn();
         if (btn && !btn.disabled) {
             btn.click();
             this.mintedCycles++;
+            this.lastRunAt = Date.now();
             this.statusText = `Cunhado (${this.mintedCycles}x)`;
             ActivityLog.add(this.id, this.name, "Ordem de cunhagem enviada.", "success");
         } else {
@@ -76,7 +82,10 @@ export class MintCoinsTool implements HubTool {
             running: this.running,
             statusText: this.running ? this.statusText : "Desligado",
             badge: this.mintedCycles > 0 ? this.mintedCycles : undefined,
-            countdownSec: sec
+            countdownSec: sec,
+            nextRunAt: this.running ? this.nextRunAt : null,
+            lastRunAt: this.lastRunAt,
+            canExecuteNow: true
         };
     }
 

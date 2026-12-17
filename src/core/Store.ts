@@ -1,64 +1,81 @@
 import { GameData } from "../modules/game/GameData";
+import { EventBus } from "./EventBus";
 
 export interface HubSettings {
     dockPosition: "top" | "bottom";
     dockCollapsed: boolean;
     sidebarCollapsed: boolean;
-    compactMode: boolean;
+    themeMode: "midnight" | "obsidian";
     accentColor: string;
     favorites: string[];
     pinnedDock: string[];
     enabledTools: Record<string, boolean>;
     toolConfigs: Record<string, Record<string, unknown>>;
     globalPaused: boolean;
+    lastSavedAt: number;
 }
 
 const DEFAULT_SETTINGS: HubSettings = {
-    dockPosition: "top",
+    dockPosition: "bottom",
     dockCollapsed: false,
     sidebarCollapsed: false,
-    compactMode: false,
-    accentColor: "#3b82f6",
-    favorites: ["auto-farm", "builder", "attack-tagger", "snipe-cancel"],
+    themeMode: "midnight",
+    accentColor: "#2563eb",
+    favorites: ["clandestine-farm", "auto-farm", "builder", "attack-renamer", "cancel-snipe"],
     pinnedDock: [
-        "security-alerts",
-        "auto-farm",
+        "clandestine-farm",
         "builder",
-        "snipe-cancel",
-        "arrival-timer",
-        "attack-tagger",
         "recruit",
-        "mint-coins"
+        "scavenge",
+        "attack-renamer",
+        "cancel-snipe",
+        "precision-scheduler",
+        "security-alerts",
+        "mint-coins",
+        "market-tools"
     ],
     enabledTools: {
         "security-alerts": true,
         "report-notes": true
     },
     toolConfigs: {},
-    globalPaused: false
+    globalPaused: false,
+    lastSavedAt: Date.now()
 };
+
+function cloneDefaults(): HubSettings {
+    return JSON.parse(JSON.stringify(DEFAULT_SETTINGS)) as HubSettings;
+}
 
 class StoreImpl {
     private cache: HubSettings | null = null;
     private listeners = new Set<() => void>();
 
-    private getStorageKey(): string {
+    public getScope(): string {
         const host = window.location.hostname || "local";
         const player = GameData.playerId || 0;
-        return `tribos-hub:v2:settings:${host}:${player}`;
+        return `${host}:${player}`;
+    }
+
+    private getStorageKey(): string {
+        return `tribos-hub:v3:settings:${this.getScope()}`;
+    }
+
+    private getLegacyV2Key(): string {
+        return `tribos-hub:v2:settings:${this.getScope()}`;
     }
 
     public load(): HubSettings {
         if (this.cache) return this.cache;
         try {
-            const raw = localStorage.getItem(this.getStorageKey());
+            const raw = localStorage.getItem(this.getStorageKey()) ?? localStorage.getItem(this.getLegacyV2Key());
             if (!raw) {
-                this.cache = structuredClone(DEFAULT_SETTINGS);
+                this.cache = cloneDefaults();
                 return this.cache;
             }
             const parsed = JSON.parse(raw) as Partial<HubSettings>;
             this.cache = {
-                ...structuredClone(DEFAULT_SETTINGS),
+                ...cloneDefaults(),
                 ...parsed,
                 enabledTools: {
                     ...DEFAULT_SETTINGS.enabledTools,
@@ -70,19 +87,25 @@ class StoreImpl {
             };
             return this.cache;
         } catch {
-            this.cache = structuredClone(DEFAULT_SETTINGS);
+            this.cache = cloneDefaults();
             return this.cache;
         }
     }
 
     public save(): void {
         if (!this.cache) return;
+        this.cache.lastSavedAt = Date.now();
         try {
             localStorage.setItem(this.getStorageKey(), JSON.stringify(this.cache));
         } catch (err) {
-            console.error("[TRIBOS HUB] Failed to persist settings:", err);
+            console.error("[TRIBOS HUB] Falha ao gravar definições:", err);
         }
+        EventBus.emit("state:saved", { timestamp: this.cache.lastSavedAt });
         this.emit();
+    }
+
+    public getLastSavedAt(): number {
+        return this.load().lastSavedAt;
     }
 
     public update(patch: Partial<HubSettings>): void {
@@ -161,7 +184,7 @@ class StoreImpl {
                 return { ok: false, error: "JSON inválido." };
             }
             this.cache = {
-                ...structuredClone(DEFAULT_SETTINGS),
+                ...cloneDefaults(),
                 ...parsed,
                 enabledTools: {
                     ...DEFAULT_SETTINGS.enabledTools,
@@ -179,7 +202,7 @@ class StoreImpl {
     }
 
     public reset(): void {
-        this.cache = structuredClone(DEFAULT_SETTINGS);
+        this.cache = cloneDefaults();
         this.save();
     }
 

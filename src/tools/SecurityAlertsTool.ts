@@ -2,6 +2,8 @@ import { HubTool, ToolRuntimeInfo } from "../core/types";
 import { Store } from "../core/Store";
 import { ActivityLog } from "../core/ActivityLog";
 import { ToolEngine, getCurrentScreenInfo } from "../core/ToolEngine";
+import { EventBus } from "../core/EventBus";
+import { CaptchaGuard } from "../core/CaptchaGuard";
 import { GameData } from "../modules/game/GameData";
 import { ICONS } from "../ui/icons";
 import { escapeHtml } from "../ui/escapeHtml";
@@ -24,10 +26,16 @@ const DEFAULTS: SecurityConfig = {
     soundAlert: true
 };
 
+/**
+ * Segurança & Notificações (corrigido na v3.0):
+ * - Reutiliza um único AudioContext (elimina leak de recursos de áudio)
+ * - Escuta diretamente `captcha:detected` no EventBus (envia alerta Discord mesmo com engine pausada!)
+ * - Deduplicação em memória limitada a 300 entradas (elimina crescimento infinito no localStorage)
+ */
 export class SecurityAlertsTool implements HubTool {
     public readonly id = "security-alerts";
     public readonly name = "Notificações & Segurança";
-    public readonly shortDesc = "Escudo Anti-Captcha, alertas sonoros e notificações de ataques no Discord.";
+    public readonly shortDesc = "Escudo Anti-Captcha com aviso imediato no Discord, som e monitor de ataques.";
     public readonly category = "defesa" as const;
     public readonly screenLabel = "Toda tela";
     public readonly accent = "#ef4444";
@@ -36,10 +44,12 @@ export class SecurityAlertsTool implements HubTool {
     private running = false;
     private lastIncomings = -1;
     private sentLabels = new Set<string>();
+    private audioCtx: AudioContext | null = null;
+    private unsubCaptcha: (() => void) | null = null;
     private testStatus = "";
 
     private getConfig(): SecurityConfig {
-        return Store.getToolConfig(this.id, DEFAULTS);
+        return Store.getToolConfig<SecurityConfig>(this.id, DEFAULTS);
     }
 
     public matchesScreen(): boolean {
@@ -49,10 +59,20 @@ export class SecurityAlertsTool implements HubTool {
     public onEnable(): void {
         this.running = true;
         this.lastIncomings = GameData.incomings;
+        this.unsubCaptcha?.();
+        this.unsubCaptcha = EventBus.on("captcha:detected", ({ reason }) => {
+            const cfg = this.getConfig();
+            if (cfg.soundAlert) this.playBeep(660, 0.3);
+            if (cfg.discordEnabled) {
+                void this.sendDiscord(`⚠️ Proteção anti-bot / Captcha detetado (${reason}). Todas as tarefas foram pausadas!`, "CAPTCHA");
+            }
+        });
     }
 
     public onDisable(): void {
         this.running = false;
+        this.unsubCaptcha?.();
+        this.unsubCaptcha = null;
     }
 
     public onTick(): void {
@@ -64,7 +84,8 @@ export class SecurityAlertsTool implements HubTool {
             const diff = currentIncomings - this.lastIncomings;
             const msg = `Novo(s) ${diff} ataque(s) a chegar! Total atual: ${currentIncomings}.`;
             ActivityLog.add(this.id, this.name, msg, "warn");
-            if (cfg.soundAlert) this.playBeep();
+            EventBus.emit("attack:incoming", { count: currentIncomings, delta: diff, timestamp: Date.now() });
+            if (cfg.soundAlert) this.playBeep(880, 0.2);
             if (cfg.discordEnabled) void this.sendDiscord(msg, "ATAQUE");
             ToolEngine.notifyUpdate();
         }
@@ -86,31 +107,35 @@ export class SecurityAlertsTool implements HubTool {
             if (!id) return;
             const cacheKey = `${id}:${label}`;
             if (this.sentLabels.has(cacheKey)) return;
-            const storageKey = `tribos-hub:discord-label:${GameData.world}:${id}`;
-            if (localStorage.getItem(storageKey) === label) {
-                this.sentLabels.add(cacheKey);
-                return;
-            }
+
             this.sentLabels.add(cacheKey);
-            localStorage.setItem(storageKey, label);
+            if (this.sentLabels.size > 300) {
+                const first = this.sentLabels.values().next().value;
+                if (first) this.sentLabels.delete(first);
+            }
             void this.sendDiscord(label, "ETIQUETA");
         });
     }
 
-    private playBeep(): void {
+    private playBeep(freq = 880, durationSec = 0.18): void {
         try {
-            const ctx = new AudioContext();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            if (!this.audioCtx || this.audioCtx.state === "closed") {
+                this.audioCtx = new AudioContext();
+            }
+            if (this.audioCtx.state === "suspended") {
+                void this.audioCtx.resume();
+            }
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
             osc.type = "sine";
-            osc.frequency.value = 880;
+            osc.frequency.value = freq;
             gain.gain.value = 0.08;
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(this.audioCtx.destination);
             osc.start();
-            osc.stop(ctx.currentTime + 0.18);
+            osc.stop(this.audioCtx.currentTime + durationSec);
         } catch {
-            // AudioContext may require user interaction
+            // AudioContext exige gesto prévio nalguns browsers
         }
     }
 
@@ -136,13 +161,13 @@ export class SecurityAlertsTool implements HubTool {
         const inc = GameData.incomings;
         return {
             running: this.running,
-            statusText: ToolEngine.isCaptchaDetected()
+            statusText: CaptchaGuard.isDetected()
                 ? "CAPTCHA DETETADO!"
                 : inc > 0
                     ? `${inc} ataque(s) a chegar`
                     : "A vigiar",
             badge: inc > 0 ? inc : undefined,
-            alert: inc > 0 || ToolEngine.isCaptchaDetected()
+            alert: inc > 0 || CaptchaGuard.isDetected()
         };
     }
 
@@ -157,7 +182,7 @@ export class SecurityAlertsTool implements HubTool {
                 </div>
                 <div class="th-mini-stat">
                     <span class="th-mini-label">Escudo Captcha</span>
-                    <strong class="th-mini-val th-text-green">${ToolEngine.isCaptchaDetected() ? "ALERTA" : "Ativo"}</strong>
+                    <strong class="th-mini-val ${CaptchaGuard.isDetected() ? "th-text-red" : "th-text-green"}">${CaptchaGuard.isDetected() ? "ALERTA" : "Ativo"}</strong>
                 </div>
             </div>
 
@@ -166,15 +191,15 @@ export class SecurityAlertsTool implements HubTool {
                 <div class="th-check-row">
                     <label class="th-check">
                         <input type="checkbox" data-cfg="antiCaptchaPause" ${cfg.antiCaptchaPause ? "checked" : ""}>
-                        <span>Pausar automaticamente todas as ferramentas se surgir Captcha</span>
+                        <span>Pausar fila global e avisar Discord imediatamente se surgir Captcha</span>
                     </label>
                     <label class="th-check">
                         <input type="checkbox" data-cfg="notifyNewIncomings" ${cfg.notifyNewIncomings ? "checked" : ""}>
-                        <span>Detetar e avisar quando aumentarem os ataques a chegar</span>
+                        <span>Alertar quando aumentarem os ataques a chegar</span>
                     </label>
                     <label class="th-check">
                         <input type="checkbox" data-cfg="soundAlert" ${cfg.soundAlert ? "checked" : ""}>
-                        <span>Tocar alerta sonoro em novo ataque</span>
+                        <span>Alerta sonoro (AudioContext reutilizável sem leaks)</span>
                     </label>
                 </div>
             </div>
@@ -188,7 +213,7 @@ export class SecurityAlertsTool implements HubTool {
                     </label>
                     <label class="th-check">
                         <input type="checkbox" data-cfg="notifyTaggedIncomings" ${cfg.notifyTaggedIncomings ? "checked" : ""}>
-                        <span>Enviar etiquetas de ataques (sem repetição) em Visão Geral &gt; Chegando</span>
+                        <span>Enviar etiquetas de ataques em Visão Geral &gt; Chegando</span>
                     </label>
                 </div>
                 <label class="th-field" style="margin-top:10px">
@@ -209,7 +234,7 @@ export class SecurityAlertsTool implements HubTool {
             this.playBeep();
             this.testStatus = "Som de alerta reproduzido.";
         } else if (action === "test-discord") {
-            const ok = await this.sendDiscord("Teste de ligação do Tribos Hub v2.0 concluído com sucesso.", "TESTE");
+            const ok = await this.sendDiscord("Teste de ligação do Tribos Hub concluído com sucesso.", "TESTE");
             this.testStatus = ok ? "Mensagem enviada para o Discord!" : "Falha ao enviar — verifica o URL do Webhook.";
             ActivityLog.add(this.id, this.name, this.testStatus, ok ? "success" : "error");
         }
