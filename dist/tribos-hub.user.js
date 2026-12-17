@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.0.0
+// @version      3.0.1
 // @author       Diogo Sobral
 // @description  Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)
 // @downloadURL  https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
@@ -7884,7 +7884,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.0.0",
+      version: "3.0.1",
       destroy: destroyHub
     };
     ActivityLog.add(

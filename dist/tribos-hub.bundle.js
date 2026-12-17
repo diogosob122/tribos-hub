@@ -7867,7 +7867,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.0.0",
+      version: "3.0.1",
       destroy: destroyHub
     };
     ActivityLog.add(
