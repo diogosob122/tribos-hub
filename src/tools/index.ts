@@ -5,7 +5,11 @@ import { BuilderTool } from "./BuilderTool";
 import { RecruitTool } from "./RecruitTool";
 import { ScavengeTool } from "./ScavengeTool";
 import { AttackRenamerTool } from "./tactical/AttackRenamerTool";
+import { TroopDodgeTool } from "./tactical/TroopDodgeTool";
 import { CancelSnipeTool } from "./tactical/CancelSnipeTool";
+import { SupportSnipeTool } from "./tactical/SupportSnipeTool";
+import { BacktimeDodgeTool } from "./tactical/BacktimeDodgeTool";
+import { MassSupportRulesTool } from "./tactical/MassSupportRulesTool";
 import { SecurityAlertsTool } from "./SecurityAlertsTool";
 import { PrecisionSchedulerTool } from "./tactical/PrecisionSchedulerTool";
 import { FakesTool } from "./FakesTool";
@@ -15,7 +19,7 @@ import { ReportNotesTool } from "./ReportNotesTool";
 import { QuickShortcutsTool } from "./QuickShortcutsTool";
 
 /**
- * Regista todas as ferramentas modulares do Tribos Hub v3.0.
+ * Regista todas as ferramentas modulares do Tribos Hub.
  * Para adicionar um novo script: criar ficheiro em src/tools/ e registar aqui.
  */
 export function registerAllTools(): void {
@@ -27,9 +31,13 @@ export function registerAllTools(): void {
         new RecruitTool(),
         new ScavengeTool(),
 
-        // Defesa
+        // Suíte de Defesa Especializada
         new AttackRenamerTool(),
+        new TroopDodgeTool(),
         new CancelSnipeTool(),
+        new SupportSnipeTool(),
+        new BacktimeDodgeTool(),
+        new MassSupportRulesTool(),
         new SecurityAlertsTool(),
 
         // Ataque & Tática

@@ -639,10 +639,6 @@ export class HubShell {
                     </span>
                 </div>
                 <div class="th-footer-right">
-                    <button type="button" class="th-browser-btn" data-win-close title="Minimizar Hub e ver o navegador do jogo">
-                        ${ICONS.monitor}
-                        <span>Ver Navegador</span>
-                    </button>
                     <div class="th-server-clock" title="Relógio sincronizado com o servidor do jogo ao milissegundo">
                         ${ICONS.clock}
                         <span>Servidor</span>

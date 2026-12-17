@@ -1,5 +1,7 @@
 import { RequestQueue } from "../core/RequestQueue";
 import { CaptchaGuard } from "../core/CaptchaGuard";
+import { Store } from "../core/Store";
+import { TroopReservationLedger } from "../core/TroopReservationLedger";
 import { GameData } from "../modules/game/GameData";
 import { UnitId, UNIT_SPECS } from "./UnitDatabase";
 
@@ -7,12 +9,24 @@ export interface DispatchResult {
     ok: boolean;
     error?: string;
     targetCoord: string;
+    commandType?: "attack" | "support";
     unitsSent: Partial<Record<UnitId, number>>;
 }
 
+export interface OutgoingCommandInfo {
+    id: string;
+    label: string;
+    targetCoord: string;
+    cancelHref: string;
+    remainingSec: number;
+}
+
 /**
- * Despachante seguro via Praça de Reuniões (`screen=place`) para mundos sem Assistente de Saque.
- * Passa sempre pela `RequestQueue` com throttling gaussiano e verificação de Captcha/CSRF.
+ * Despachante seguro via Praça de Reuniões (`screen=place`):
+ * - Suporta ataques e apoios (`commandType: "attack" | "support"`).
+ * - Respeita prioridades críticas (`critical: true` usa preempção imediata da RequestQueue).
+ * - Respeita reservas do `TroopReservationLedger` quando solicitado.
+ * - Suporta cancelamento de comandos enviados a partir de qualquer tela.
  */
 export class PlaceDispatcher {
     private static cachedHomeUnits: Partial<Record<UnitId, number>> = {};
@@ -41,6 +55,19 @@ export class PlaceDispatcher {
         return { ...this.cachedHomeUnits };
     }
 
+    /** Tropas disponíveis em casa descontando reservas ativas de Snipes/Desvios/OPs */
+    public static getAvailableUnits(respectReservations = Store.load().respectTroopReservations): Partial<Record<UnitId, number>> {
+        const home = this.readHomeUnitsFromDom(document);
+        if (!respectReservations) return home;
+        const vid = GameData.villageId;
+        if (!vid) return home;
+        const asRecord: Record<string, number> = {};
+        for (const [k, v] of Object.entries(home)) {
+            asRecord[k] = v ?? 0;
+        }
+        return TroopReservationLedger.getAvailableAfterReservations(vid, asRecord) as Partial<Record<UnitId, number>>;
+    }
+
     /** Obtém tropas em casa fazendo fetch leve a `screen=place` quando fora da Praça */
     public static async fetchHomeUnits(): Promise<Partial<Record<UnitId, number>>> {
         const fromDom = this.readHomeUnitsFromDom(document);
@@ -63,14 +90,20 @@ export class PlaceDispatcher {
     }
 
     /**
-     * Envia um ataque normal via Praça de Reuniões em 2 passos (try=confirm -> action=command),
-     * sem depender da API do Assistente de Saque.
+     * Envia ataque ou apoio via Praça de Reuniões em 2 passos (`try=confirm` -> `action=command`).
      */
-    public static async sendAttack(
+    public static async sendCommand(
         targetCoord: string,
         units: Partial<Record<UnitId, number>>,
-        opts: { minDelayMs?: number; maxDelayMs?: number } = {}
+        opts: {
+            commandType?: "attack" | "support";
+            critical?: boolean;
+            minDelayMs?: number;
+            maxDelayMs?: number;
+            villageId?: number;
+        } = {}
     ): Promise<DispatchResult> {
+        const commandType = opts.commandType ?? "attack";
         const cleanUnits: Partial<Record<UnitId, number>> = {};
         let total = 0;
         for (const [u, qty] of Object.entries(units)) {
@@ -81,38 +114,38 @@ export class PlaceDispatcher {
             }
         }
         if (total <= 0) {
-            return { ok: false, error: "Nenhuma tropa configurada para envio.", targetCoord, unitsSent: {} };
+            return { ok: false, error: "Nenhuma tropa configurada para envio.", targetCoord, commandType, unitsSent: {} };
         }
         const [xStr, yStr] = targetCoord.split("|");
         if (!xStr || !yStr) {
-            return { ok: false, error: "Coordenada inválida.", targetCoord, unitsSent: {} };
+            return { ok: false, error: "Coordenada inválida.", targetCoord, commandType, unitsSent: {} };
         }
         if (CaptchaGuard.check()) {
-            return { ok: false, error: "Captcha detetado — envio bloqueado.", targetCoord, unitsSent: {} };
+            return { ok: false, error: "Captcha detetado — envio bloqueado.", targetCoord, commandType, unitsSent: {} };
         }
 
-        const villageId = GameData.villageId;
+        const villageId = opts.villageId ?? GameData.villageId;
         const basePlaceUrl = villageId
             ? `/game.php?village=${villageId}&screen=place`
             : `/game.php?screen=place`;
 
+        const runStep = <T>(label: string, fn: () => Promise<T>): Promise<T> =>
+            opts.critical
+                ? RequestQueue.enqueueCritical(label, fn)
+                : RequestQueue.enqueue(label, fn, { minDelayMs: opts.minDelayMs, maxDelayMs: opts.maxDelayMs });
+
         try {
-            // Passo 1: ler token de formulário da Praça de Reuniões
-            const placeHtml = await RequestQueue.enqueue(
-                `Praça -> ${targetCoord} (prep)`,
-                async () => {
-                    const r = await fetch(basePlaceUrl, { credentials: "same-origin" });
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.text();
-                },
-                opts
-            );
+            const placeHtml = await runStep(`Praça -> ${targetCoord} (prep)`, async () => {
+                const r = await fetch(basePlaceUrl, { credentials: "same-origin" });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.text();
+            });
 
             const placeDoc = new DOMParser().parseFromString(placeHtml, "text/html");
             this.readHomeUnitsFromDom(placeDoc);
             const form = placeDoc.querySelector<HTMLFormElement>("#command-data-form");
             if (!form) {
-                return { ok: false, error: "Formulário da Praça de Reuniões indisponível.", targetCoord, unitsSent: {} };
+                return { ok: false, error: "Formulário da Praça de Reuniões indisponível.", targetCoord, commandType, unitsSent: {} };
             }
 
             const step1Body = new URLSearchParams();
@@ -122,38 +155,37 @@ export class PlaceDispatcher {
             step1Body.set("x", xStr);
             step1Body.set("y", yStr);
             step1Body.set("input", targetCoord);
-            step1Body.set("attack", "l");
+            if (commandType === "support") {
+                step1Body.set("support", "l");
+            } else {
+                step1Body.set("attack", "l");
+            }
             for (const [u, qty] of Object.entries(cleanUnits)) {
                 step1Body.set(u, String(qty));
             }
 
-            // Passo 2: submeter para try=confirm
             const confirmUrl = `${basePlaceUrl}&try=confirm`;
-            const confirmHtml = await RequestQueue.enqueue(
-                `Confirmar -> ${targetCoord}`,
-                async () => {
-                    const r = await fetch(confirmUrl, {
-                        method: "POST",
-                        credentials: "same-origin",
-                        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-                        body: step1Body.toString()
-                    });
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.text();
-                },
-                opts
-            );
+            const confirmHtml = await runStep(`Confirmar ${commandType} -> ${targetCoord}`, async () => {
+                const r = await fetch(confirmUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                    body: step1Body.toString()
+                });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.text();
+            });
 
             const confirmDoc = new DOMParser().parseFromString(confirmHtml, "text/html");
             const errorBox = confirmDoc.querySelector(".error_box")?.textContent?.trim();
             if (errorBox) {
-                return { ok: false, error: errorBox, targetCoord, unitsSent: {} };
+                return { ok: false, error: errorBox, targetCoord, commandType, unitsSent: {} };
             }
 
             const confirmForm = confirmDoc.querySelector<HTMLFormElement>("#command-data-form");
             const chInput = confirmForm?.querySelector<HTMLInputElement>("input[name='ch']");
             if (!confirmForm || !chInput) {
-                return { ok: false, error: "Página de confirmação não devolveu token de comando.", targetCoord, unitsSent: {} };
+                return { ok: false, error: "Página de confirmação não devolveu token de comando.", targetCoord, commandType, unitsSent: {} };
             }
 
             const step2Body = new URLSearchParams();
@@ -164,37 +196,106 @@ export class PlaceDispatcher {
 
             const actionUrl = confirmForm.getAttribute("action") || `${basePlaceUrl}&action=command&h=${GameData.csrf}`;
 
-            // Passo 3: confirmar ataque
-            await RequestQueue.enqueue(
-                `Enviar ataque -> ${targetCoord}`,
-                async () => {
-                    const r = await fetch(actionUrl, {
-                        method: "POST",
-                        credentials: "same-origin",
-                        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-                        body: step2Body.toString()
-                    });
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.text();
-                },
-                opts
-            );
+            await runStep(`Enviar ${commandType} -> ${targetCoord}`, async () => {
+                const r = await fetch(actionUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                    body: step2Body.toString()
+                });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.text();
+            });
 
-            // Descontar localmente das tropas em casa em cache
             for (const [u, qty] of Object.entries(cleanUnits)) {
                 const uid = u as UnitId;
                 const prev = this.cachedHomeUnits[uid] ?? 0;
                 this.cachedHomeUnits[uid] = Math.max(0, prev - (qty ?? 0));
             }
 
-            return { ok: true, targetCoord, unitsSent: cleanUnits };
+            return { ok: true, targetCoord, commandType, unitsSent: cleanUnits };
         } catch (err) {
             return {
                 ok: false,
                 error: err instanceof Error ? err.message : String(err),
                 targetCoord,
+                commandType,
                 unitsSent: {}
             };
+        }
+    }
+
+    /** Compatibilidade direta com o Assistente Clandestino e módulos existentes */
+    public static async sendAttack(
+        targetCoord: string,
+        units: Partial<Record<UnitId, number>>,
+        opts: { minDelayMs?: number; maxDelayMs?: number; critical?: boolean } = {}
+    ): Promise<DispatchResult> {
+        return this.sendCommand(targetCoord, units, { ...opts, commandType: "attack" });
+    }
+
+    /** Envia apoio via Praça de Reuniões */
+    public static async sendSupport(
+        targetCoord: string,
+        units: Partial<Record<UnitId, number>>,
+        opts: { minDelayMs?: number; maxDelayMs?: number; critical?: boolean; villageId?: number } = {}
+    ): Promise<DispatchResult> {
+        return this.sendCommand(targetCoord, units, { ...opts, commandType: "support" });
+    }
+
+    /** Lista comandos canceláveis na Praça (DOM atual ou fetch em background) */
+    public static async fetchCancelableOutgoings(villageId = GameData.villageId): Promise<OutgoingCommandInfo[]> {
+        try {
+            let doc: Document = document;
+            const onPlace = new URLSearchParams(window.location.search).get("screen") === "place";
+            if (!onPlace) {
+                const url = villageId ? `/game.php?village=${villageId}&screen=place` : `/game.php?screen=place`;
+                const html = await RequestQueue.enqueueCritical("Ler comandos canceláveis", async () => {
+                    const r = await fetch(url, { credentials: "same-origin" });
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.text();
+                });
+                doc = new DOMParser().parseFromString(html, "text/html");
+            }
+
+            const results: OutgoingCommandInfo[] = [];
+            doc.querySelectorAll<HTMLAnchorElement>("#commands_outgoings a.command-cancel, a.command-cancel").forEach(a => {
+                const row = a.closest("tr");
+                const href = a.getAttribute("href") ?? "";
+                if (!href) return;
+                const label = row?.querySelector(".quickedit-label")?.textContent?.trim() ?? "Comando";
+                const coord = label.match(/\b\d{3}\|\d{3}\b/)?.[0] ?? "";
+                const idMatch = href.match(/id=(\d+)/);
+                results.push({
+                    id: idMatch?.[1] ?? href,
+                    label,
+                    targetCoord: coord,
+                    cancelHref: href,
+                    remainingSec: 0
+                });
+            });
+            return results;
+        } catch {
+            return [];
+        }
+    }
+
+    /** Cancela um comando em marcha (com prioridade CRÍTICA) a partir de qualquer aba */
+    public static async cancelOutgoingByCoord(targetCoord?: string, villageId = GameData.villageId): Promise<boolean> {
+        const list = await this.fetchCancelableOutgoings(villageId);
+        const match = targetCoord
+            ? (list.find(c => c.targetCoord === targetCoord) ?? list[list.length - 1])
+            : list[list.length - 1];
+        if (!match?.cancelHref) return false;
+        try {
+            await RequestQueue.enqueueCritical(`Cancelar comando ${match.targetCoord || match.id}`, async () => {
+                const r = await fetch(match.cancelHref, { credentials: "same-origin" });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.text();
+            });
+            return true;
+        } catch {
+            return false;
         }
     }
 }

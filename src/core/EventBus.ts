@@ -26,6 +26,17 @@ export interface HubEventMap {
     "troops:released": { reservationId: string; villageId: number };
     "queue:updated": { pending: number; criticalPending: number; runningLabel: string | null };
     "tab:sync": { kind: string; payload?: unknown; senderId: string; timestamp: number };
+    "defense:handoff": {
+        action: "dodge" | "cancel-snipe" | "support-snipe";
+        targetVillageCoord: string;
+        originCoord: string;
+        arrivalTs: number;
+        arrivalHms: string;
+        arrivalMs: number;
+        label: string;
+        commandId?: string;
+    };
+    "defense:tagged": { commandId: string; tag: string };
 }
 
 type EventKey = keyof HubEventMap;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      3.1.0
+// @version      3.2.0
 // @author       Diogo Sobral
 // @description  Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)
 // @downloadURL  https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
@@ -1623,6 +1623,124 @@
 .th-star-active { color: var(--th-accent) !important; }
 .th-pin-active { color: var(--th-accent-soft) !important; }
 
+/* ── FASE 2: DEFESA ESPECIALIZADA, TIMELINES & BRECHAS NT ── */
+.th-training-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    background: linear-gradient(90deg, rgba(229, 169, 59, 0.16), rgba(45, 212, 191, 0.08));
+    border: 1px solid rgba(229, 169, 59, 0.42);
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+.th-training-banner strong { display: inline-flex; align-items: center; gap: 6px; color: var(--th-accent-2); }
+
+.th-bar-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--th-text-2);
+}
+.th-bar-row strong { text-align: right; color: #fff; }
+.th-bar-track {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(5, 7, 12, 0.78);
+    overflow: hidden;
+    border: 1px solid var(--th-border);
+}
+.th-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    min-width: 2px;
+    transition: width 0.25s ease;
+}
+
+.th-nt-alert {
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.th-return-row td {
+    background: rgba(45, 212, 191, 0.06) !important;
+    border-left: 2px solid var(--th-accent-soft);
+    color: var(--th-text-2);
+}
+
+.th-timeline-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: rgba(5, 7, 12, 0.65);
+    border: 1px solid var(--th-border);
+    overflow-x: auto;
+}
+.th-tl-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 105px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--th-muted);
+}
+.th-tl-step strong { color: #fff; font-size: 12.5px; }
+.th-tl-dot { width: 11px; height: 11px; border-radius: 50%; margin-bottom: 2px; }
+.th-tl-dot.is-blue { background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+.th-tl-dot.is-amber { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+.th-tl-dot.is-red { background: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
+.th-tl-dot.is-green { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+.th-tl-line { flex: 1; height: 2px; min-width: 24px; background: linear-gradient(90deg, var(--th-border-strong), rgba(45, 212, 191, 0.35)); }
+
+.th-nt-gap-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 11px;
+    background: rgba(5, 7, 12, 0.65);
+    border: 1px solid var(--th-border);
+}
+.th-nt-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--th-surface);
+    border: 1px solid var(--th-border);
+}
+.th-nt-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px dashed rgba(52, 211, 153, 0.65);
+    color: #6ee7b7;
+    font-size: 12px;
+}
+
 @media (max-width: 920px) {
     .th-kpi-grid, .th-analytics-grid, .th-mode-grid, .th-comp-grid, .th-mod-split, .th-theme-cards { grid-template-columns: 1fr; }
     .th-form-grid, .th-grid-3 { grid-template-columns: 1fr; }
@@ -2449,10 +2567,10 @@
     }
   }
   const RequestQueue = new RequestQueueImpl();
-  function pad2(n) {
+  function pad2$1(n) {
     return String(Math.floor(Math.abs(n))).padStart(2, "0");
   }
-  function pad3(n) {
+  function pad3$1(n) {
     return String(Math.floor(Math.abs(n))).padStart(3, "0");
   }
   class ServerClockImpl {
@@ -2576,12 +2694,12 @@
     /** Formata um timestamp (ms) para HH:MM:SS:mmm */
     formatMs(ts = this.now()) {
       const d = new Date(ts);
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}:${pad3(d.getMilliseconds())}`;
+      return `${pad2$1(d.getHours())}:${pad2$1(d.getMinutes())}:${pad2$1(d.getSeconds())}:${pad3$1(d.getMilliseconds())}`;
     }
     /** Formata HH:MM */
     formatHm(ts) {
       const d = new Date(ts);
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      return `${pad2$1(d.getHours())}:${pad2$1(d.getMinutes())}`;
     }
     /** Formata uma duração em segundos como "6m 41s" ou "1h 12m" */
     formatCountdown(sec) {
@@ -2589,8 +2707,8 @@
       const h = Math.floor(clamped / 3600);
       const m = Math.floor(clamped % 3600 / 60);
       const s = clamped % 60;
-      if (h > 0) return `${h}h ${pad2(m)}m`;
-      if (m > 0) return `${m}m ${pad2(s)}s`;
+      if (h > 0) return `${h}h ${pad2$1(m)}m`;
+      if (m > 0) return `${m}m ${pad2$1(s)}s`;
       return `${s}s`;
     }
     /**
@@ -2803,7 +2921,10 @@
     lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
     layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
     refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+    sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>`,
     sparkles: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
+    crosshair: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>`,
+    shuffle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
     sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
     shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
     swords: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
@@ -2824,7 +2945,6 @@
     list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
     play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
     check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-    monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
     info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
     star: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     starFilled: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
@@ -3689,6 +3809,18 @@
       }
       return { ...this.cachedHomeUnits };
     }
+    /** Tropas disponíveis em casa descontando reservas ativas de Snipes/Desvios/OPs */
+    static getAvailableUnits(respectReservations = Store.load().respectTroopReservations) {
+      const home = this.readHomeUnitsFromDom(document);
+      if (!respectReservations) return home;
+      const vid = GameData.villageId;
+      if (!vid) return home;
+      const asRecord = {};
+      for (const [k, v] of Object.entries(home)) {
+        asRecord[k] = v ?? 0;
+      }
+      return TroopReservationLedger.getAvailableAfterReservations(vid, asRecord);
+    }
     /** Obtém tropas em casa fazendo fetch leve a `screen=place` quando fora da Praça */
     static async fetchHomeUnits() {
       const fromDom = this.readHomeUnitsFromDom(document);
@@ -3711,10 +3843,10 @@
       }
     }
     /**
-     * Envia um ataque normal via Praça de Reuniões em 2 passos (try=confirm -> action=command),
-     * sem depender da API do Assistente de Saque.
+     * Envia ataque ou apoio via Praça de Reuniões em 2 passos (`try=confirm` -> `action=command`).
      */
-    static async sendAttack(targetCoord, units, opts = {}) {
+    static async sendCommand(targetCoord, units, opts = {}) {
+      const commandType = opts.commandType ?? "attack";
       const cleanUnits = {};
       let total = 0;
       for (const [u, qty] of Object.entries(units)) {
@@ -3725,32 +3857,29 @@
         }
       }
       if (total <= 0) {
-        return { ok: false, error: "Nenhuma tropa configurada para envio.", targetCoord, unitsSent: {} };
+        return { ok: false, error: "Nenhuma tropa configurada para envio.", targetCoord, commandType, unitsSent: {} };
       }
       const [xStr, yStr] = targetCoord.split("|");
       if (!xStr || !yStr) {
-        return { ok: false, error: "Coordenada inválida.", targetCoord, unitsSent: {} };
+        return { ok: false, error: "Coordenada inválida.", targetCoord, commandType, unitsSent: {} };
       }
       if (CaptchaGuard.check()) {
-        return { ok: false, error: "Captcha detetado — envio bloqueado.", targetCoord, unitsSent: {} };
+        return { ok: false, error: "Captcha detetado — envio bloqueado.", targetCoord, commandType, unitsSent: {} };
       }
-      const villageId = GameData.villageId;
+      const villageId = opts.villageId ?? GameData.villageId;
       const basePlaceUrl = villageId ? `/game.php?village=${villageId}&screen=place` : `/game.php?screen=place`;
+      const runStep = (label, fn) => opts.critical ? RequestQueue.enqueueCritical(label, fn) : RequestQueue.enqueue(label, fn, { minDelayMs: opts.minDelayMs, maxDelayMs: opts.maxDelayMs });
       try {
-        const placeHtml = await RequestQueue.enqueue(
-          `Praça -> ${targetCoord} (prep)`,
-          async () => {
-            const r = await fetch(basePlaceUrl, { credentials: "same-origin" });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.text();
-          },
-          opts
-        );
+        const placeHtml = await runStep(`Praça -> ${targetCoord} (prep)`, async () => {
+          const r = await fetch(basePlaceUrl, { credentials: "same-origin" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.text();
+        });
         const placeDoc = new DOMParser().parseFromString(placeHtml, "text/html");
         this.readHomeUnitsFromDom(placeDoc);
         const form = placeDoc.querySelector("#command-data-form");
         if (!form) {
-          return { ok: false, error: "Formulário da Praça de Reuniões indisponível.", targetCoord, unitsSent: {} };
+          return { ok: false, error: "Formulário da Praça de Reuniões indisponível.", targetCoord, commandType, unitsSent: {} };
         }
         const step1Body = new URLSearchParams();
         form.querySelectorAll("input[type='hidden']").forEach((inp) => {
@@ -3759,34 +3888,34 @@
         step1Body.set("x", xStr);
         step1Body.set("y", yStr);
         step1Body.set("input", targetCoord);
-        step1Body.set("attack", "l");
+        if (commandType === "support") {
+          step1Body.set("support", "l");
+        } else {
+          step1Body.set("attack", "l");
+        }
         for (const [u, qty] of Object.entries(cleanUnits)) {
           step1Body.set(u, String(qty));
         }
         const confirmUrl = `${basePlaceUrl}&try=confirm`;
-        const confirmHtml = await RequestQueue.enqueue(
-          `Confirmar -> ${targetCoord}`,
-          async () => {
-            const r = await fetch(confirmUrl, {
-              method: "POST",
-              credentials: "same-origin",
-              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-              body: step1Body.toString()
-            });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.text();
-          },
-          opts
-        );
+        const confirmHtml = await runStep(`Confirmar ${commandType} -> ${targetCoord}`, async () => {
+          const r = await fetch(confirmUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+            body: step1Body.toString()
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.text();
+        });
         const confirmDoc = new DOMParser().parseFromString(confirmHtml, "text/html");
         const errorBox = confirmDoc.querySelector(".error_box")?.textContent?.trim();
         if (errorBox) {
-          return { ok: false, error: errorBox, targetCoord, unitsSent: {} };
+          return { ok: false, error: errorBox, targetCoord, commandType, unitsSent: {} };
         }
         const confirmForm = confirmDoc.querySelector("#command-data-form");
         const chInput = confirmForm?.querySelector("input[name='ch']");
         if (!confirmForm || !chInput) {
-          return { ok: false, error: "Página de confirmação não devolveu token de comando.", targetCoord, unitsSent: {} };
+          return { ok: false, error: "Página de confirmação não devolveu token de comando.", targetCoord, commandType, unitsSent: {} };
         }
         const step2Body = new URLSearchParams();
         confirmForm.querySelectorAll("input[name]").forEach((inp) => {
@@ -3794,33 +3923,89 @@
           step2Body.set(inp.name, inp.value);
         });
         const actionUrl = confirmForm.getAttribute("action") || `${basePlaceUrl}&action=command&h=${GameData.csrf}`;
-        await RequestQueue.enqueue(
-          `Enviar ataque -> ${targetCoord}`,
-          async () => {
-            const r = await fetch(actionUrl, {
-              method: "POST",
-              credentials: "same-origin",
-              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-              body: step2Body.toString()
-            });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.text();
-          },
-          opts
-        );
+        await runStep(`Enviar ${commandType} -> ${targetCoord}`, async () => {
+          const r = await fetch(actionUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+            body: step2Body.toString()
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.text();
+        });
         for (const [u, qty] of Object.entries(cleanUnits)) {
           const uid = u;
           const prev = this.cachedHomeUnits[uid] ?? 0;
           this.cachedHomeUnits[uid] = Math.max(0, prev - (qty ?? 0));
         }
-        return { ok: true, targetCoord, unitsSent: cleanUnits };
+        return { ok: true, targetCoord, commandType, unitsSent: cleanUnits };
       } catch (err) {
         return {
           ok: false,
           error: err instanceof Error ? err.message : String(err),
           targetCoord,
+          commandType,
           unitsSent: {}
         };
+      }
+    }
+    /** Compatibilidade direta com o Assistente Clandestino e módulos existentes */
+    static async sendAttack(targetCoord, units, opts = {}) {
+      return this.sendCommand(targetCoord, units, { ...opts, commandType: "attack" });
+    }
+    /** Envia apoio via Praça de Reuniões */
+    static async sendSupport(targetCoord, units, opts = {}) {
+      return this.sendCommand(targetCoord, units, { ...opts, commandType: "support" });
+    }
+    /** Lista comandos canceláveis na Praça (DOM atual ou fetch em background) */
+    static async fetchCancelableOutgoings(villageId = GameData.villageId) {
+      try {
+        let doc = document;
+        const onPlace = new URLSearchParams(window.location.search).get("screen") === "place";
+        if (!onPlace) {
+          const url = villageId ? `/game.php?village=${villageId}&screen=place` : `/game.php?screen=place`;
+          const html = await RequestQueue.enqueueCritical("Ler comandos canceláveis", async () => {
+            const r = await fetch(url, { credentials: "same-origin" });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.text();
+          });
+          doc = new DOMParser().parseFromString(html, "text/html");
+        }
+        const results = [];
+        doc.querySelectorAll("#commands_outgoings a.command-cancel, a.command-cancel").forEach((a) => {
+          const row = a.closest("tr");
+          const href = a.getAttribute("href") ?? "";
+          if (!href) return;
+          const label = row?.querySelector(".quickedit-label")?.textContent?.trim() ?? "Comando";
+          const coord = label.match(/\b\d{3}\|\d{3}\b/)?.[0] ?? "";
+          const idMatch = href.match(/id=(\d+)/);
+          results.push({
+            id: idMatch?.[1] ?? href,
+            label,
+            targetCoord: coord,
+            cancelHref: href,
+            remainingSec: 0
+          });
+        });
+        return results;
+      } catch {
+        return [];
+      }
+    }
+    /** Cancela um comando em marcha (com prioridade CRÍTICA) a partir de qualquer aba */
+    static async cancelOutgoingByCoord(targetCoord, villageId = GameData.villageId) {
+      const list = await this.fetchCancelableOutgoings(villageId);
+      const match = targetCoord ? list.find((c) => c.targetCoord === targetCoord) ?? list[list.length - 1] : list[list.length - 1];
+      if (!match?.cancelHref) return false;
+      try {
+        await RequestQueue.enqueueCritical(`Cancelar comando ${match.targetCoord || match.id}`, async () => {
+          const r = await fetch(match.cancelHref, { credentials: "same-origin" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.text();
+        });
+        return true;
+      } catch {
+        return false;
       }
     }
   }
@@ -4264,7 +4449,7 @@
     };
     return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
   }
-  const DEFAULTS$b = {
+  const DEFAULTS$f = {
     sendMode: "models",
     modelA: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     modelB: { spear: 5, sword: 5, axe: 0, spy: 0, light: 3, heavy: 0, ram: 0, catapult: 0 },
@@ -4309,14 +4494,14 @@
     importMsg = "";
     loadedBarbs = false;
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$b);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$f);
       return {
-        ...DEFAULTS$b,
+        ...DEFAULTS$f,
         ...raw,
-        modelA: { ...DEFAULTS$b.modelA, ...raw.modelA ?? {} },
-        modelB: { ...DEFAULTS$b.modelB, ...raw.modelB ?? {} },
-        speedCaps: { ...DEFAULTS$b.speedCaps, ...raw.speedCaps ?? {} },
-        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$b.modelCUnits,
+        modelA: { ...DEFAULTS$f.modelA, ...raw.modelA ?? {} },
+        modelB: { ...DEFAULTS$f.modelB, ...raw.modelB ?? {} },
+        speedCaps: { ...DEFAULTS$f.speedCaps, ...raw.speedCaps ?? {} },
+        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$f.modelCUnits,
         wallBreaker: {
           ...DEFAULT_WALL_BREAKER_CONFIG,
           ...raw.wallBreaker ?? {},
@@ -5006,7 +5191,7 @@
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$a = {
+  const DEFAULTS$e = {
     mode: "smart",
     minIntervalMs: 320,
     maxIntervalMs: 620,
@@ -5033,7 +5218,7 @@
     lastRunAt = null;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$a);
+      return Store.getToolConfig(this.id, DEFAULTS$e);
     }
     matchesScreen(screen) {
       return screen === "am_farm";
@@ -5319,7 +5504,7 @@
     "igreja": "church",
     "torre de vigia": "watchtower"
   };
-  const DEFAULTS$9 = {
+  const DEFAULTS$d = {
     autoBuild: false,
     autoInstantFree: true,
     maxQueueLength: 2,
@@ -5358,9 +5543,9 @@
     importMessage = "";
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$9);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$d);
       return {
-        ...DEFAULTS$9,
+        ...DEFAULTS$d,
         ...raw,
         targetsByVillage: raw.targetsByVillage ?? {},
         plansByVillage: raw.plansByVillage ?? {}
@@ -5594,7 +5779,7 @@
     ["ram", "Aríete"],
     ["catapult", "Catapulta"]
   ];
-  const DEFAULTS$8 = {
+  const DEFAULTS$c = {
     intervalSec: 45,
     reservePop: 100,
     units: {
@@ -5626,11 +5811,11 @@
     cycles = 0;
     statusText = "Pronto";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$c);
       return {
         intervalSec: Number(cfg.intervalSec) || 45,
         reservePop: Math.max(0, Number(cfg.reservePop) || 0),
-        units: { ...DEFAULTS$8.units, ...cfg.units ?? {} }
+        units: { ...DEFAULTS$c.units, ...cfg.units ?? {} }
       };
     }
     matchesScreen(screen) {
@@ -5759,7 +5944,7 @@
     }
   }
   const OPTIMAL_WEIGHTS = [15, 6, 3, 2];
-  const DEFAULTS$7 = {
+  const DEFAULTS$b = {
     strategy: "optimal",
     reserveSpear: 0,
     reserveSword: 0,
@@ -5800,7 +5985,7 @@
     dispatches = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$7);
+      return Store.getToolConfig(this.id, DEFAULTS$b);
     }
     matchesScreen(screen, mode) {
       return screen === "place" && mode === "scavenge";
@@ -5958,29 +6143,226 @@
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULT_TAGS = [
-    { short: "NOB", label: "[NOBRE]", bg: "#dc2626", fg: "#ffffff", threat: "noble" },
-    { short: "ARI", label: "[ARÍETE/FULL]", bg: "#ea580c", fg: "#ffffff", threat: "ram" },
-    { short: "FA", label: "[FAKE]", bg: "#2563eb", fg: "#ffffff", threat: "fast" },
-    { short: "D", label: "[Desviar]", bg: "#f59e0b", fg: "#0b0f17", threat: "infantry" },
-    { short: "D!", label: "[Desviado]", bg: "#16a34a", fg: "#ffffff", threat: "safe" },
-    { short: "S", label: "[Snipar]", bg: "#0284c7", fg: "#ffffff", threat: "noble" },
-    { short: "S!", label: "[Snipado]", bg: "#10b981", fg: "#ffffff", threat: "safe" },
-    { short: "SC", label: "[Snipe Cancel]", bg: "#9333ea", fg: "#ffffff", threat: "noble" },
-    { short: "M", label: "[Morto]", bg: "#22c55e", fg: "#052e16", threat: "safe" },
-    { short: "✓", label: " | ✓", bg: "#15803d", fg: "#ffffff", threat: "safe", append: true }
-  ];
-  const DEFAULTS$6 = {
+  const COMBAT_STATS = {
+    spear: { off: 10, defInf: 15, defCav: 45, defArch: 20, kind: "inf" },
+    sword: { off: 25, defInf: 50, defCav: 15, defArch: 40, kind: "inf" },
+    axe: { off: 40, defInf: 10, defCav: 5, defArch: 10, kind: "inf" },
+    archer: { off: 15, defInf: 50, defCav: 40, defArch: 5, kind: "arch" },
+    spy: { off: 0, defInf: 2, defCav: 1, defArch: 2, kind: "spy" },
+    light: { off: 130, defInf: 30, defCav: 40, defArch: 30, kind: "cav" },
+    marcher: { off: 120, defInf: 40, defCav: 30, defArch: 50, kind: "arch" },
+    heavy: { off: 150, defInf: 200, defCav: 80, defArch: 180, kind: "cav" },
+    ram: { off: 2, defInf: 20, defCav: 50, defArch: 20, kind: "inf" },
+    catapult: { off: 100, defInf: 100, defCav: 50, defArch: 100, kind: "inf" },
+    knight: { off: 150, defInf: 250, defCav: 400, defArch: 150, kind: "cav" },
+    snob: { off: 30, defInf: 100, defCav: 50, defArch: 100, kind: "inf" }
+  };
+  const DEFAULT_ENEMY_TEMPLATES = {
+    large: { axe: 6e3, light: 3e3, ram: 350, catapult: 50, spy: 50 },
+    medium: { axe: 3e3, light: 1500, ram: 180, spy: 20 },
+    small: { axe: 600, light: 250, ram: 30, spy: 10 }
+  };
+  function totalUnits(map) {
+    let s = 0;
+    for (const v of Object.values(map)) s += Math.max(0, Math.floor(v ?? 0));
+    return s;
+  }
+  function scaleMap(map, surviveRatio) {
+    const out = {};
+    for (const [k, v] of Object.entries(map)) {
+      const qty = Math.max(0, Math.floor((v ?? 0) * surviveRatio));
+      if (qty > 0) out[k] = qty;
+    }
+    return out;
+  }
+  function simulateSingleWave(attackers, defenders, mods = {}) {
+    const wallBefore = Math.max(0, Math.min(20, Math.round(mods.wallLevel ?? 20)));
+    const nightMult = mods.nightBonus ? 2 : 1;
+    const defBonus = 1 + (mods.defBonusPct ?? 0) / 100;
+    const attBonus = 1 + (mods.attBonusPct ?? 0) / 100;
+    const morale = Math.max(0.3, Math.min(1, (mods.moralePct ?? 100) / 100));
+    const luck = 1 + Math.max(-25, Math.min(25, mods.luckPct ?? 0)) / 100;
+    let offInf = 0;
+    let offCav = 0;
+    let offArch = 0;
+    for (const [u, qty] of Object.entries(attackers)) {
+      const n = Math.max(0, Math.floor(qty ?? 0));
+      if (n <= 0) continue;
+      const st = COMBAT_STATS[u];
+      if (!st || st.kind === "spy") continue;
+      const p = n * st.off;
+      if (st.kind === "inf") offInf += p;
+      else if (st.kind === "cav") offCav += p;
+      else if (st.kind === "arch") offArch += p;
+    }
+    const totalOffRaw = offInf + offCav + offArch;
+    if (totalOffRaw <= 0) {
+      return {
+        winner: "defender",
+        survivingDefenders: { ...defenders },
+        survivingAttackers: { ...attackers },
+        wallBefore,
+        wallAfter: wallBefore,
+        defLossPct: 0,
+        attLossPct: 0
+      };
+    }
+    const rams = Math.max(0, Math.floor(attackers.ram ?? 0));
+    const maxRamDrop = Math.floor(wallBefore / 2);
+    const effectiveWall = rams > 0 ? Math.max(wallBefore - maxRamDrop, Math.round(wallBefore - rams / (4 * Math.pow(1.09, wallBefore)))) : wallBefore;
+    const wallMult = Math.pow(1.037, Math.max(0, effectiveWall));
+    const wallBaseDef = 20 + effectiveWall * 50;
+    let defInf = 0;
+    let defCav = 0;
+    let defArch = 0;
+    for (const [u, qty] of Object.entries(defenders)) {
+      const n = Math.max(0, Math.floor(qty ?? 0));
+      if (n <= 0) continue;
+      const st = COMBAT_STATS[u];
+      if (!st) continue;
+      defInf += n * st.defInf;
+      defCav += n * st.defCav;
+      defArch += n * st.defArch;
+    }
+    const wInf = offInf / totalOffRaw;
+    const wCav = offCav / totalOffRaw;
+    const wArch = offArch / totalOffRaw;
+    const totalOff = totalOffRaw * attBonus * morale * luck;
+    const weightedDef = defInf * wInf + defCav * wCav + defArch * wArch;
+    const totalDef = (weightedDef + wallBaseDef) * wallMult * nightMult * defBonus;
+    let winner;
+    let defLossRatio = 0;
+    let attLossRatio = 0;
+    if (totalOff >= totalDef) {
+      winner = "attacker";
+      defLossRatio = 1;
+      attLossRatio = totalOff > 0 ? Math.min(1, Math.pow(totalDef / totalOff, 1.5)) : 1;
+    } else {
+      winner = "defender";
+      attLossRatio = 1;
+      defLossRatio = totalDef > 0 ? Math.min(1, Math.pow(totalOff / totalDef, 1.5)) : 1;
+    }
+    let wallAfter = wallBefore;
+    if (rams > 0 && wallBefore > 0) {
+      const ramPower = winner === "attacker" ? rams * (1 - attLossRatio * 0.5) : rams * Math.min(0.65, defLossRatio);
+      const drop = Math.floor(ramPower / (2.4 * Math.pow(1.09, wallBefore)));
+      wallAfter = Math.max(0, wallBefore - drop);
+    }
+    const survivingDefenders = scaleMap(defenders, 1 - defLossRatio);
+    const survivingAttackers = scaleMap(attackers, 1 - attLossRatio);
+    return {
+      winner,
+      survivingDefenders,
+      survivingAttackers,
+      wallBefore,
+      wallAfter,
+      defLossPct: Math.round(defLossRatio * 100),
+      attLossPct: Math.round(attLossRatio * 100)
+    };
+  }
+  function evaluateVillageDefense(waves, initialDefenders, mods, extraFullTemplate, thresholds = { safeExtra: 3, warnExtra: 1 }) {
+    let curDef = { ...initialDefenders };
+    let curWall = Math.max(0, Math.min(20, Math.round(mods.wallLevel ?? 20)));
+    let firstFailWaveIndex = null;
+    for (let i = 0; i < waves.length; i++) {
+      const res = simulateSingleWave(waves[i], curDef, { ...mods, wallLevel: curWall });
+      curDef = res.survivingDefenders;
+      curWall = res.wallAfter;
+      if (res.winner === "attacker" && firstFailWaveIndex === null) {
+        firstFailWaveIndex = i;
+      }
+    }
+    const survivesAll = firstFailWaveIndex === null && totalUnits(curDef) > 0;
+    let extraFullsSurvived = 0;
+    if (survivesAll) {
+      let probeDef = { ...curDef };
+      let probeWall = curWall;
+      for (let k = 0; k < 12; k++) {
+        const probe = simulateSingleWave(extraFullTemplate, probeDef, { ...mods, wallLevel: probeWall });
+        if (probe.winner === "attacker") break;
+        extraFullsSurvived++;
+        probeDef = probe.survivingDefenders;
+        probeWall = probe.wallAfter;
+      }
+    }
+    let health;
+    if (!survivesAll) health = "critical";
+    else if (extraFullsSurvived >= thresholds.safeExtra) health = "safe";
+    else if (extraFullsSurvived >= thresholds.warnExtra) health = "warning";
+    else health = "warning";
+    return {
+      health,
+      survivesAll,
+      extraFullsSurvived,
+      wallAfter: curWall,
+      survivingDefenders: curDef,
+      wavesSimulated: waves.length,
+      firstFailWaveIndex
+    };
+  }
+  const LANG_TAGS = {
+    PT: [
+      { short: "NOB", label: "[NOBRE]", bg: "#f43f5e", fg: "#ffffff", threat: "noble" },
+      { short: "ARI", label: "[ARÍETE/FULL]", bg: "#ea580c", fg: "#ffffff", threat: "ram" },
+      { short: "FA", label: "[FAKE]", bg: "#0284c7", fg: "#ffffff", threat: "fast" },
+      { short: "D", label: "[Desviar]", bg: "#f59e0b", fg: "#0b0e14", threat: "infantry" },
+      { short: "D!", label: "[Desviado]", bg: "#10b981", fg: "#ffffff", threat: "safe" },
+      { short: "SC", label: "[Snipe Cancel]", bg: "#8b5cf6", fg: "#ffffff", threat: "noble" },
+      { short: "SA", label: "[Snipe Apoio]", bg: "#14b8a6", fg: "#041514", threat: "noble" },
+      { short: "M", label: "[Morto]", bg: "#22c55e", fg: "#052e16", threat: "safe" },
+      { short: "✓", label: " | ✓", bg: "#15803d", fg: "#ffffff", threat: "safe", append: true }
+    ],
+    BR: [
+      { short: "NOB", label: "[Nobre]", bg: "#f43f5e", fg: "#ffffff", threat: "noble" },
+      { short: "FUL", label: "[Full]", bg: "#ea580c", fg: "#ffffff", threat: "ram" },
+      { short: "FK", label: "[Falso]", bg: "#0284c7", fg: "#ffffff", threat: "fast" },
+      { short: "DES", label: "[Desviar]", bg: "#f59e0b", fg: "#0b0e14", threat: "infantry" },
+      { short: "OK", label: "[Desviado]", bg: "#10b981", fg: "#ffffff", threat: "safe" },
+      { short: "SC", label: "[Snipe Cancel]", bg: "#8b5cf6", fg: "#ffffff", threat: "noble" },
+      { short: "SA", label: "[Snipe Apoio]", bg: "#14b8a6", fg: "#041514", threat: "noble" },
+      { short: "MRT", label: "[Morto]", bg: "#22c55e", fg: "#052e16", threat: "safe" }
+    ],
+    EN: [
+      { short: "NOB", label: "[NOBLE]", bg: "#f43f5e", fg: "#ffffff", threat: "noble" },
+      { short: "RAM", label: "[RAM/NUKE]", bg: "#ea580c", fg: "#ffffff", threat: "ram" },
+      { short: "FK", label: "[FAKE]", bg: "#0284c7", fg: "#ffffff", threat: "fast" },
+      { short: "DDG", label: "[Dodge]", bg: "#f59e0b", fg: "#0b0e14", threat: "infantry" },
+      { short: "DD✓", label: "[Dodged]", bg: "#10b981", fg: "#ffffff", threat: "safe" },
+      { short: "CS", label: "[Cancel Snipe]", bg: "#8b5cf6", fg: "#ffffff", threat: "noble" },
+      { short: "SS", label: "[Support Snipe]", bg: "#14b8a6", fg: "#041514", threat: "noble" },
+      { short: "DED", label: "[Dead]", bg: "#22c55e", fg: "#052e16", threat: "safe" }
+    ]
+  };
+  const DEFAULTS$a = {
     fontSize: 10,
-    autoTagUntagged: false,
+    lang: "PT",
     preserveOriginalText: false,
-    tags: DEFAULT_TAGS
+    tags: LANG_TAGS.PT,
+    templates: DEFAULT_ENEMY_TEMPLATES,
+    defaultUnknownSize: "large",
+    defaultWall: 20,
+    nightBonus: false,
+    defBonusPct: 0,
+    attBonusPct: 0,
+    moralePct: 100,
+    luckPct: 0,
+    safeExtraFulls: 3,
+    warnExtraFulls: 1,
+    decisionQueueEnabled: true,
+    reopenOnNewNoble: true,
+    reopenOnNewFull: true,
+    autoTagDelaySec: 2,
+    autoRetagDodge: "[Desviar]",
+    autoRetagSnipe: "[Snipe Cancel]",
+    ignoreTagsCsv: "[Desviado], [Morto], [Fake], [Falso], [Snipado]",
+    checkedVillages: {},
+    ignoredIds: []
   };
   function classifyUnitThreat(unit) {
-    if (unit === "snob") return { threat: "noble", label: "[NOBRE]", color: "#ef4444" };
-    if (unit === "ram" || unit === "catapult") return { threat: "ram", label: "[ARÍETE]", color: "#f97316" };
+    if (unit === "snob") return { threat: "noble", label: "[NOBRE]", color: "#f43f5e" };
+    if (unit === "ram" || unit === "catapult") return { threat: "ram", label: "[ARÍETE]", color: "#ea580c" };
     if (unit === "sword" || unit === "axe") return { threat: "infantry", label: `[${UNIT_SPECS[unit].short.toUpperCase()}]`, color: "#eab308" };
-    return { threat: "fast", label: `[${UNIT_SPECS[unit].short.toUpperCase()}/FAKE]`, color: "#3b82f6" };
+    return { threat: "fast", label: `[${UNIT_SPECS[unit].short.toUpperCase()}/FAKE]`, color: "#0ea5e9" };
   }
   function estimateSlowestUnit(distanceFields, remainingSec) {
     if (!Number.isFinite(distanceFields) || distanceFields <= 0 || remainingSec <= 0) {
@@ -5999,36 +6381,79 @@
     if (!m) return 0;
     return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
   }
+  function detectSizeClass(label, unit, fallback) {
+    const lower = label.toLowerCase();
+    if (unit === "spy" || /explorador|batedor|spy|scout/.test(lower)) return "scout";
+    if (/fake|falso|pequen|small/.test(lower)) return "small";
+    if (/m[eé]di|medium/.test(lower)) return "medium";
+    if (/full|grande|nuke|limpeza|ar[ií]ete/.test(lower)) return "large";
+    if (unit === "snob") return "small";
+    return fallback;
+  }
+  function pad2(n) {
+    return String(Math.floor(Math.abs(n))).padStart(2, "0");
+  }
+  function pad3(n) {
+    return String(Math.floor(Math.abs(n))).padStart(3, "0");
+  }
+  function formatTsParts(ts) {
+    const d = new Date(ts);
+    return {
+      hms: `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`,
+      ms: d.getMilliseconds()
+    };
+  }
   class AttackRenamerTool {
     id = "attack-renamer";
-    name = "Renomeador de Ataques";
-    shortDesc = "Identifica unidade mais lenta, aplica tags com cores por ameaça e renomeia em massa.";
-    infoBanner = "Calcula automaticamente a unidade mais lenta (Nobre, Aríete, Espada, Bárbaro, CL, Batedor) pela distância e tempo restante, destacando ameaças por cor em Ataques a Chegar.";
+    name = "Defesa Especializada";
+    shortDesc = "Centro tático de ataques, simulador multi-onda, etiquetas com cores, fila de decisões e modo treino.";
+    infoBanner = "Analisa ataques a chegar, simula resistência de cada aldeia, intercala retornos na linha temporal e envia coordenadas/milissegundos diretamente para Desviar Tropas ou Cancel-Snipe.";
     category = "defesa";
     screenLabel = "Ataques chegando";
     targetScreen = { screen: "overview_villages", mode: "incomings" };
-    accent = "#3b82f6";
-    icon = ICONS.tag;
+    accent = "#2dd4bf";
+    icon = ICONS.shield;
     running = false;
     detected = [];
+    returning = [];
+    simByVillage = /* @__PURE__ */ new Map();
     threatFilter = "all";
+    windowFilter = "all";
+    onlyNobles = false;
+    showReturning = true;
+    hideChecked = false;
+    searchText = "";
+    trainingActive = false;
+    trainingScenario = "nt_classic";
     lastRunAt = null;
     lastRenamedCount = 0;
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$6);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$a);
       return {
-        ...DEFAULTS$6,
+        ...DEFAULTS$a,
         ...cfg,
-        tags: Array.isArray(cfg.tags) && cfg.tags.length > 0 ? cfg.tags : DEFAULT_TAGS
+        tags: Array.isArray(cfg.tags) && cfg.tags.length > 0 ? cfg.tags : LANG_TAGS.PT,
+        templates: {
+          large: { ...DEFAULT_ENEMY_TEMPLATES.large, ...cfg.templates?.large ?? {} },
+          medium: { ...DEFAULT_ENEMY_TEMPLATES.medium, ...cfg.templates?.medium ?? {} },
+          small: { ...DEFAULT_ENEMY_TEMPLATES.small, ...cfg.templates?.small ?? {} }
+        },
+        checkedVillages: cfg.checkedVillages ?? {},
+        ignoredIds: Array.isArray(cfg.ignoredIds) ? cfg.ignoredIds : []
       };
     }
     matchesScreen(screen, mode) {
       return screen === "overview_villages" && mode === "incomings" || screen === "overview" || screen === "info_village" || screen === "place";
     }
     getSubTabs() {
+      const list = this.getActiveIncomings();
+      const nobles = list.filter((d) => d.threat === "noble").length;
       return [
-        { id: "ataques", label: "Ataques", icon: ICONS.shield, badge: this.detected.length || void 0 },
-        { id: "etiquetas", label: "Etiquetas & Cores", icon: ICONS.tag }
+        { id: "resumo", label: "Resumo", icon: ICONS.chart },
+        { id: "ataques", label: "Ataques", icon: ICONS.shield, badge: list.length || void 0 },
+        { id: "simulador", label: "Simulador & Saúde", icon: ICONS.sliders },
+        { id: "etiquetas", label: "Etiquetas & Auto", icon: ICONS.tag },
+        { id: "treino", label: "Modo Treino", icon: ICONS.sparkles, badge: this.trainingActive ? "ON" : nobles > 0 ? void 0 : void 0 }
       ];
     }
     onEnable() {
@@ -6037,32 +6462,132 @@
     }
     onDisable() {
       this.running = false;
-      document.querySelectorAll(".th-tagger-bar, .th-threat-chip").forEach((el) => el.remove());
+      document.querySelectorAll(".th-tagger-bar, .th-threat-chip, .th-scissors-btn").forEach((el) => el.remove());
     }
     onTick() {
       if (!this.running) return;
       this.scanAndInject();
     }
     async executeNow() {
+      this.simulateAllVillages();
       await this.bulkRenameUntagged();
     }
+    getActiveIncomings() {
+      const cfg = this.getConfig();
+      const ignored = new Set(cfg.ignoredIds);
+      return this.detected.filter((d) => !ignored.has(d.id));
+    }
+    buildTrainingData(scenario) {
+      const now = ServerClock.now();
+      const myCoord = GameData.villageCoord || "498|485";
+      const mk = (id, targetCoord, originCoord, attackerName, offsetMs, unit, sizeClass, label) => {
+        const ts = now + offsetMs;
+        const { hms, ms } = formatTsParts(ts);
+        const info = classifyUnitThreat(unit);
+        return {
+          id,
+          currentLabel: label,
+          attackerName,
+          originCoord,
+          targetCoord,
+          arrivalTs: ts,
+          arrivalHms: hms,
+          arrivalMs: ms,
+          remainingSec: Math.max(1, Math.round(offsetMs / 1e3)),
+          distance: calcDistance(originCoord, targetCoord),
+          guessedUnit: unit,
+          sizeClass,
+          threat: info.threat,
+          suggestedTag: `${info.label} (${originCoord})`
+        };
+      };
+      const mkRet = (id, targetCoord, offsetMs, label) => {
+        const ts = now + offsetMs;
+        const { hms, ms } = formatTsParts(ts);
+        return { id, targetCoord, label, arrivalTs: ts, arrivalHms: hms, arrivalMs: ms };
+      };
+      if (scenario === "nt_classic") {
+        const base = 7 * 6e4 + 13487;
+        return {
+          incomings: [
+            mk("tr-1", myCoord, "502|481", "Corvo Cinzento", base - 4200, "spy", "scout", "Exploradores"),
+            mk("tr-2", myCoord, "504|480", "Corvo Cinzento", base - 300, "ram", "large", "[ARÍETE/FULL]"),
+            mk("tr-3", myCoord, "504|480", "Corvo Cinzento", base + 0, "snob", "small", "[NOBRE] #1"),
+            mk("tr-4", myCoord, "504|480", "Corvo Cinzento", base + 100, "snob", "small", "[NOBRE] #2"),
+            mk("tr-5", myCoord, "504|480", "Corvo Cinzento", base + 200, "snob", "small", "[NOBRE] #3"),
+            mk("tr-6", myCoord, "504|480", "Corvo Cinzento", base + 300, "snob", "small", "[NOBRE] #4"),
+            mk("tr-7", myCoord, "511|492", "Lobo do Norte", base + 19 * 6e4, "axe", "small", "Ataque")
+          ],
+          returning: [
+            mkRet("ret-1", myCoord, base - 900, "Retorno de Aldeia Bárbara (496|484)"),
+            mkRet("ret-2", myCoord, base + 50, "Retorno de Aldeia Bárbara (500|486)")
+          ]
+        };
+      }
+      if (scenario === "multi_village") {
+        const v2 = "495|488";
+        const v3 = "501|489";
+        const b1 = 12 * 6e4;
+        return {
+          incomings: [
+            mk("mv-1", myCoord, "510|475", "Corvo Cinzento", b1, "ram", "large", "[FULL] Onda 1"),
+            mk("mv-2", myCoord, "512|477", "Corvo Cinzento", b1 + 400, "ram", "large", "[FULL] Onda 2"),
+            mk("mv-3", myCoord, "512|477", "Corvo Cinzento", b1 + 600, "snob", "small", "[NOBRE] #1"),
+            mk("mv-4", myCoord, "512|477", "Corvo Cinzento", b1 + 700, "snob", "small", "[NOBRE] #2"),
+            mk("mv-5", v2, "489|495", "Falcão Negro", 28 * 6e4, "ram", "medium", "Ataque"),
+            mk("mv-6", v2, "488|496", "Falcão Negro", 28 * 6e4 + 250, "ram", "medium", "Ataque"),
+            mk("mv-7", v3, "520|499", "Lobo do Norte", 95 * 6e4, "light", "small", "[FAKE]"),
+            mk("mv-8", v3, "521|499", "Lobo do Norte", 96 * 6e4, "spy", "scout", "Exploradores")
+          ],
+          returning: [
+            mkRet("ret-mv-1", myCoord, b1 + 650, "Retorno de Coleta / Farm (497|484)")
+          ]
+        };
+      }
+      const b2 = 4 * 6e4 + 20120;
+      return {
+        incomings: [
+          mk("fb-1", myCoord, "499|483", "Sombra Rúnica", b2, "axe", "large", "[BACKTIME]"),
+          mk("fb-2", myCoord, "508|490", "Sombra Rúnica", b2 + 12e3, "light", "small", "Ataque"),
+          mk("fb-3", myCoord, "515|478", "Corvo Cinzento", b2 + 45 * 6e4, "ram", "medium", "Ataque")
+        ],
+        returning: [
+          mkRet("ret-fb-1", myCoord, b2 - 120, "Retorno do teu Full (499|483)")
+        ]
+      };
+    }
     scanAndInject() {
+      if (this.trainingActive) {
+        const sim = this.buildTrainingData(this.trainingScenario);
+        this.detected = sim.incomings;
+        this.returning = sim.returning;
+        return;
+      }
       const cfg = this.getConfig();
       const rows = GameSelectors.getIncomingRows();
       const nextDetected = [];
+      const now = ServerClock.now();
       rows.forEach((row) => {
         const cells = Array.from(row.querySelectorAll("td"));
         const labelEl = row.querySelector(".quickedit-label");
         const currentLabel = labelEl?.textContent?.trim() ?? "Ataque";
         const id = row.getAttribute("data-command-id") || row.querySelector("input[id^='select_']")?.id.replace("select_", "") || "";
         const coords = cells.map((c) => c.textContent?.match(/\b\d{3}\|\d{3}\b/)?.[0] ?? null).filter((c) => Boolean(c));
-        const targetCoord = coords[0] ?? "";
+        const targetCoord = coords[0] ?? (GameData.villageCoord || "");
         const originCoord = coords[1] ?? "";
+        const playerLink = row.querySelector("a[href*='info_player']");
+        const attackerName = playerLink?.textContent?.trim() || "Desconhecido";
         const remainingCell = cells.find((c) => /\d+:\d{2}:\d{2}/.test(c.textContent ?? "") && !c.textContent?.includes("às"));
         const remainingSec = remainingCell ? parseHmsToSec(remainingCell.textContent ?? "") : 0;
+        const arrivalCell = cells.find((c) => /\d{2}:\d{2}:\d{2}/.test(c.textContent ?? "") && (c.textContent?.includes("às") || c.textContent?.includes(":")));
+        const msMatch = arrivalCell?.textContent?.match(/:(\d{3})\b/) ?? arrivalCell?.querySelector(".small")?.textContent?.match(/(\d{3})/);
+        const arrivalMs = msMatch ? Number(msMatch[1]) : 0;
+        const arrivalTs = now + remainingSec * 1e3;
+        const { hms } = formatTsParts(arrivalTs);
         const distance = originCoord && targetCoord ? calcDistance(originCoord, targetCoord) : 0;
         const guessedUnit = estimateSlowestUnit(distance, remainingSec);
         const info = classifyUnitThreat(guessedUnit);
+        const sizeClass = detectSizeClass(currentLabel, guessedUnit, cfg.defaultUnknownSize);
         const isSafe = /desviado|snipado|morto|✓/i.test(currentLabel);
         const threat = isSafe ? "safe" : info.threat;
         const suggestedTag = `${info.label} ${originCoord ? `(${originCoord})` : ""}`.trim();
@@ -6070,27 +6595,62 @@
           nextDetected.push({
             id,
             currentLabel,
+            attackerName,
             originCoord,
             targetCoord,
+            arrivalTs,
+            arrivalHms: hms,
+            arrivalMs,
             remainingSec,
             distance,
             guessedUnit,
+            sizeClass,
             threat,
             suggestedTag
           });
         }
         const container = row.querySelector(".quickedit-content");
         if (!container) return;
-        row.style.borderLeft = `3px solid ${isSafe ? "#22c55e" : info.color}`;
+        row.style.borderLeft = `3px solid ${isSafe ? "#10b981" : info.color}`;
         if (!container.querySelector(".th-threat-chip") && distance > 0) {
           const chip = document.createElement("span");
           chip.className = "th-threat-chip";
           chip.textContent = info.label;
           chip.style.cssText = `
                     display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;
-                    font-size:10px;font-weight:700;background:${isSafe ? "#16a34a" : info.color};color:#fff;
+                    font-size:10px;font-weight:700;background:${isSafe ? "#10b981" : info.color};color:#fff;
                 `;
           container.appendChild(chip);
+        }
+        if (!container.querySelector(".th-scissors-btn") && remainingSec > 0) {
+          const scBtn = document.createElement("button");
+          scBtn.type = "button";
+          scBtn.className = "th-scissors-btn";
+          scBtn.title = "Enviar hora deste ataque diretamente para Cancel-Snipe";
+          scBtn.textContent = "✂";
+          scBtn.style.cssText = `
+                    border:1px solid rgba(45,212,191,0.45);background:#0c1622;color:#2dd4bf;
+                    border-radius:5px;padding:1px 6px;margin-left:6px;cursor:pointer;font-size:11px;font-weight:700;
+                `;
+          scBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            EventBus.emit("defense:handoff", {
+              action: "cancel-snipe",
+              targetVillageCoord: targetCoord,
+              originCoord,
+              arrivalTs,
+              arrivalHms: hms,
+              arrivalMs,
+              label: currentLabel,
+              commandId: id
+            });
+            EventBus.emit("toast:show", {
+              message: `✂ Ataque (${hms}.${pad3(arrivalMs)}) enviado para Cancel-Snipe!`,
+              level: "success"
+            });
+          });
+          container.appendChild(scBtn);
         }
         if (!container.querySelector(".th-tagger-bar")) {
           const bar = document.createElement("span");
@@ -6117,8 +6677,111 @@
         }
       });
       this.detected = nextDetected;
+      this.scanReturningCommandsFromDom();
+      this.checkDecisionQueueReopen();
     }
-    /** Renomeia de forma assíncrona aguardando o input QuickEdit montar no DOM (corrige bug síncrono da v2) */
+    /** Lê comandos a regressar na tela atual (Visão da Aldeia / Praça) para intercalar na timeline */
+    scanReturningCommandsFromDom() {
+      const ret = [];
+      const now = ServerClock.now();
+      const targetCoord = GameData.villageCoord || "";
+      document.querySelectorAll("#commands_outgoings tr.command-row, .commands-container tr.command-row").forEach((row, idx) => {
+        const icon = row.querySelector("img[src*='return']");
+        const label = row.querySelector(".quickedit-label")?.textContent?.trim() ?? "";
+        if (!icon && !/retorno|return/i.test(label)) return;
+        const cells = Array.from(row.querySelectorAll("td"));
+        const remCell = cells.find((c) => /\d+:\d{2}:\d{2}/.test(c.textContent ?? "") && !c.textContent?.includes("às"));
+        const remSec = remCell ? parseHmsToSec(remCell.textContent ?? "") : 0;
+        if (remSec <= 0) return;
+        const arrivalTs = now + remSec * 1e3;
+        const { hms, ms } = formatTsParts(arrivalTs);
+        ret.push({
+          id: `ret-dom-${idx}`,
+          targetCoord,
+          label: label || "Retorno de tropas",
+          arrivalTs,
+          arrivalHms: hms,
+          arrivalMs: ms
+        });
+      });
+      this.returning = ret;
+    }
+    /** Fila de decisões: reabre automaticamente aldeias conferidas se entrar um Nobre ou Full novo */
+    checkDecisionQueueReopen() {
+      const cfg = this.getConfig();
+      if (!cfg.decisionQueueEnabled) return;
+      const grouped = this.groupByVillage(this.getActiveIncomings());
+      let mutated = false;
+      const nextChecked = { ...cfg.checkedVillages };
+      for (const [coord, list] of grouped.entries()) {
+        const rec = nextChecked[coord];
+        if (!rec) continue;
+        const nobles = list.filter((a) => a.threat === "noble").length;
+        const reopenNoble = cfg.reopenOnNewNoble && nobles > rec.nobleCount;
+        const reopenFull = cfg.reopenOnNewFull && list.length > rec.attackCount;
+        if (reopenNoble || reopenFull) {
+          delete nextChecked[coord];
+          mutated = true;
+          ActivityLog.add(
+            this.id,
+            this.name,
+            `Aldeia ${coord} reaberta na Fila de Decisões (${reopenNoble ? "novo nobre detetado" : "novo ataque detetado"}).`,
+            "warn"
+          );
+        }
+      }
+      if (mutated) Store.setToolConfig(this.id, { checkedVillages: nextChecked });
+    }
+    groupByVillage(list) {
+      const map = /* @__PURE__ */ new Map();
+      for (const item of list) {
+        const key = item.targetCoord || "Aldeia atual";
+        const arr = map.get(key) ?? [];
+        arr.push(item);
+        map.set(key, arr);
+      }
+      for (const arr of map.values()) {
+        arr.sort((a, b) => a.arrivalTs - b.arrivalTs);
+      }
+      return map;
+    }
+    simulateAllVillages() {
+      const cfg = this.getConfig();
+      const ignoreTokens = cfg.ignoreTagsCsv.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+      const homeUnits = PlaceDispatcher.readHomeUnitsFromDom(document);
+      const defaultDef = Object.keys(homeUnits).length > 0 ? homeUnits : { spear: 3500, sword: 3500, heavy: 600 };
+      const grouped = this.groupByVillage(this.getActiveIncomings());
+      this.simByVillage.clear();
+      for (const [coord, attacks] of grouped.entries()) {
+        const waves = [];
+        for (const atk of attacks) {
+          const lower = atk.currentLabel.toLowerCase();
+          if (ignoreTokens.some((tok) => lower.includes(tok))) continue;
+          if (atk.sizeClass === "scout") continue;
+          const tpl = atk.sizeClass === "large" ? cfg.templates.large : atk.sizeClass === "medium" ? cfg.templates.medium : cfg.templates.small;
+          waves.push(atk.threat === "noble" ? { ...tpl, snob: 1 } : { ...tpl });
+        }
+        const result = evaluateVillageDefense(
+          waves,
+          defaultDef,
+          {
+            wallLevel: cfg.defaultWall,
+            nightBonus: cfg.nightBonus,
+            defBonusPct: cfg.defBonusPct,
+            attBonusPct: cfg.attBonusPct,
+            moralePct: cfg.moralePct,
+            luckPct: cfg.luckPct
+          },
+          cfg.templates.large,
+          { safeExtra: cfg.safeExtraFulls, warnExtra: cfg.warnExtraFulls }
+        );
+        this.simByVillage.set(coord, result);
+      }
+      EventBus.emit("toast:show", {
+        message: `Simulação concluída para ${grouped.size} aldeia(s)!`,
+        level: "success"
+      });
+    }
     async applyRenameToRow(row, tagText, append) {
       const renameBtn = row.querySelector(".rename-icon");
       if (!renameBtn) return false;
@@ -6149,6 +6812,13 @@
       return true;
     }
     async bulkRenameUntagged() {
+      if (this.trainingActive) {
+        this.detected = this.detected.map(
+          (d) => d.currentLabel === "Ataque" ? { ...d, currentLabel: d.suggestedTag } : d
+        );
+        EventBus.emit("toast:show", { message: "Treino: ataques não etiquetados renomeados!", level: "success" });
+        return;
+      }
       const rows = GameSelectors.getIncomingRows();
       let renamed = 0;
       for (const row of rows) {
@@ -6171,52 +6841,341 @@
       });
     }
     getRuntimeInfo() {
-      const nobles = this.detected.filter((d) => d.threat === "noble").length;
+      const list = this.getActiveIncomings();
+      const nobles = list.filter((d) => d.threat === "noble").length;
       return {
-        running: this.running,
-        statusText: this.running ? `${this.detected.length} ataque(s) · ${nobles} nobre(s)` : "Desligado",
-        badge: this.detected.length || void 0,
+        running: this.running || this.trainingActive,
+        statusText: this.trainingActive ? `Modo Treino (${list.length} ataques)` : this.running ? `${list.length} ataque(s) · ${nobles} nobre(s)` : "Desligado",
+        badge: list.length || void 0,
         lastRunAt: this.lastRunAt,
-        lastSummary: this.lastRunAt ? `${this.lastRenamedCount} renomeados em massa` : void 0,
-        alert: nobles > 0,
+        lastSummary: this.lastRunAt ? `${this.lastRenamedCount} etiquetados` : void 0,
+        alert: nobles > 0 && !this.trainingActive,
         canExecuteNow: true
       };
     }
-    renderTab(activeSubTab = "ataques") {
-      if (activeSubTab === "etiquetas") return this.renderTagsTab();
-      const filtered = this.threatFilter === "all" ? this.detected : this.detected.filter((d) => d.threat === this.threatFilter);
-      const rowsHtml = filtered.map((d) => {
-        const c = classifyUnitThreat(d.guessedUnit);
+    renderTab(activeSubTab = "resumo") {
+      const trainingBanner = this.trainingActive ? `
+                <div class="th-training-banner">
+                    <div>
+                        <strong>${ICONS.sparkles} Modo Treino Ativo</strong>
+                        <span class="th-muted"> — Nenhuma ação vai para o servidor do jogo. Testa simulações, filtros e handoffs livremente!</span>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                        <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="training-restart">Recomeçar</button>
+                        <button type="button" class="th-btn th-btn-danger th-btn-xs" data-tool-action="training-stop">Sair do Treino</button>
+                    </div>
+                </div>
+            ` : "";
+      if (activeSubTab === "ataques") return trainingBanner + this.renderAttacksTab();
+      if (activeSubTab === "simulador") return trainingBanner + this.renderSimulatorTab();
+      if (activeSubTab === "etiquetas") return trainingBanner + this.renderTagsTab();
+      if (activeSubTab === "treino") return trainingBanner + this.renderTrainingTab();
+      return trainingBanner + this.renderResumoTab();
+    }
+    renderResumoTab() {
+      const list = this.getActiveIncomings();
+      const grouped = this.groupByVillage(list);
+      const cfg = this.getConfig();
+      const nobles = list.filter((d) => d.threat === "noble").length;
+      const nextAtk = [...list].sort((a, b) => a.remainingSec - b.remainingSec)[0];
+      let criticalCount = 0;
+      let warningCount = 0;
+      let unsimulatedCount = 0;
+      for (const coord of grouped.keys()) {
+        const sim = this.simByVillage.get(coord);
+        if (!sim) unsimulatedCount++;
+        else if (sim.health === "critical") criticalCount++;
+        else if (sim.health === "warning") warningCount++;
+      }
+      const typeCounts = [
+        { label: "Com Nobre", count: nobles, color: "#f43f5e" },
+        { label: "Grandes / Full", count: list.filter((d) => d.sizeClass === "large" && d.threat !== "noble").length, color: "#ea580c" },
+        { label: "Médios", count: list.filter((d) => d.sizeClass === "medium").length, color: "#f59e0b" },
+        { label: "Pequenos / Fake", count: list.filter((d) => d.sizeClass === "small" && d.threat !== "noble").length, color: "#0ea5e9" },
+        { label: "Exploradores", count: list.filter((d) => d.sizeClass === "scout").length, color: "#2dd4bf" }
+      ];
+      const attackerMap = /* @__PURE__ */ new Map();
+      for (const a of list) attackerMap.set(a.attackerName, (attackerMap.get(a.attackerName) ?? 0) + 1);
+      const attackers = Array.from(attackerMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const buckets = [
+        { label: "Próxima 1 h", count: list.filter((a) => a.remainingSec <= 3600).length },
+        { label: "Até 2 h", count: list.filter((a) => a.remainingSec <= 7200).length },
+        { label: "Até 4 h", count: list.filter((a) => a.remainingSec <= 14400).length },
+        { label: "Até 12 h", count: list.filter((a) => a.remainingSec <= 43200).length },
+        { label: "Até 24 h", count: list.filter((a) => a.remainingSec <= 86400).length }
+      ];
+      const maxTotal = Math.max(1, list.length);
+      const villageRows = Array.from(grouped.entries()).sort((a, b) => {
+        const rank = (c) => {
+          const s = this.simByVillage.get(c);
+          if (s?.health === "critical") return 0;
+          if (s?.health === "warning") return 1;
+          if (s?.health === "safe") return 3;
+          return 2;
+        };
+        return rank(a[0]) - rank(b[0]) || b[1].length - a[1].length;
+      }).map(([coord, attacks]) => {
+        const sim = this.simByVillage.get(coord);
+        const vNobles = attacks.filter((a) => a.threat === "noble").length;
+        const checked = Boolean(cfg.checkedVillages[coord]);
+        const healthBadge = checked ? `<span class="th-badge th-badge-green">Conferida ✓</span>` : !sim ? `<span class="th-badge th-badge-blue">Sem simulação</span>` : sim.health === "critical" ? `<span class="th-badge th-badge-red">Crítica (cai onda #${(sim.firstFailWaveIndex ?? 0) + 1})</span>` : sim.health === "warning" ? `<span class="th-badge th-badge-amber">Atenção (+${sim.extraFullsSurvived} full)</span>` : `<span class="th-badge th-badge-green">Segura (+${sim.extraFullsSurvived} fulls)</span>`;
         return `
-                <tr>
-                    <td><strong>${escapeHtml(d.currentLabel)}</strong></td>
-                    <td>${escapeHtml(d.originCoord || "—")} → ${escapeHtml(d.targetCoord || "—")}</td>
-                    <td class="th-num">${d.distance ? d.distance.toFixed(1) : "—"}</td>
-                    <td><span class="th-badge" style="background:${d.threat === "safe" ? "#16a34a" : c.color};color:#fff">${escapeHtml(UNIT_SPECS[d.guessedUnit].name)}</span></td>
-                    <td><code>${escapeHtml(d.suggestedTag)}</code></td>
-                </tr>
+                    <tr>
+                        <td class="th-mono"><strong>${escapeHtml(coord)}</strong></td>
+                        <td>${healthBadge}</td>
+                        <td class="th-num th-mono">${attacks.length}</td>
+                        <td class="th-num th-mono ${vNobles > 0 ? "th-text-red" : ""}">${vNobles}</td>
+                        <td class="th-mono">${ServerClock.formatCountdown(attacks[0].remainingSec)} (${attacks[0].arrivalHms})</td>
+                        <td class="th-num">
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="toggle-check" data-coord="${escapeHtml(coord)}">
+                                ${checked ? "Reabrir" : "Conferir"}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+      }).join("");
+      return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat"><span class="th-mini-label">Ataques ativos</span><strong class="th-mini-val th-mono">${list.length}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Próximo impacto</span><strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${nextAtk ? ServerClock.formatCountdown(nextAtk.remainingSec) : "—"}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Com nobre</span><strong class="th-mini-val th-mono ${nobles > 0 ? "th-text-red" : ""}">${nobles}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Críticas / Atenção</span><strong class="th-mini-val th-mono ${criticalCount > 0 ? "th-text-red" : "th-text-amber"}">${criticalCount} / ${warningCount}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Sem simulação</span><strong class="th-mini-val th-mono">${unsimulatedCount}</strong></div>
+            </div>
+
+            <div class="th-btn-row" style="margin-top:0;margin-bottom:12px">
+                <button type="button" class="th-btn th-btn-primary" data-tool-action="simulate-all">${ICONS.play} Simular todas as aldeias</button>
+                <button type="button" class="th-btn th-btn-ghost" data-tool-action="bulk-rename">Etiquetar não etiquetados</button>
+                ${!this.trainingActive ? `<button type="button" class="th-btn th-btn-ghost" data-tool-action="training-start">${ICONS.sparkles} Testar no Modo Treino</button>` : ""}
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Aldeias Atacadas (${grouped.size}) — por ordem de urgência</div>
+                ${grouped.size === 0 ? `<p class="th-muted">Nenhum ataque detetado nesta tela. Abre <strong>Visão Geral &gt; Chegando</strong> ou ativa o <strong>Modo Treino</strong> para testar agora mesmo!</p>` : `<div class="th-table-wrap"><table class="th-table">
+                        <thead><tr><th>Aldeia</th><th>Saúde da Defesa</th><th class="th-num">Ataques</th><th class="th-num">Nobres</th><th>Próximo</th><th></th></tr></thead>
+                        <tbody>${villageRows}</tbody>
+                       </table></div>`}
+            </div>
+
+            <div class="th-analytics-grid">
+                <div class="th-panel">
+                    <div class="th-panel-title">Tipos de Ataque</div>
+                    ${typeCounts.map((t) => `
+                        <div class="th-bar-row">
+                            <span>${escapeHtml(t.label)}</span>
+                            <div class="th-bar-track"><div class="th-bar-fill" style="width:${Math.round(t.count / maxTotal * 100)}%;background:${t.color}"></div></div>
+                            <strong class="th-mono">${t.count}</strong>
+                        </div>
+                    `).join("")}
+                </div>
+                <div class="th-panel">
+                    <div class="th-panel-title">Quem Está a Atacar &amp; Janelas</div>
+                    ${attackers.length === 0 ? `<p class="th-muted">Sem atacantes registados.</p>` : attackers.map(([name, cnt]) => `
+                            <div class="th-bar-row">
+                                <span>${escapeHtml(name)}</span>
+                                <div class="th-bar-track"><div class="th-bar-fill" style="width:${Math.round(cnt / maxTotal * 100)}%;background:var(--th-accent)"></div></div>
+                                <strong class="th-mono">${cnt}</strong>
+                            </div>
+                        `).join("")}
+                    <div class="th-divider"></div>
+                    ${buckets.map((b) => `
+                        <div class="th-bar-row">
+                            <span>${escapeHtml(b.label)}</span>
+                            <div class="th-bar-track"><div class="th-bar-fill" style="width:${Math.round(b.count / maxTotal * 100)}%;background:var(--th-accent-soft)"></div></div>
+                            <strong class="th-mono">${b.count}</strong>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    }
+    renderAttacksTab() {
+      const cfg = this.getConfig();
+      const maxSecMap = {
+        all: Infinity,
+        "10m": 600,
+        "30m": 1800,
+        "1h": 3600,
+        "4h": 14400,
+        "24h": 86400
+      };
+      const q = this.searchText.trim().toLowerCase();
+      const filtered = this.getActiveIncomings().filter((a) => {
+        if (this.threatFilter !== "all" && a.threat !== this.threatFilter) return false;
+        if (this.onlyNobles && a.threat !== "noble") return false;
+        if (a.remainingSec > maxSecMap[this.windowFilter]) return false;
+        if (this.hideChecked && cfg.checkedVillages[a.targetCoord]) return false;
+        if (q) {
+          const hay = `${a.targetCoord} ${a.originCoord} ${a.attackerName} ${a.currentLabel}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const grouped = this.groupByVillage(filtered);
+      const villageCards = Array.from(grouped.entries()).map(([coord, attacks]) => {
+        const sim = this.simByVillage.get(coord);
+        const checked = Boolean(cfg.checkedVillages[coord]);
+        const nobles = attacks.filter((a) => a.threat === "noble");
+        const ntSpanMs = nobles.length >= 2 ? nobles[nobles.length - 1].arrivalTs - nobles[0].arrivalTs : null;
+        const ntAlert = ntSpanMs !== null && ntSpanMs <= 2500 ? `<div class="th-nt-alert">⚠ Atenção: ${nobles.length} nobres em ${ntSpanMs} ms (${nobles[0].arrivalHms}.${pad3(nobles[0].arrivalMs)} → ${nobles[nobles.length - 1].arrivalHms}.${pad3(nobles[nobles.length - 1].arrivalMs)})</div>` : "";
+        const timeline = attacks.map((a) => ({ kind: "incoming", ts: a.arrivalTs, data: a }));
+        if (this.showReturning) {
+          this.returning.filter((r) => !r.targetCoord || r.targetCoord === coord).forEach((r) => timeline.push({ kind: "return", ts: r.arrivalTs, data: r }));
+        }
+        timeline.sort((a, b) => a.ts - b.ts);
+        const rowsHtml = timeline.map((entry, idx) => {
+          if (entry.kind === "return") {
+            const nextInc = timeline.slice(idx + 1).find((x) => x.kind === "incoming");
+            const deltaMs = nextInc ? nextInc.ts - entry.ts : null;
+            const deltaLabel = deltaMs !== null ? deltaMs < 2e3 ? `${deltaMs} ms antes do próximo` : `${(deltaMs / 1e3).toFixed(1)} s antes do próximo` : "Após último ataque";
+            return `
+                        <tr class="th-return-row">
+                            <td colspan="2"><strong>↩ Retornando</strong> · ${escapeHtml(entry.data.label)}</td>
+                            <td class="th-text-blue">${escapeHtml(deltaLabel)}</td>
+                            <td class="th-mono">${entry.data.arrivalHms}.${pad3(entry.data.arrivalMs)}</td>
+                            <td colspan="2" class="th-muted">Janela natural</td>
+                        </tr>
+                    `;
+          }
+          const d = entry.data;
+          const c = classifyUnitThreat(d.guessedUnit);
+          return `
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                ${renderUnitIcon(d.guessedUnit, 16)}
+                                <span class="th-badge" style="background:${d.threat === "safe" ? "#10b981" : c.color};color:#fff">${escapeHtml(d.currentLabel)}</span>
+                            </div>
+                        </td>
+                        <td class="th-mono">${escapeHtml(d.originCoord || "—")} <span class="th-muted">(${d.distance ? `${d.distance.toFixed(1)}c` : "—"})</span></td>
+                        <td>${escapeHtml(d.attackerName)}</td>
+                        <td class="th-mono"><strong>${d.arrivalHms}.${pad3(d.arrivalMs)}</strong></td>
+                        <td class="th-mono">${ServerClock.formatCountdown(d.remainingSec)}</td>
+                        <td class="th-num">
+                            <div class="th-row-actions">
+                                <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="handoff-dodge" data-atk-id="${escapeHtml(d.id)}" title="Abrir em Desviar Tropas">Desviar</button>
+                                <button type="button" class="th-btn th-btn-primary th-btn-xs" data-tool-action="handoff-snipe" data-atk-id="${escapeHtml(d.id)}" title="Abrir em Cancel-Snipe">✂ Snipe</button>
+                                <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="handoff-support" data-atk-id="${escapeHtml(d.id)}" title="Abrir em Snipe por Apoio">Apoio</button>
+                                <button type="button" class="th-icon-btn" style="width:22px;height:22px" data-tool-action="ignore-atk" data-atk-id="${escapeHtml(d.id)}" title="Ignorar ataque">${ICONS.close}</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+        }).join("");
+        const simSummary = sim ? sim.survivesAll ? `Aguenta (+${sim.extraFullsSurvived} fulls) · Muralha → ${sim.wallAfter}` : `Defesa cai na onda #${(sim.firstFailWaveIndex ?? 0) + 1} · Muralha → ${sim.wallAfter}` : "Ainda não simulada";
+        return `
+                <div class="th-panel">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <strong class="th-mono" style="font-size:14px">${escapeHtml(coord)}</strong>
+                            <span class="th-badge th-badge-blue">${attacks.length} ataques</span>
+                            <span class="th-muted" style="font-size:11.5px">${escapeHtml(simSummary)}</span>
+                        </div>
+                        <div style="display:flex;gap:6px">
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="simulate-all">Simular</button>
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="toggle-check" data-coord="${escapeHtml(coord)}">${checked ? "Conferida ✓" : "Marcar conferida"}</button>
+                        </div>
+                    </div>
+                    ${ntAlert}
+                    <div class="th-table-wrap">
+                        <table class="th-table">
+                            <thead><tr><th>Comando</th><th>Origem</th><th>Atacante</th><th>Chegada (.ms)</th><th>Restante</th><th class="th-num">Ação Tática</th></tr></thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
             `;
       }).join("");
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Filtro de Ameaça & Edição em Massa</div>
-                <div class="th-chips" style="margin-bottom:12px">
+                <div class="th-form-grid" style="margin-bottom:10px">
+                    <input class="th-input" type="text" data-filter-search value="${escapeHtml(this.searchText)}" placeholder="Filtrar por aldeia, coordenada, jogador ou etiqueta...">
+                    <div class="th-inline-controls">
+                        <label class="th-check"><input type="checkbox" data-filter-flag="onlyNobles" ${this.onlyNobles ? "checked" : ""}><span>Só nobres</span></label>
+                        <label class="th-check"><input type="checkbox" data-filter-flag="showReturning" ${this.showReturning ? "checked" : ""}><span>Intercalar retornos</span></label>
+                        <label class="th-check"><input type="checkbox" data-filter-flag="hideChecked" ${this.hideChecked ? "checked" : ""}><span>Ocultar conferidas</span></label>
+                    </div>
+                </div>
+
+                <div class="th-chips" style="margin-bottom:8px">
+                    ${["all", "10m", "30m", "1h", "4h", "24h"].map((w) => `
+                        <button type="button" class="th-chip ${this.windowFilter === w ? "is-active" : ""}" data-tool-action="filter-window" data-window="${w}">
+                            ${w === "all" ? "Qualquer hora" : `< ${w}`}
+                        </button>
+                    `).join("")}
+                </div>
+
+                <div class="th-chips" style="margin-bottom:0">
                     ${["all", "noble", "ram", "infantry", "fast", "safe"].map((f) => `
-                        <button type="button" class="th-chip ${this.threatFilter === f ? "is-active" : ""}"
-                            data-tool-action="filter-threat" data-threat="${f}">
+                        <button type="button" class="th-chip ${this.threatFilter === f ? "is-active" : ""}" data-tool-action="filter-threat" data-threat="${f}">
                             ${{ all: "Todos", noble: "Nobre", ram: "Aríete/Full", infantry: "Infantaria", fast: "Fake/Rápido", safe: "Verificados" }[f]}
                         </button>
                     `).join("")}
                 </div>
-                <div class="th-btn-row" style="margin-top:0;margin-bottom:12px">
-                    <button type="button" class="th-btn th-btn-primary" data-tool-action="bulk-rename">Renomear não etiquetados em massa</button>
+            </div>
+
+            ${villageCards || `<div class="th-panel"><p class="th-muted">Sem ataques correspondentes aos filtros. Abre <strong>Visão Geral &gt; Chegando</strong> ou experimenta o <strong>Modo Treino</strong>.</p></div>`}
+        `;
+    }
+    renderSimulatorTab() {
+      const cfg = this.getConfig();
+      const units = ["axe", "light", "ram", "catapult", "spy"];
+      const renderTplRow = (key, label) => `
+            <tr>
+                <td><strong>${label}</strong></td>
+                ${units.map((u) => `
+                    <td class="th-center">
+                        <input class="th-unit-input" type="number" min="0" data-tpl-size="${key}" data-tpl-unit="${u}" value="${cfg.templates[key][u] ?? 0}">
+                    </td>
+                `).join("")}
+            </tr>
+        `;
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Modelos de Ataque Inimigo (usados na Simulação Multi-Onda)</div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead>
+                            <tr>
+                                <th>Tamanho</th>
+                                ${units.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${renderTplRow("large", "Grande (Full)")}
+                            ${renderTplRow("medium", "Médio")}
+                            ${renderTplRow("small", "Pequeno")}
+                        </tbody>
+                    </table>
                 </div>
-                ${filtered.length === 0 ? `<p class="th-muted">Abre <strong>Visão Geral &gt; Ataques a Chegar</strong> para analisar e etiquetar comandos.</p>` : `<div class="th-table-wrap">
-                        <table class="th-table">
-                            <thead><tr><th>Atual</th><th>Rota</th><th class="th-num">Campos</th><th>Unidade provável</th><th>Etiqueta sugerida</th></tr></thead>
-                            <tbody>${rowsHtml}</tbody>
-                        </table>
-                       </div>`}
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Modificadores de Combate &amp; Saúde da Defesa</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Muralha padrão (0–20)</span><input class="th-input" type="number" min="0" max="20" data-cfg="defaultWall" value="${cfg.defaultWall}"></label>
+                    <label class="th-field"><span>Bónus Defesa / Bandeira (%)</span><input class="th-input" type="number" min="0" max="100" data-cfg="defBonusPct" value="${cfg.defBonusPct}"></label>
+                    <label class="th-field"><span>Bónus Ataque Inimigo (%)</span><input class="th-input" type="number" min="0" max="100" data-cfg="attBonusPct" value="${cfg.attBonusPct}"></label>
+                    <label class="th-field"><span>Moral (%)</span><input class="th-input" type="number" min="30" max="100" data-cfg="moralePct" value="${cfg.moralePct}"></label>
+                    <label class="th-field"><span>Segura (aguenta +N fulls)</span><input class="th-input" type="number" min="1" max="10" data-cfg="safeExtraFulls" value="${cfg.safeExtraFulls}"></label>
+                    <label class="th-field"><span>Sem tamanho conta como</span>
+                        <select class="th-input" data-cfg="defaultUnknownSize">
+                            <option value="large" ${cfg.defaultUnknownSize === "large" ? "selected" : ""}>Grande (Full)</option>
+                            <option value="medium" ${cfg.defaultUnknownSize === "medium" ? "selected" : ""}>Médio</option>
+                            <option value="small" ${cfg.defaultUnknownSize === "small" ? "selected" : ""}>Pequeno</option>
+                        </select>
+                    </label>
+                </div>
+                <label class="th-field" style="margin-top:10px">
+                    <span>Ignorar na simulação ataques que contenham estas etiquetas (separadas por vírgula)</span>
+                    <input class="th-input" type="text" data-cfg="ignoreTagsCsv" value="${escapeHtml(cfg.ignoreTagsCsv)}">
+                </label>
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="nightBonus" ${cfg.nightBonus ? "checked" : ""}><span>Considerar Bónus Noturno (+100% defesa)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="decisionQueueEnabled" ${cfg.decisionQueueEnabled ? "checked" : ""}><span>Ativar Fila de Decisões (marcar aldeias conferidas)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="reopenOnNewNoble" ${cfg.reopenOnNewNoble ? "checked" : ""}><span>Reabrir automaticamente aldeia conferida se entrar um Nobre novo</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="reopenOnNewFull" ${cfg.reopenOnNewFull ? "checked" : ""}><span>Reabrir automaticamente se entrarem novos ataques</span></label>
+                </div>
             </div>
         `;
     }
@@ -6230,37 +7189,30 @@
         `).join("");
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Etiquetas Rápidas (${cfg.tags.length})</div>
+                <div class="th-panel-title">Idioma &amp; Etiquetas Rápidas (${cfg.tags.length})</div>
+                <div class="th-chips" style="margin-bottom:10px">
+                    ${["PT", "BR", "EN"].map((lang) => `
+                        <button type="button" class="th-chip ${cfg.lang === lang ? "is-active" : ""}" data-tool-action="set-lang" data-lang="${lang}">Idioma ${lang}</button>
+                    `).join("")}
+                </div>
                 <div class="th-tag-list">${chips}</div>
                 <div class="th-form-grid" style="margin-top:14px">
-                    <label class="th-field">
-                        <span>Tamanho do texto nos botões (px)</span>
-                        <input class="th-input" type="number" min="8" max="14" data-cfg="fontSize" value="${cfg.fontSize}">
-                    </label>
+                    <label class="th-field"><span>Tamanho dos botões na página (px)</span><input class="th-input" type="number" min="8" max="14" data-cfg="fontSize" value="${cfg.fontSize}"></label>
+                    <label class="th-field"><span>Delay de etiquetagem automática (s)</span><input class="th-input" type="number" min="0" max="15" data-cfg="autoTagDelaySec" value="${cfg.autoTagDelaySec}"></label>
+                    <label class="th-field"><span>Etiqueta auto ao Desviar</span><input class="th-input" type="text" data-cfg="autoRetagDodge" value="${escapeHtml(cfg.autoRetagDodge)}"></label>
+                    <label class="th-field"><span>Etiqueta auto ao Snipar</span><input class="th-input" type="text" data-cfg="autoRetagSnipe" value="${escapeHtml(cfg.autoRetagSnipe)}"></label>
                 </div>
                 <div class="th-check-row">
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="preserveOriginalText" ${cfg.preserveOriginalText ? "checked" : ""}>
-                        <span>Preservar texto anterior ao aplicar nova etiqueta</span>
-                    </label>
+                    <label class="th-check"><input type="checkbox" data-cfg="preserveOriginalText" ${cfg.preserveOriginalText ? "checked" : ""}><span>Preservar texto anterior ao aplicar nova etiqueta</span></label>
                 </div>
             </div>
 
             <div class="th-panel">
                 <div class="th-panel-title">Criar Nova Etiqueta</div>
                 <div class="th-form-grid th-grid-3">
-                    <label class="th-field">
-                        <span>Sigla</span>
-                        <input class="th-input" type="text" maxlength="6" data-new-tag-short placeholder="NT">
-                    </label>
-                    <label class="th-field">
-                        <span>Texto da etiqueta</span>
-                        <input class="th-input" type="text" maxlength="32" data-new-tag-label placeholder="[Noble Train]">
-                    </label>
-                    <label class="th-field">
-                        <span>Cor</span>
-                        <input class="th-input" type="color" data-new-tag-color value="#ef4444">
-                    </label>
+                    <label class="th-field"><span>Sigla</span><input class="th-input" type="text" maxlength="6" data-new-tag-short placeholder="NT"></label>
+                    <label class="th-field"><span>Texto da etiqueta</span><input class="th-input" type="text" maxlength="32" data-new-tag-label placeholder="[Noble Train]"></label>
+                    <label class="th-field"><span>Cor</span><input class="th-input" type="color" data-new-tag-color value="#f43f5e"></label>
                 </div>
                 <div class="th-btn-row">
                     <button type="button" class="th-btn th-btn-primary" data-tool-action="add-tag">Adicionar</button>
@@ -6269,12 +7221,113 @@
             </div>
         `;
     }
+    renderTrainingTab() {
+      const scenarios = [
+        {
+          id: "nt_classic",
+          title: "Trem de Nobres Clássico (1 Full + 4 Nobres em 300ms)",
+          desc: "Simula um NT apertado com limpeza 300ms antes e 2 retornos de farm intercalados para praticar Cancel-Snipe."
+        },
+        {
+          id: "multi_village",
+          title: "Operação Multi-Aldeia (3 aldeias, 8 ataques)",
+          desc: "Pratica priorização de urgência, simulação multi-onda, Fila de Decisões e filtros."
+        },
+        {
+          id: "fakes_bt",
+          title: "Backtime + Fakes",
+          desc: "Simula um Backtime de 120ms após o regresso do teu Full para testar Esquiva de BT e Desvio."
+        }
+      ];
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">${ICONS.sparkles} Simulador de Treino Defensivo (100% Seguro / Offline)</div>
+                <p class="th-help">Escolhe um cenário abaixo para gerar ataques virtuais no Centro de Defesa. Nada é enviado para o servidor do Tribal Wars.</p>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    ${scenarios.map((s) => `
+                        <button type="button" class="th-mode-card ${this.trainingActive && this.trainingScenario === s.id ? "is-selected" : ""}"
+                            data-tool-action="training-select" data-scenario="${s.id}">
+                            <div class="th-mode-text">
+                                <strong>${escapeHtml(s.title)}</strong>
+                                <span>${escapeHtml(s.desc)}</span>
+                            </div>
+                            ${this.trainingActive && this.trainingScenario === s.id ? `<span class="th-in-use">em curso</span>` : `<span class="th-badge th-badge-blue">Iniciar</span>`}
+                        </button>
+                    `).join("")}
+                </div>
+                ${this.trainingActive ? `
+                    <div class="th-btn-row">
+                        <button type="button" class="th-btn th-btn-danger" data-tool-action="training-stop">Desativar Modo Treino</button>
+                    </div>
+                ` : ""}
+            </div>
+        `;
+    }
     async onAction(action, target, container) {
       const cfg = this.getConfig();
-      if (action === "filter-threat") {
-        this.threatFilter = target.dataset.threat ?? "all";
+      if (action === "simulate-all") {
+        this.simulateAllVillages();
       } else if (action === "bulk-rename") {
         await this.bulkRenameUntagged();
+      } else if (action === "filter-threat") {
+        this.threatFilter = target.dataset.threat ?? "all";
+      } else if (action === "filter-window") {
+        this.windowFilter = target.dataset.window ?? "all";
+      } else if (action === "toggle-check") {
+        const coord = target.dataset.coord;
+        if (!coord) return;
+        const next = { ...cfg.checkedVillages };
+        if (next[coord]) {
+          delete next[coord];
+        } else {
+          const list = this.getActiveIncomings().filter((a) => a.targetCoord === coord);
+          next[coord] = {
+            at: Date.now(),
+            attackCount: list.length,
+            nobleCount: list.filter((a) => a.threat === "noble").length
+          };
+        }
+        Store.setToolConfig(this.id, { checkedVillages: next });
+      } else if (action === "ignore-atk") {
+        const id = target.dataset.atkId;
+        if (id && !cfg.ignoredIds.includes(id)) {
+          Store.setToolConfig(this.id, { ignoredIds: [...cfg.ignoredIds, id] });
+        }
+      } else if (action === "handoff-dodge" || action === "handoff-snipe" || action === "handoff-support") {
+        const id = target.dataset.atkId;
+        const atk = this.detected.find((d) => d.id === id);
+        if (!atk) return;
+        const mapAction = action === "handoff-dodge" ? "dodge" : action === "handoff-snipe" ? "cancel-snipe" : "support-snipe";
+        EventBus.emit("defense:handoff", {
+          action: mapAction,
+          targetVillageCoord: atk.targetCoord,
+          originCoord: atk.originCoord,
+          arrivalTs: atk.arrivalTs,
+          arrivalHms: atk.arrivalHms,
+          arrivalMs: atk.arrivalMs,
+          label: atk.currentLabel,
+          commandId: atk.id
+        });
+        EventBus.emit("toast:show", {
+          message: `Ataque (${atk.arrivalHms}.${pad3(atk.arrivalMs)}) enviado para ${mapAction === "dodge" ? "Desviar Tropas" : mapAction === "cancel-snipe" ? "Cancel-Snipe" : "Snipe por Apoio"}!`,
+          level: "success"
+        });
+      } else if (action === "training-start" || action === "training-restart") {
+        this.trainingActive = true;
+        this.scanAndInject();
+        this.simulateAllVillages();
+      } else if (action === "training-select") {
+        this.trainingScenario = target.dataset.scenario ?? "nt_classic";
+        this.trainingActive = true;
+        this.scanAndInject();
+        this.simulateAllVillages();
+      } else if (action === "training-stop") {
+        this.trainingActive = false;
+        this.simByVillage.clear();
+        this.scanAndInject();
+      } else if (action === "set-lang") {
+        const lang = target.dataset.lang ?? "PT";
+        Store.setToolConfig(this.id, { lang, tags: LANG_TAGS[lang] });
       } else if (action === "remove-tag") {
         const idx = Number(target.dataset.index);
         if (!Number.isInteger(idx)) return;
@@ -6282,33 +7335,517 @@
       } else if (action === "add-tag") {
         const short = container.querySelector("[data-new-tag-short]")?.value.trim() ?? "";
         const label = container.querySelector("[data-new-tag-label]")?.value.trim() ?? "";
-        const bg = container.querySelector("[data-new-tag-color]")?.value ?? "#ef4444";
+        const bg = container.querySelector("[data-new-tag-color]")?.value ?? "#f43f5e";
         if (!short || !label) return;
         Store.setToolConfig(this.id, {
           tags: [...cfg.tags, { short, label, bg, fg: "#ffffff", threat: "noble" }]
         });
       } else if (action === "reset-tags") {
-        Store.setToolConfig(this.id, { tags: DEFAULT_TAGS });
+        Store.setToolConfig(this.id, { tags: LANG_TAGS[cfg.lang] });
       }
-      if (this.running) {
+      if (this.running && !this.trainingActive) {
         document.querySelectorAll(".th-tagger-bar").forEach((el) => el.remove());
         this.scanAndInject();
       }
     }
     onChange(target) {
+      if (target.dataset.filterSearch !== void 0) {
+        this.searchText = target.value;
+        return;
+      }
+      if (target.dataset.filterFlag && target instanceof HTMLInputElement) {
+        const f = target.dataset.filterFlag;
+        if (f === "onlyNobles") this.onlyNobles = target.checked;
+        else if (f === "showReturning") this.showReturning = target.checked;
+        else if (f === "hideChecked") this.hideChecked = target.checked;
+        return;
+      }
+      if (target.dataset.tplSize && target.dataset.tplUnit) {
+        const cfg = this.getConfig();
+        const size = target.dataset.tplSize;
+        const unit = target.dataset.tplUnit;
+        const qty = Math.max(0, Math.floor(Number(target.value) || 0));
+        Store.setToolConfig(this.id, {
+          templates: {
+            ...cfg.templates,
+            [size]: { ...cfg.templates[size], [unit]: qty }
+          }
+        });
+        return;
+      }
       const key = target.dataset.cfg;
       if (!key) return;
-      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : Number(target.value) || 10;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$5 = {
+  const DODGE_UNITS = ["spear", "sword", "axe", "spy", "light", "heavy", "ram", "catapult", "snob"];
+  const DEFAULTS$9 = {
+    autoDodge: false,
+    dodgeSmall: false,
+    dodgeMedium: true,
+    dodgeLarge: true,
+    noblePolicy: "leave_for_snipe",
+    destMode: "custom",
+    customCoord: "500|500",
+    sendAs: "support",
+    keepInVillage: {},
+    returnAfterSec: 40,
+    scheduledTroopPolicy: "guard",
+    manualAttackTime: "12:00:00",
+    manualOriginCoord: ""
+  };
+  function computeDodgeTimeline(attackTs, returnAfterSec, cancelWindowMin, nowMs = ServerClock.now()) {
+    const returnTs = attackTs + Math.max(5, returnAfterSec) * 1e3;
+    const maxSafeHalfSec = Math.max(20, cancelWindowMin * 60 - 20);
+    const availableSpanSec = Math.floor((returnTs - nowMs - 4e3) / 1e3);
+    if (availableSpanSec < 20) {
+      return {
+        sendTs: nowMs,
+        cancelTs: nowMs,
+        returnTs,
+        valid: false,
+        reason: "Tempo insuficiente para enviar e cancelar antes do impacto."
+      };
+    }
+    const halfSec = Math.min(maxSafeHalfSec, Math.floor(availableSpanSec / 2));
+    const sendTs = returnTs - halfSec * 2 * 1e3;
+    const cancelTs = returnTs - halfSec * 1e3;
+    return {
+      sendTs,
+      cancelTs,
+      returnTs,
+      valid: sendTs < attackTs && sendTs >= nowMs
+    };
+  }
+  class TroopDodgeTool {
+    id = "troop-dodge";
+    name = "Desviar Tropas";
+    shortDesc = "Retira tropas antes do impacto e cancela para voltar segundos depois, protegendo snipes.";
+    infoBanner = "Calcula automaticamente saída e cancelamento dentro da janela do mundo para as tropas estarem fora no impacto e regressarem logo a seguir. Respeita o Livro de Reservas de Tropas.";
+    category = "defesa";
+    screenLabel = "Toda tela";
+    targetScreen = { screen: "place" };
+    accent = "#f59e0b";
+    icon = ICONS.shuffle;
+    running = false;
+    scheduled = [];
+    activeTimers = /* @__PURE__ */ new Map();
+    logs = [];
+    statusText = "Em espera";
+    getConfig() {
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$9);
+      return {
+        ...DEFAULTS$9,
+        ...cfg,
+        keepInVillage: { ...cfg.keepInVillage ?? {} }
+      };
+    }
+    matchesScreen() {
+      return true;
+    }
+    getSubTabs() {
+      const pending = this.scheduled.filter((s) => s.status === "pending_send" || s.status === "sent_waiting_cancel").length;
+      return [
+        { id: "config", label: "Configurações de Desvio", icon: ICONS.sliders },
+        { id: "agendados", label: "Desvios Agendados", icon: ICONS.clock, badge: pending || void 0 },
+        { id: "logs", label: "Logs", icon: ICONS.list, badge: this.logs.length || void 0 }
+      ];
+    }
+    constructor() {
+      EventBus.on("defense:handoff", (payload) => {
+        if (payload.action !== "dodge") return;
+        Store.setToolConfig(this.id, {
+          manualAttackTime: payload.arrivalHms,
+          manualOriginCoord: payload.originCoord
+        });
+        this.scheduleDodge(payload.arrivalTs, payload.originCoord, payload.targetVillageCoord);
+        ToolEngine.notifyUpdate();
+      });
+    }
+    onEnable() {
+      this.running = true;
+      this.statusText = "A vigiar desvios";
+    }
+    onDisable() {
+      this.running = false;
+      this.clearAllTimers();
+      this.statusText = "Desligado";
+    }
+    clearAllTimers() {
+      this.activeTimers.forEach((fn) => fn());
+      this.activeTimers.clear();
+    }
+    computeUnitsToDodge(home) {
+      const cfg = this.getConfig();
+      const vid = GameData.villageId;
+      let base = {};
+      for (const [u, qty] of Object.entries(home)) base[u] = Math.max(0, Math.floor(qty ?? 0));
+      if (cfg.scheduledTroopPolicy === "guard" && vid && Store.load().respectTroopReservations) {
+        base = TroopReservationLedger.getAvailableAfterReservations(vid, base);
+      }
+      const out = {};
+      for (const u of DODGE_UNITS) {
+        const avail = base[u] ?? 0;
+        const keep = Math.max(0, Math.floor(cfg.keepInVillage[u] ?? 0));
+        const sendQty = Math.max(0, avail - keep);
+        if (sendQty > 0) out[u] = sendQty;
+      }
+      return out;
+    }
+    scheduleDodge(attackTs, attackerCoord = "", villageCoord = GameData.villageCoord || "") {
+      const cfg = this.getConfig();
+      const destCoord = cfg.destMode === "attacker" && /\d{3}\|\d{3}/.test(attackerCoord) ? attackerCoord : cfg.customCoord.trim();
+      if (!/^\d{3}\|\d{3}$/.test(destCoord)) {
+        EventBus.emit("toast:show", { message: "Define uma coordenada de destino válida para o desvio.", level: "warn" });
+        return false;
+      }
+      const covered = this.scheduled.find(
+        (s) => (s.status === "pending_send" || s.status === "sent_waiting_cancel") && s.sendTs <= attackTs && s.returnTs >= attackTs
+      );
+      if (covered) {
+        this.pushLog(destCoord, `Ataque das ${ServerClock.formatMs(attackTs).slice(0, 8)} já coberto pelo desvio existente.`, true);
+        EventBus.emit("toast:show", { message: "Ataque já coberto por um desvio agendado!", level: "info" });
+        return true;
+      }
+      const tl = computeDodgeTimeline(attackTs, cfg.returnAfterSec, WorldConfig.get().cancelWindowMin);
+      if (!tl.valid) {
+        EventBus.emit("toast:show", { message: tl.reason ?? "Janela de desvio inválida.", level: "warn" });
+        return false;
+      }
+      const id = `ddg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+      const entry = {
+        id,
+        villageId: GameData.villageId,
+        villageCoord: villageCoord || GameData.villageCoord || "—",
+        attackTimeHms: ServerClock.formatMs(attackTs).slice(0, 8),
+        attackTs,
+        sendTs: tl.sendTs,
+        cancelTs: tl.cancelTs,
+        returnTs: tl.returnTs,
+        destCoord,
+        commandType: cfg.sendAs,
+        status: "pending_send"
+      };
+      this.scheduled.push(entry);
+      this.armDodgeTimers(entry);
+      ActivityLog.add(
+        this.id,
+        this.name,
+        `Desvio agendado: sai ${ServerClock.formatMs(entry.sendTs).slice(0, 8)} → cancela ${ServerClock.formatMs(entry.cancelTs).slice(0, 8)} → volta ${ServerClock.formatMs(entry.returnTs).slice(0, 8)}.`,
+        "success"
+      );
+      ToolEngine.notifyUpdate();
+      return true;
+    }
+    armDodgeTimers(entry) {
+      const stopSend = ServerClock.scheduleAt(entry.sendTs, () => {
+        void this.executeSendStep(entry);
+      });
+      this.activeTimers.set(`${entry.id}:send`, stopSend);
+    }
+    async executeSendStep(entry) {
+      if (!TabCoordinator.claimCommandLock(`dodge-send:${entry.id}`, 3e4)) return;
+      const home = await PlaceDispatcher.fetchHomeUnits();
+      const units = this.computeUnitsToDodge(home);
+      const total = Object.values(units).reduce((s, n) => s + (n ?? 0), 0);
+      if (total <= 0) {
+        entry.status = "error";
+        entry.note = "Sem tropas disponíveis para desviar (após reservas).";
+        this.pushLog(entry.destCoord, entry.note, false);
+        ToolEngine.notifyUpdate();
+        return;
+      }
+      const res = await PlaceDispatcher.sendCommand(entry.destCoord, units, {
+        commandType: entry.commandType,
+        critical: true,
+        villageId: entry.villageId || void 0
+      });
+      if (!res.ok) {
+        entry.status = "error";
+        entry.note = res.error ?? "Falha ao enviar desvio.";
+        this.pushLog(entry.destCoord, entry.note, false);
+        ToolEngine.notifyUpdate();
+        return;
+      }
+      entry.status = "sent_waiting_cancel";
+      this.pushLog(entry.destCoord, `Desvio enviado (${total} tropas como ${entry.commandType}). A aguardar cancelamento.`, true);
+      ToolEngine.notifyUpdate();
+      const stopCancel = ServerClock.scheduleAt(entry.cancelTs, () => {
+        void this.executeCancelStep(entry);
+      });
+      this.activeTimers.set(`${entry.id}:cancel`, stopCancel);
+    }
+    async executeCancelStep(entry) {
+      if (!TabCoordinator.claimCommandLock(`dodge-cancel:${entry.id}`, 3e4)) return;
+      const ok = await PlaceDispatcher.cancelOutgoingByCoord(entry.destCoord, entry.villageId || void 0);
+      entry.status = ok ? "done" : "error";
+      entry.note = ok ? `Cancelado às ${ServerClock.formatMs().slice(0, 8)}` : "Não foi possível cancelar o comando.";
+      this.pushLog(entry.destCoord, entry.note, ok);
+      ActivityLog.add(this.id, this.name, `Desvio ${entry.destCoord}: ${entry.note}`, ok ? "success" : "error");
+      ToolEngine.notifyUpdate();
+    }
+    pushLog(coord, message, ok) {
+      this.logs.unshift({ ts: ServerClock.now(), coord, message, ok });
+      if (this.logs.length > 80) this.logs.pop();
+    }
+    getRuntimeInfo() {
+      const active = this.scheduled.filter((s) => s.status === "pending_send" || s.status === "sent_waiting_cancel");
+      const nextTs = active.length > 0 ? Math.min(...active.map((s) => s.status === "pending_send" ? s.sendTs : s.cancelTs)) : null;
+      const countdownSec = nextTs ? Math.max(0, Math.round((nextTs - ServerClock.now()) / 1e3)) : null;
+      return {
+        running: this.running || active.length > 0,
+        statusText: active.length > 0 ? `${active.length} desvio(s) armado(s)` : this.running ? this.statusText : "Desligado",
+        badge: active.length || void 0,
+        countdownSec,
+        alert: active.length > 0,
+        priority: active.length > 0 ? "critical" : "normal"
+      };
+    }
+    renderTab(activeSubTab = "config") {
+      if (activeSubTab === "agendados") return this.renderScheduledTab();
+      if (activeSubTab === "logs") return this.renderLogsTab();
+      return this.renderConfigTab();
+    }
+    renderConfigTab() {
+      const cfg = this.getConfig();
+      const worldCancel = WorldConfig.get().cancelWindowMin;
+      const previewAtkTs = ServerClock.resolveTargetTimestamp(cfg.manualAttackTime, 0, 0) ?? ServerClock.now() + 25 * 6e4;
+      const tl = computeDodgeTimeline(previewAtkTs, cfg.returnAfterSec, worldCancel);
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Como o Desvio Acontece (Janela do Mundo: ${worldCancel} min)</div>
+                <div class="th-timeline-strip">
+                    <div class="th-tl-step">
+                        <span class="th-tl-dot is-blue"></span>
+                        <strong class="th-mono">${ServerClock.formatMs(tl.sendTs).slice(0, 8)}</strong>
+                        <span>Tropas saem</span>
+                    </div>
+                    <div class="th-tl-line"></div>
+                    <div class="th-tl-step">
+                        <span class="th-tl-dot is-amber"></span>
+                        <strong class="th-mono">${ServerClock.formatMs(tl.cancelTs).slice(0, 8)}</strong>
+                        <span>Cancela a caminho</span>
+                    </div>
+                    <div class="th-tl-line"></div>
+                    <div class="th-tl-step">
+                        <span class="th-tl-dot is-red"></span>
+                        <strong class="th-mono">${ServerClock.formatMs(previewAtkTs).slice(0, 8)}</strong>
+                        <span>Ataque bate vazio</span>
+                    </div>
+                    <div class="th-tl-line"></div>
+                    <div class="th-tl-step">
+                        <span class="th-tl-dot is-green"></span>
+                        <strong class="th-mono">${ServerClock.formatMs(tl.returnTs).slice(0, 8)}</strong>
+                        <span>Volta (+${cfg.returnAfterSec}s)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Agendar Desvio Rápido</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field">
+                        <span>Hora do ataque (HH:MM:SS)</span>
+                        <input class="th-input th-mono" type="text" data-cfg="manualAttackTime" value="${escapeHtml(cfg.manualAttackTime)}" placeholder="14:30:00">
+                    </label>
+                    <label class="th-field">
+                        <span>Origem do ataque (opcional)</span>
+                        <input class="th-input th-mono" type="text" data-cfg="manualOriginCoord" value="${escapeHtml(cfg.manualOriginCoord)}" placeholder="504|480">
+                    </label>
+                    <label class="th-field">
+                        <span>Voltar após impacto (segundos)</span>
+                        <input class="th-input th-mono" type="number" min="5" max="300" data-cfg="returnAfterSec" value="${cfg.returnAfterSec}">
+                    </label>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="schedule-manual">${ICONS.shuffle} Agendar Desvio</button>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Regras, Destino &amp; Proteção de Comandos</div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Destino das tropas</span>
+                        <select class="th-input" data-cfg="destMode">
+                            <option value="custom" ${cfg.destMode === "custom" ? "selected" : ""}>Outra coordenada (Recomendado)</option>
+                            <option value="attacker" ${cfg.destMode === "attacker" ? "selected" : ""}>Aldeia do atacante</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Coordenada segura de destino</span>
+                        <input class="th-input th-mono" type="text" data-cfg="customCoord" value="${escapeHtml(cfg.customCoord)}" placeholder="500|500">
+                    </label>
+                    <label class="th-field">
+                        <span>Enviar comando como</span>
+                        <select class="th-input" data-cfg="sendAs">
+                            <option value="support" ${cfg.sendAs === "support" ? "selected" : ""}>Apoio (mais seguro se falhar cancelamento)</option>
+                            <option value="attack" ${cfg.sendAs === "attack" ? "selected" : ""}>Ataque</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Política para Nobres a chegar</span>
+                        <select class="th-input" data-cfg="noblePolicy">
+                            <option value="leave_for_snipe" ${cfg.noblePolicy === "leave_for_snipe" ? "selected" : ""}>Deixar para o Snipe (Recomendado)</option>
+                            <option value="dodge_too" ${cfg.noblePolicy === "dodge_too" ? "selected" : ""}>Desviar também</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Comandos agendados saindo desta aldeia</span>
+                        <select class="th-input" data-cfg="scheduledTroopPolicy">
+                            <option value="guard" ${cfg.scheduledTroopPolicy === "guard" ? "selected" : ""}>Guardar as tropas deles (Recomendado)</option>
+                            <option value="take_all" ${cfg.scheduledTroopPolicy === "take_all" ? "selected" : ""}>Levar tudo no desvio</option>
+                        </select>
+                    </label>
+                    <div class="th-field">
+                        <span>Desvio automático (tamanhos)</span>
+                        <div class="th-inline-controls" style="margin-top:6px">
+                            <label class="th-check"><input type="checkbox" data-cfg="autoDodge" ${cfg.autoDodge ? "checked" : ""}><span>Auto</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="dodgeLarge" ${cfg.dodgeLarge ? "checked" : ""}><span>Grandes</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="dodgeMedium" ${cfg.dodgeMedium ? "checked" : ""}><span>Médios</span></label>
+                            <label class="th-check"><input type="checkbox" data-cfg="dodgeSmall" ${cfg.dodgeSmall ? "checked" : ""}><span>Pequenos</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="th-divider"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span class="th-field" style="margin:0">Manter na aldeia (0 = desviar todas as tropas desta unidade)</span>
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="zero-keep">Zerar</button>
+                </div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr>${DODGE_UNITS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}</tr></thead>
+                        <tbody>
+                            <tr>
+                                ${DODGE_UNITS.map((u) => `
+                                    <td class="th-center">
+                                        <input class="th-unit-input" type="number" min="0" data-keep-unit="${u}" value="${cfg.keepInVillage[u] ?? 0}">
+                                    </td>
+                                `).join("")}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+    renderScheduledTab() {
+      if (this.scheduled.length === 0) {
+        return `<div class="th-panel"><p class="th-muted">Nenhum desvio agendado de momento. Agenda acima ou clica em <strong>Desviar</strong> no Centro de Defesa Especializada.</p></div>`;
+      }
+      return `
+            <div class="th-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <div class="th-panel-title" style="margin:0">Desvios Agendados (${this.scheduled.length})</div>
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="clear-done">Limpar concluídos</button>
+                </div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr><th>Ataque</th><th>Sai</th><th>Cancela</th><th>Volta</th><th>Destino</th><th>Estado</th><th></th></tr></thead>
+                        <tbody>
+                            ${this.scheduled.map((s) => {
+      const stBadge = s.status === "done" ? `<span class="th-badge th-badge-green">Concluído</span>` : s.status === "error" ? `<span class="th-badge th-badge-red">${escapeHtml(s.note || "Erro")}</span>` : s.status === "sent_waiting_cancel" ? `<span class="th-badge th-badge-amber">A cancelar</span>` : `<span class="th-badge th-badge-blue">Para enviar</span>`;
+      return `
+                                    <tr>
+                                        <td class="th-mono"><strong>${escapeHtml(s.attackTimeHms)}</strong></td>
+                                        <td class="th-mono">${ServerClock.formatMs(s.sendTs).slice(0, 8)}</td>
+                                        <td class="th-mono">${ServerClock.formatMs(s.cancelTs).slice(0, 8)}</td>
+                                        <td class="th-mono">${ServerClock.formatMs(s.returnTs).slice(0, 8)}</td>
+                                        <td class="th-mono">${escapeHtml(s.destCoord)} (${s.commandType === "support" ? "Apoio" : "Ataque"})</td>
+                                        <td>${stBadge}</td>
+                                        <td class="th-num"><button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="cancel-dodge" data-dodge-id="${escapeHtml(s.id)}">Remover</button></td>
+                                    </tr>
+                                `;
+    }).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+    renderLogsTab() {
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Histórico de Desvios (${this.logs.length})</div>
+                ${this.logs.length === 0 ? `<p class="th-muted">Nenhum evento registado ainda.</p>` : this.logs.map((l) => `
+                        <div class="th-log-row">
+                            <span class="th-log-time">${ServerClock.formatMs(l.ts).slice(0, 8)}</span>
+                            <span class="th-log-tool th-mono">${escapeHtml(l.coord)}</span>
+                            <span class="th-badge ${l.ok ? "th-badge-green" : "th-badge-red"}">${l.ok ? "OK" : "ERRO"}</span>
+                            <span>${escapeHtml(l.message)}</span>
+                        </div>
+                    `).join("")}
+            </div>
+        `;
+    }
+    onAction(action, target) {
+      const cfg = this.getConfig();
+      if (action === "schedule-manual") {
+        const ts = ServerClock.resolveTargetTimestamp(cfg.manualAttackTime, 0, 0);
+        if (!ts) {
+          EventBus.emit("toast:show", { message: "Hora inválida. Usa o formato HH:MM:SS.", level: "warn" });
+          return;
+        }
+        this.scheduleDodge(ts, cfg.manualOriginCoord);
+      } else if (action === "zero-keep") {
+        Store.setToolConfig(this.id, { keepInVillage: {} });
+      } else if (action === "clear-done") {
+        this.scheduled = this.scheduled.filter((s) => s.status === "pending_send" || s.status === "sent_waiting_cancel");
+      } else if (action === "cancel-dodge") {
+        const id = target.dataset.dodgeId;
+        if (!id) return;
+        this.activeTimers.get(`${id}:send`)?.();
+        this.activeTimers.get(`${id}:cancel`)?.();
+        this.activeTimers.delete(`${id}:send`);
+        this.activeTimers.delete(`${id}:cancel`);
+        this.scheduled = this.scheduled.filter((s) => s.id !== id);
+      }
+    }
+    onChange(target) {
+      if (target.dataset.keepUnit) {
+        const cfg = this.getConfig();
+        const unit = target.dataset.keepUnit;
+        const val2 = Math.max(0, Math.floor(Number(target.value) || 0));
+        Store.setToolConfig(this.id, {
+          keepInVillage: { ...cfg.keepInVillage, [unit]: val2 }
+        });
+        return;
+      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const SNIPE_UNITS = ["spear", "sword", "axe", "light", "heavy", "ram", "snob"];
+  const DEFAULTS$8 = {
     mode: "cancel-snipe",
+    windowMode: "between_cmds",
     targetTime: "12:00:00",
     targetMs: 500,
+    gapStartMs: 400,
+    gapEndMs: 600,
     roundTripMin: 10,
     offsetMs: 0,
-    autoCancelAfterSend: false
+    attempts: 25,
+    startBeforeSec: 15,
+    troopMode: "all_home",
+    customUnits: { spear: 500, sword: 500, heavy: 150 },
+    destMode: "coord",
+    destCoord: "500|500",
+    sendAs: "attack",
+    execScope: "any_tab",
+    autoSnipeEnabled: false,
+    autoTriggerMode: "before_noble",
+    autoCmdIndex: 1,
+    autoAntiSnipeBeforeNoble: false,
+    autoMaxPerVillage: 1,
+    hideReturnsInPlace: false,
+    tagOnSchedule: "[Snipe Cancel]",
+    tagOnComplete: "[Snipe Cancel✓]",
+    reserveTroopsWhenArmed: true
   };
   function computeCancelSnipePlan(targetHms, targetMs, roundTripMin, offsetMs, maxCancelWindowMin, nowMs = ServerClock.now()) {
     const targetTs = ServerClock.resolveTargetTimestamp(targetHms, targetMs, 0, nowMs);
@@ -6337,52 +7874,104 @@
   class CancelSnipeTool {
     id = "cancel-snipe";
     name = "Cancel-Snipe & Anti-Snipe";
-    shortDesc = "Calcula e executa envio + cancelamento ao milissegundo com compensação de ping.";
-    infoBanner = "Usa o relógio sincronizado com o servidor do jogo ao milissegundo. Suporta compensação de latência negativa (recuando para o segundo anterior corretamente), teste de sincronização e cancelamento assistido ou automático.";
+    shortDesc = "Calcula e executa envio + cancelamento ao milissegundo com brechas de NT, modo automático e reserva.";
+    infoBanner = "Sincronizado ao milissegundo com o servidor. Reserva automaticamente as tropas selecionadas enquanto está armado para que o Farm e a Coleta não as gastem.";
     category = "defesa";
-    screenLabel = "Praça de Reunião";
+    screenLabel = "Praça / Qualquer aba";
     targetScreen = { screen: "place" };
     accent = "#0ea5e9";
     icon = ICONS.scissors;
     armedPhase = "idle";
     cancelTimerFn = null;
     armedTargetTs = null;
+    activeReservationId = null;
     statusText = "Em espera";
     syncTestResult = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$5);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
+      return {
+        ...DEFAULTS$8,
+        ...cfg,
+        customUnits: { ...DEFAULTS$8.customUnits, ...cfg.customUnits ?? {} }
+      };
     }
     matchesScreen(screen) {
-      return screen === "place";
+      const cfg = this.getConfig();
+      return cfg.execScope === "any_tab" ? true : screen === "place";
     }
     getSubTabs() {
       return [
-        { id: "calc", label: "Calculadora & Disparo", icon: ICONS.scissors },
-        { id: "sync", label: "Calibração & Teste", icon: ICONS.clock }
+        { id: "calc", label: "Calculadora & Brecha", icon: ICONS.scissors },
+        { id: "auto", label: "Automático", icon: ICONS.zap, badge: this.getConfig().autoSnipeEnabled ? "ON" : void 0 },
+        { id: "sync", label: "Calibração & Teste", icon: ICONS.clock },
+        { id: "config", label: "Opções", icon: ICONS.sliders }
       ];
+    }
+    constructor() {
+      EventBus.on("defense:handoff", (payload) => {
+        if (payload.action !== "cancel-snipe") return;
+        const cfg = this.getConfig();
+        const midMs = Math.max(0, Math.min(999, payload.arrivalMs > 50 ? payload.arrivalMs - 50 : payload.arrivalMs));
+        Store.setToolConfig(this.id, {
+          targetTime: payload.arrivalHms,
+          targetMs: midMs,
+          gapStartMs: Math.max(0, payload.arrivalMs - 100),
+          gapEndMs: payload.arrivalMs,
+          destCoord: payload.originCoord || cfg.destCoord
+        });
+        this.statusText = `Alvo carregado: ${payload.arrivalHms}.${String(midMs).padStart(3, "0")} (${payload.label})`;
+        ToolEngine.notifyUpdate();
+      });
+    }
+    onEnable() {
+      this.applyHideReturnsInPlace();
     }
     onDisable() {
       this.disarm();
+      this.restoreReturnsInPlace();
+    }
+    applyHideReturnsInPlace() {
+      if (!this.getConfig().hideReturnsInPlace) {
+        this.restoreReturnsInPlace();
+        return;
+      }
+      document.querySelectorAll("#commands_outgoings tr.command-row").forEach((row) => {
+        const isReturn = Boolean(row.querySelector("img[src*='return']"));
+        if (isReturn) row.style.display = "none";
+      });
+    }
+    restoreReturnsInPlace() {
+      document.querySelectorAll("#commands_outgoings tr.command-row").forEach((row) => {
+        row.style.display = "";
+      });
+    }
+    releaseReservation() {
+      if (this.activeReservationId) {
+        TroopReservationLedger.release(this.activeReservationId);
+        this.activeReservationId = null;
+      }
     }
     disarm() {
       this.cancelTimerFn?.();
       this.cancelTimerFn = null;
       this.armedPhase = "idle";
       this.armedTargetTs = null;
+      this.releaseReservation();
       this.statusText = "Desarmado";
       ToolEngine.notifyUpdate();
     }
-    armSend() {
+    armSend(backgroundMode = false) {
+      const cfg = this.getConfig();
       const submitBtn = GameSelectors.getConfirmSubmitBtn();
-      if (!submitBtn) {
-        this.statusText = "Abre a página de confirmação da Praça de Reunião primeiro.";
+      if (!backgroundMode && !submitBtn) {
+        this.statusText = "Abre a confirmação da Praça ou usa 'Armar via Background (qualquer aba)'.";
         EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
         return;
       }
-      const cfg = this.getConfig();
+      const effectiveMs = cfg.windowMode === "between_cmds" ? Math.round((cfg.gapStartMs + cfg.gapEndMs) / 2) : cfg.targetMs;
       const plan = computeCancelSnipePlan(
         cfg.targetTime,
-        cfg.targetMs,
+        effectiveMs,
         cfg.roundTripMin,
         cfg.offsetMs,
         WorldConfig.get().cancelWindowMin
@@ -6395,18 +7984,61 @@
       this.disarm();
       this.armedPhase = "send";
       this.armedTargetTs = plan.sendTs;
-      this.statusText = `Armado para ENVIAR às ${plan.sendFormatted}`;
+      if (cfg.reserveTroopsWhenArmed && GameData.villageId) {
+        const unitsToLock = cfg.troopMode === "custom" ? cfg.customUnits : PlaceDispatcher.readHomeUnitsFromDom(document);
+        this.activeReservationId = TroopReservationLedger.reserve({
+          villageId: GameData.villageId,
+          source: "snipe",
+          label: `Cancel-Snipe ${cfg.targetTime}.${String(effectiveMs).padStart(3, "0")}`,
+          units: unitsToLock,
+          expiresAt: plan.cancelTs + 6e4
+        });
+      }
+      this.statusText = `Armado (${backgroundMode ? "Background" : "Praça"}) — ENVIAR às ${plan.sendFormatted}`;
       ActivityLog.add(this.id, this.name, `Envio armado: ${plan.sendFormatted} | Cancelar: ${plan.cancelFormatted}.`, "success");
       sessionStorage.setItem("th_pending_cancel_ts", String(plan.cancelTs));
       this.cancelTimerFn = ServerClock.scheduleAt(plan.sendTs, () => {
-        GameSelectors.getConfirmSubmitBtn()?.click();
-        this.armedPhase = "idle";
-        this.armedTargetTs = null;
-        this.statusText = `Enviado! Cancelar às ${plan.cancelFormatted}`;
-        ActivityLog.add(this.id, this.name, `Comando enviado! Cancelar às ${plan.cancelFormatted}.`, "success");
-        ToolEngine.notifyUpdate();
+        if (backgroundMode) {
+          void this.runBackgroundSendAndCancel(plan);
+        } else {
+          GameSelectors.getConfirmSubmitBtn()?.click();
+          this.armedPhase = "idle";
+          this.armedTargetTs = null;
+          this.statusText = `Enviado! Cancelar às ${plan.cancelFormatted}`;
+          ActivityLog.add(this.id, this.name, `Comando enviado! Cancelar às ${plan.cancelFormatted}.`, "success");
+          ToolEngine.notifyUpdate();
+        }
       });
       ToolEngine.notifyUpdate();
+    }
+    async runBackgroundSendAndCancel(plan) {
+      const cfg = this.getConfig();
+      const home = await PlaceDispatcher.fetchHomeUnits();
+      const units = cfg.troopMode === "custom" ? cfg.customUnits : home;
+      const res = await PlaceDispatcher.sendCommand(cfg.destCoord, units, {
+        commandType: cfg.sendAs,
+        critical: true
+      });
+      if (!res.ok) {
+        this.statusText = `Falha no envio background: ${res.error ?? "erro"}`;
+        this.disarm();
+        EventBus.emit("toast:show", { message: this.statusText, level: "error" });
+        return;
+      }
+      this.armedPhase = "cancel";
+      this.armedTargetTs = plan.cancelTs;
+      this.statusText = `Enviado! A aguardar cancelamento às ${plan.cancelFormatted}`;
+      ToolEngine.notifyUpdate();
+      this.cancelTimerFn = ServerClock.scheduleAt(plan.cancelTs, () => {
+        void PlaceDispatcher.cancelOutgoingByCoord(cfg.destCoord).then((ok) => {
+          this.releaseReservation();
+          this.armedPhase = "idle";
+          this.armedTargetTs = null;
+          this.statusText = ok ? `Snipe concluído! Cancelado às ${ServerClock.formatMs()}` : "Enviado, mas falha ao cancelar automaticamente!";
+          ActivityLog.add(this.id, this.name, this.statusText, ok ? "success" : "error");
+          ToolEngine.notifyUpdate();
+        });
+      });
     }
     armCancelCommand() {
       const cancelLink = document.querySelector("#commands_outgoings a.command-cancel, a.command-cancel");
@@ -6437,6 +8069,7 @@
         const link = document.querySelector("#commands_outgoings a.command-cancel, a.command-cancel");
         link?.click();
         sessionStorage.removeItem("th_pending_cancel_ts");
+        this.releaseReservation();
         this.armedPhase = "idle";
         this.armedTargetTs = null;
         this.statusText = `Cancelado às ${ServerClock.formatMs()}`;
@@ -6464,48 +8097,74 @@
         statusText: this.statusText,
         countdownSec,
         nextRunAt: this.armedTargetTs,
-        alert: this.armedPhase !== "idle"
+        alert: this.armedPhase !== "idle",
+        priority: this.armedPhase !== "idle" ? "critical" : "normal"
       };
     }
     renderTab(activeSubTab = "calc") {
+      if (activeSubTab === "auto") return this.renderAutoTab();
       if (activeSubTab === "sync") return this.renderSyncTab();
+      if (activeSubTab === "config") return this.renderConfigTab();
+      return this.renderCalcTab();
+    }
+    renderCalcTab() {
       const cfg = this.getConfig();
       const worldCancel = WorldConfig.get().cancelWindowMin;
-      const plan = computeCancelSnipePlan(cfg.targetTime, cfg.targetMs, cfg.roundTripMin, cfg.offsetMs, worldCancel);
+      const effectiveMs = cfg.windowMode === "between_cmds" ? Math.round((cfg.gapStartMs + cfg.gapEndMs) / 2) : cfg.targetMs;
+      const plan = computeCancelSnipePlan(cfg.targetTime, effectiveMs, cfg.roundTripMin, cfg.offsetMs, worldCancel);
       const onConfirm = Boolean(GameSelectors.getConfirmSubmitBtn());
       const hasCancelBtn = Boolean(document.querySelector("#commands_outgoings a.command-cancel, a.command-cancel"));
       const marchSec = GameSelectors.readMarchDurationSec();
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Configuração de Cancel-Snipe / Anti-Snipe</div>
-                <div class="th-form-grid">
-                    <label class="th-field">
-                        <span>Modo</span>
-                        <select class="th-input" data-cfg="mode">
-                            <option value="cancel-snipe" ${cfg.mode === "cancel-snipe" ? "selected" : ""}>Cancel-Snipe Defensivo (cortar NT)</option>
-                            <option value="anti-snipe" ${cfg.mode === "anti-snipe" ? "selected" : ""}>Anti-Snipe (encaixar limpeza antes do nobre)</option>
-                        </select>
-                    </label>
-                    <label class="th-field">
-                        <span>Hora alvo de impacto (HH:MM:SS)</span>
-                        <input class="th-input" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}" placeholder="14:30:00">
-                    </label>
-                    <label class="th-field">
-                        <span>Milissegundos alvo (0–999)</span>
-                        <input class="th-input" type="number" min="0" max="999" data-cfg="targetMs" value="${cfg.targetMs}">
-                    </label>
-                    <label class="th-field">
-                        <span>Ida + Volta (minutos pares · máx ${worldCancel * 2}m)</span>
-                        <input class="th-input" type="number" min="2" max="${worldCancel * 2}" step="2" data-cfg="roundTripMin" value="${cfg.roundTripMin}">
-                    </label>
-                    <label class="th-field">
-                        <span>Compensação de Ping / Offset (ms — aceita negativo!)</span>
-                        <input class="th-input" type="number" min="-1500" max="1500" data-cfg="offsetMs" value="${cfg.offsetMs}">
-                    </label>
-                    <div class="th-field">
-                        <span>Duração lida do TW (confirmação)</span>
-                        <div class="th-input" style="opacity:.8">${marchSec ? `${Math.floor(marchSec / 60)}m ${marchSec % 60}s` : "Abre a confirmação"}</div>
+                <div class="th-panel-title">Janela de Retorno &amp; Brecha no Trem de Nobres</div>
+                <div class="th-chips" style="margin-bottom:12px">
+                    <button type="button" class="th-chip ${cfg.windowMode === "between_cmds" ? "is-active" : ""}" data-tool-action="set-win-mode" data-mode="between_cmds">Entre dois comandos (Brecha NT)</button>
+                    <button type="button" class="th-chip ${cfg.windowMode === "delta_ms" ? "is-active" : ""}" data-tool-action="set-win-mode" data-mode="delta_ms">Diferença em ms</button>
+                    <button type="button" class="th-chip ${cfg.windowMode === "manual" ? "is-active" : ""}" data-tool-action="set-win-mode" data-mode="manual">Horário manual exato</button>
+                </div>
+
+                ${cfg.windowMode === "between_cmds" ? `
+                    <div class="th-nt-gap-box">
+                        <div class="th-nt-node"><span class="th-badge th-badge-red">1º Nobre / Full</span><strong class="th-mono">${escapeHtml(cfg.targetTime)}.${String(cfg.gapStartMs).padStart(3, "0")}</strong></div>
+                        <div class="th-nt-slot">
+                            <span>↩ Suas tropas voltam aqui</span>
+                            <strong class="th-mono">${escapeHtml(cfg.targetTime)}.${String(effectiveMs).padStart(3, "0")}</strong>
+                            <span class="th-muted">(janela de ${Math.max(0, cfg.gapEndMs - cfg.gapStartMs)} ms)</span>
+                        </div>
+                        <div class="th-nt-node"><span class="th-badge th-badge-red">2º Nobre</span><strong class="th-mono">${escapeHtml(cfg.targetTime)}.${String(cfg.gapEndMs).padStart(3, "0")}</strong></div>
                     </div>
+                ` : ""}
+
+                <div class="th-form-grid th-grid-3" style="margin-top:12px">
+                    <label class="th-field">
+                        <span>Hora alvo (HH:MM:SS)</span>
+                        <input class="th-input th-mono" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}" placeholder="14:30:00">
+                    </label>
+                    ${cfg.windowMode === "between_cmds" ? `
+                        <label class="th-field"><span>Início da brecha (ms)</span><input class="th-input th-mono" type="number" min="0" max="999" data-cfg="gapStartMs" value="${cfg.gapStartMs}"></label>
+                        <label class="th-field"><span>Fim da brecha (ms)</span><input class="th-input th-mono" type="number" min="0" max="999" data-cfg="gapEndMs" value="${cfg.gapEndMs}"></label>
+                    ` : `
+                        <label class="th-field"><span>Milissegundos alvo (0–999)</span><input class="th-input th-mono" type="number" min="0" max="999" data-cfg="targetMs" value="${cfg.targetMs}"></label>
+                        <label class="th-field"><span>Modo tático</span>
+                            <select class="th-input" data-cfg="mode">
+                                <option value="cancel-snipe" ${cfg.mode === "cancel-snipe" ? "selected" : ""}>Cancel-Snipe (Defesa)</option>
+                                <option value="anti-snipe" ${cfg.mode === "anti-snipe" ? "selected" : ""}>Anti-Snipe (Ataque)</option>
+                            </select>
+                        </label>
+                    `}
+                    <label class="th-field">
+                        <span>Ida + Volta (min pares · máx ${worldCancel * 2}m)</span>
+                        <input class="th-input th-mono" type="number" min="2" max="${worldCancel * 2}" step="2" data-cfg="roundTripMin" value="${cfg.roundTripMin}">
+                    </label>
+                    <label class="th-field">
+                        <span>Compensação Ping / Offset (ms)</span>
+                        <input class="th-input th-mono" type="number" min="-1500" max="1500" data-cfg="offsetMs" value="${cfg.offsetMs}">
+                    </label>
+                    <label class="th-field">
+                        <span>Destino (para modo Background)</span>
+                        <input class="th-input th-mono" type="text" data-cfg="destCoord" value="${escapeHtml(cfg.destCoord)}" placeholder="500|500">
+                    </label>
                 </div>
 
                 ${plan ? `
@@ -6518,21 +8177,75 @@
                             <span class="th-mini-label">2. Cancelar comando às</span>
                             <strong class="th-mini-val th-text-amber th-mono">${escapeHtml(plan.cancelFormatted)}</strong>
                         </div>
+                        <div class="th-mini-stat">
+                            <span class="th-mini-label">Marcha lida (Praça)</span>
+                            <strong class="th-mini-val th-mono">${marchSec ? `${Math.floor(marchSec / 60)}m ${marchSec % 60}s` : "—"}</strong>
+                        </div>
                     </div>
                     ${plan.warning ? `<p class="th-status-msg th-text-red">${escapeHtml(plan.warning)}</p>` : ""}
+                ` : ""}
+
+                <div class="th-divider"></div>
+                <div class="th-inline-controls" style="margin-bottom:10px">
+                    <span class="th-field" style="margin:0">Tropas para modo Background:</span>
+                    <button type="button" class="th-chip ${cfg.troopMode === "all_home" ? "is-active" : ""}" data-tool-action="set-troop-mode" data-mode="all_home">Todas em casa</button>
+                    <button type="button" class="th-chip ${cfg.troopMode === "custom" ? "is-active" : ""}" data-tool-action="set-troop-mode" data-mode="custom">Escolher quantidades</button>
+                    <select class="th-input" style="width:auto" data-cfg="sendAs">
+                        <option value="attack" ${cfg.sendAs === "attack" ? "selected" : ""}>Enviar como Ataque</option>
+                        <option value="support" ${cfg.sendAs === "support" ? "selected" : ""}>Enviar como Apoio</option>
+                    </select>
+                </div>
+
+                ${cfg.troopMode === "custom" ? `
+                    <div class="th-table-wrap" style="margin-bottom:10px">
+                        <table class="th-table">
+                            <thead><tr>${SNIPE_UNITS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}</tr></thead>
+                            <tbody><tr>${SNIPE_UNITS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-snipe-unit="${u}" value="${cfg.customUnits[u] ?? 0}"></td>`).join("")}</tr></tbody>
+                        </table>
+                    </div>
                 ` : ""}
 
                 <div class="th-btn-row">
                     ${this.armedPhase !== "idle" ? `<button type="button" class="th-btn th-btn-danger" data-tool-action="disarm">Desarmar agora</button>` : `
                             <button type="button" class="th-btn th-btn-primary" data-tool-action="arm-send" ${onConfirm ? "" : "disabled"}>
-                                ${onConfirm ? "Armar Envio Automático" : "Abre a confirmação de ataque"}
+                                ${onConfirm ? "Armar Envio na Praça" : "Abre confirmação na Praça"}
+                            </button>
+                            <button type="button" class="th-btn th-btn-primary" data-tool-action="arm-bg">
+                                ${ICONS.zap} Armar Envio + Cancelar Automático
                             </button>
                             <button type="button" class="th-btn th-btn-ghost" data-tool-action="arm-cancel" ${hasCancelBtn ? "" : "disabled"}>
-                                ${hasCancelBtn ? "Armar Cancelamento Automático" : "Sem comando cancelável na Praça"}
+                                ${hasCancelBtn ? "Armar Só Cancelar" : "Sem comando cancelável"}
                             </button>
                         `}
                 </div>
                 <p class="th-status-msg">${escapeHtml(this.statusText)}</p>
+            </div>
+        `;
+    }
+    renderAutoTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Snipe por Cancelamento Automático</div>
+                <p class="th-help">Agenda o cancel-snipe automaticamente quando um ataque com nobre entra na janela de 20 minutos antes do impacto.</p>
+                <div class="th-check-row" style="margin-bottom:12px">
+                    <label class="th-check"><input type="checkbox" data-cfg="autoSnipeEnabled" ${cfg.autoSnipeEnabled ? "checked" : ""}><span>Ativar Snipe Automático nesta conta</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="autoAntiSnipeBeforeNoble" ${cfg.autoAntiSnipeBeforeNoble ? "checked" : ""}><span>Usar apoio/anti-snipe leve antes do 1º nobre</span></label>
+                </div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Onde as tropas devem voltar</span>
+                        <select class="th-input" data-cfg="autoTriggerMode">
+                            <option value="before_noble" ${cfg.autoTriggerMode === "before_noble" ? "selected" : ""}>Antes do nobre (corta no 2º nobre)</option>
+                            <option value="before_green_noble" ${cfg.autoTriggerMode === "before_green_noble" ? "selected" : ""}>Antes do nobre verde (pequeno)</option>
+                            <option value="after_cmd_n" ${cfg.autoTriggerMode === "after_cmd_n" ? "selected" : ""}>Depois do comando Nº selecionado</option>
+                            <option value="after_last_dodge" ${cfg.autoTriggerMode === "after_last_dodge" ? "selected" : ""}>Depois do último comando (funciona como desvio)</option>
+                        </select>
+                    </label>
+                    <label class="th-field"><span>Máximo de snipes simultâneos por aldeia</span><input class="th-input th-mono" type="number" min="1" max="5" data-cfg="autoMaxPerVillage" value="${cfg.autoMaxPerVillage}"></label>
+                    <label class="th-field"><span>Tentativas de precisão</span><input class="th-input th-mono" type="number" min="1" max="50" data-cfg="attempts" value="${cfg.attempts}"></label>
+                    <label class="th-field"><span>Começar tentativa antes (segundos)</span><input class="th-input th-mono" type="number" min="2" max="60" data-cfg="startBeforeSec" value="${cfg.startBeforeSec}"></label>
+                </div>
             </div>
         `;
     }
@@ -6541,22 +8254,13 @@
       const cfg = this.getConfig();
       return `
             <div class="th-kpi-row">
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Fonte do Relógio</span>
-                    <strong class="th-mini-val">${escapeHtml(clk.source)}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Offset Servidor</span>
-                    <strong class="th-mini-val th-mono">${clk.offsetMs} ms</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">RTT / Ping Medido</span>
-                    <strong class="th-mini-val th-mono">${clk.rttMs} ms</strong>
-                </div>
+                <div class="th-mini-stat"><span class="th-mini-label">Fonte do Relógio</span><strong class="th-mini-val">${escapeHtml(clk.source)}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Offset Servidor</span><strong class="th-mini-val th-mono">${clk.offsetMs} ms</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">RTT / Ping Medido</span><strong class="th-mini-val th-mono">${clk.rttMs} ms</strong></div>
             </div>
 
             <div class="th-panel">
-                <div class="th-panel-title">Calibração de Latência & Teste de Disparo</div>
+                <div class="th-panel-title">Calibração de Latência &amp; Teste de Disparo</div>
                 <p class="th-help">Calibra o RTT contra o servidor e aplica metade do ping (<code>-RTT/2</code>) automaticamente como offset, ou executa um teste de 2s sem enviar tropas reais.</p>
                 <div class="th-btn-row">
                     <button type="button" class="th-btn th-btn-primary" data-tool-action="calibrate-rtt">Calibrar Ping / RTT</button>
@@ -6567,13 +8271,44 @@
             </div>
         `;
     }
-    async onAction(action) {
+    renderConfigTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Onde Executar, Etiquetas &amp; Reserva</div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Onde os snipes são executados</span>
+                        <select class="th-input" data-cfg="execScope">
+                            <option value="any_tab" ${cfg.execScope === "any_tab" ? "selected" : ""}>Qualquer aba do jogo (a Praça tem prioridade)</option>
+                            <option value="place_only" ${cfg.execScope === "place_only" ? "selected" : ""}>Apenas na aba fixa da Praça de Reuniões</option>
+                        </select>
+                    </label>
+                    <label class="th-field"><span>Etiqueta ao agendar</span><input class="th-input" type="text" data-cfg="tagOnSchedule" value="${escapeHtml(cfg.tagOnSchedule)}"></label>
+                    <label class="th-field"><span>Etiqueta ao concluir</span><input class="th-input" type="text" data-cfg="tagOnComplete" value="${escapeHtml(cfg.tagOnComplete)}"></label>
+                </div>
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="reserveTroopsWhenArmed" ${cfg.reserveTroopsWhenArmed ? "checked" : ""}><span>Reservar tropas no Livro de Reservas enquanto armado (impede Farm/Coleta de usá-las)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="hideReturnsInPlace" ${cfg.hideReturnsInPlace ? "checked" : ""}><span>Ocultar retornos e farm na Praça de Reuniões</span></label>
+                </div>
+            </div>
+        `;
+    }
+    async onAction(action, target) {
       if (action === "arm-send") {
-        this.armSend();
+        this.armSend(false);
+      } else if (action === "arm-bg") {
+        this.armSend(true);
       } else if (action === "arm-cancel") {
         this.armCancelCommand();
       } else if (action === "disarm") {
         this.disarm();
+      } else if (action === "set-win-mode") {
+        const mode = target.dataset.mode;
+        if (mode) Store.setToolConfig(this.id, { windowMode: mode });
+      } else if (action === "set-troop-mode") {
+        const mode = target.dataset.mode;
+        if (mode) Store.setToolConfig(this.id, { troopMode: mode });
       } else if (action === "calibrate-rtt") {
         const state = await ServerClock.calibrateRtt(3);
         this.syncTestResult = `Calibrado: RTT=${state.rttMs}ms · Offset=${state.offsetMs}ms (${state.source})`;
@@ -6586,6 +8321,651 @@
       }
     }
     onChange(target) {
+      if (target.dataset.snipeUnit) {
+        const cfg = this.getConfig();
+        const unit = target.dataset.snipeUnit;
+        const qty = Math.max(0, Math.floor(Number(target.value) || 0));
+        Store.setToolConfig(this.id, { customUnits: { ...cfg.customUnits, [unit]: qty } });
+        return;
+      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+      if (key === "hideReturnsInPlace") this.applyHideReturnsInPlace();
+    }
+  }
+  const SUPPORT_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
+  const DEFAULTS$7 = {
+    targetCoord: "500|500",
+    arrivalTime: "20:47:13",
+    arrivalMs: 787,
+    originCoordsText: "",
+    unitsPerSupport: { spear: 1500, sword: 1500, heavy: 250 },
+    orderMode: "closest",
+    distribution: "max",
+    splitBetween: 3,
+    excludeAttacked: true,
+    excludeScheduled: true,
+    reserveHomePct: 10,
+    minTroopThreshold: 100,
+    spacingSec: 2,
+    diversifyOrigins: true
+  };
+  class SupportSnipeTool {
+    id = "support-snipe";
+    name = "Snipe por Apoio em Massa";
+    shortDesc = "Calcula saídas ao milissegundo de múltiplas aldeias para encaixar apoios nas brechas de NTs.";
+    infoBanner = "Wizard em 3 passos: define a aldeia-alvo e a brecha exata do NT, escolhe as aldeias de origem/regras e gera o plano de saída + pedido BB-Code pronto para a tribo.";
+    category = "defesa";
+    screenLabel = "Toda tela";
+    accent = "#14b8a6";
+    icon = ICONS.crosshair;
+    running = false;
+    plan = [];
+    constructor() {
+      EventBus.on("defense:handoff", (payload) => {
+        if (payload.action !== "support-snipe") return;
+        Store.setToolConfig(this.id, {
+          targetCoord: payload.targetVillageCoord || this.getConfig().targetCoord,
+          arrivalTime: payload.arrivalHms,
+          arrivalMs: payload.arrivalMs
+        });
+        this.generatePlan();
+      });
+    }
+    getConfig() {
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$7);
+      return {
+        ...DEFAULTS$7,
+        ...cfg,
+        unitsPerSupport: { ...DEFAULTS$7.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
+      };
+    }
+    matchesScreen() {
+      return true;
+    }
+    getSubTabs() {
+      return [
+        { id: "aldeias", label: "1. Aldeia & Brecha", icon: ICONS.target },
+        { id: "ajustes", label: "2. Ajustes", icon: ICONS.sliders },
+        { id: "resultado", label: "3. Plano & Pedido", icon: ICONS.list, badge: this.plan.length || void 0 }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+    }
+    onDisable() {
+      this.running = false;
+    }
+    findSlowestSelectedUnit(units) {
+      let slowest = "heavy";
+      let maxBase = 0;
+      for (const u of SUPPORT_UNITS) {
+        if ((units[u] ?? 0) > 0 && UNIT_SPECS[u].baseMinPerField > maxBase) {
+          maxBase = UNIT_SPECS[u].baseMinPerField;
+          slowest = u;
+        }
+      }
+      return slowest;
+    }
+    generatePlan() {
+      const cfg = this.getConfig();
+      const arrivalTs = ServerClock.resolveTargetTimestamp(cfg.arrivalTime, cfg.arrivalMs, 0);
+      if (!arrivalTs) {
+        EventBus.emit("toast:show", { message: "Hora de chegada inválida (usa HH:MM:SS).", level: "warn" });
+        return;
+      }
+      const rawOrigins = cfg.originCoordsText.match(/\b\d{3}\|\d{3}\b/g) ?? [];
+      const uniqueOrigins = Array.from(new Set(rawOrigins)).filter((c) => c !== cfg.targetCoord.trim());
+      const curCoord = GameData.villageCoord;
+      if (uniqueOrigins.length === 0 && curCoord && curCoord !== cfg.targetCoord.trim()) {
+        uniqueOrigins.push(curCoord);
+      }
+      const slowest = this.findSlowestSelectedUnit(cfg.unitsPerSupport);
+      const now = ServerClock.now();
+      const items = uniqueOrigins.map((origin) => {
+        const dist = calcDistance(origin, cfg.targetCoord.trim());
+        const travelSec = WorldConfig.travelSeconds(slowest, dist);
+        const launchTs = arrivalTs - travelSec * 1e3;
+        const factor = cfg.distribution === "fraction" && cfg.splitBetween > 1 ? 1 / cfg.splitBetween : 1;
+        const units = {};
+        for (const u of SUPPORT_UNITS) {
+          const q = Math.floor((cfg.unitsPerSupport[u] ?? 0) * factor);
+          if (q > 0) units[u] = q;
+        }
+        return {
+          originCoord: origin,
+          distance: dist,
+          slowestUnit: slowest,
+          travelSec,
+          launchTs,
+          feasible: launchTs > now + 5e3,
+          units
+        };
+      });
+      items.sort((a, b) => cfg.orderMode === "closest" ? a.distance - b.distance : b.distance - a.distance);
+      this.plan = items.slice(0, Math.max(1, cfg.splitBetween || 10));
+      EventBus.emit("toast:show", {
+        message: `Plano gerado: ${this.plan.filter((p) => p.feasible).length}/${this.plan.length} aldeias viáveis.`,
+        level: "success"
+      });
+    }
+    buildSupportBbCode() {
+      const cfg = this.getConfig();
+      const unitTxt = SUPPORT_UNITS.filter((u) => (cfg.unitsPerSupport[u] ?? 0) > 0).map((u) => `${cfg.unitsPerSupport[u]} ${UNIT_SPECS[u].short}`).join(" + ");
+      return `[b]Pedido de Snipe por Apoio[/b]
+Alvo: [coord]${cfg.targetCoord}[/coord]
+Chegada ideal: [b]${cfg.arrivalTime}.${String(cfg.arrivalMs).padStart(3, "0")}[/b]
+Meta por apoio: ${unitTxt || "Defesa disponível"}`;
+    }
+    getRuntimeInfo() {
+      const feasible = this.plan.filter((p) => p.feasible).length;
+      return {
+        running: this.running,
+        statusText: feasible > 0 ? `${feasible} saída(s) viável(is)` : this.running ? "Pronto" : "Desligado",
+        badge: feasible || void 0
+      };
+    }
+    renderTab(activeSubTab = "aldeias") {
+      const cfg = this.getConfig();
+      if (activeSubTab === "ajustes") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Regras de Origem &amp; Distribuição</div>
+                    <div class="th-form-grid">
+                        <label class="th-field">
+                            <span>Quem usar primeiro</span>
+                            <select class="th-input" data-cfg="orderMode">
+                                <option value="closest" ${cfg.orderMode === "closest" ? "selected" : ""}>Mais próximas primeiro</option>
+                                <option value="farthest" ${cfg.orderMode === "farthest" ? "selected" : ""}>Mais distantes primeiro</option>
+                            </select>
+                        </label>
+                        <label class="th-field">
+                            <span>Distribuição</span>
+                            <select class="th-input" data-cfg="distribution">
+                                <option value="max" ${cfg.distribution === "max" ? "selected" : ""}>Máximo por aldeia</option>
+                                <option value="fraction" ${cfg.distribution === "fraction" ? "selected" : ""}>Fracionado entre aldeias</option>
+                            </select>
+                        </label>
+                        <label class="th-field"><span>Dividir entre (aldeias)</span><input class="th-input th-mono" type="number" min="1" max="50" data-cfg="splitBetween" value="${cfg.splitBetween}"></label>
+                        <label class="th-field"><span>Reserva em casa (%)</span><input class="th-input th-mono" type="number" min="0" max="90" data-cfg="reserveHomePct" value="${cfg.reserveHomePct}"></label>
+                        <label class="th-field"><span>Mínimo por tropa</span><input class="th-input th-mono" type="number" min="0" max="5000" data-cfg="minTroopThreshold" value="${cfg.minTroopThreshold}"></label>
+                        <label class="th-field"><span>Espaçamento entre saídas (s)</span><input class="th-input th-mono" type="number" min="0" max="60" data-cfg="spacingSec" value="${cfg.spacingSec}"></label>
+                    </div>
+                    <div class="th-check-row">
+                        <label class="th-check"><input type="checkbox" data-cfg="excludeAttacked" ${cfg.excludeAttacked ? "checked" : ""}><span>Não usar aldeias sob ataque</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="excludeScheduled" ${cfg.excludeScheduled ? "checked" : ""}><span>Descontar tropas já agendadas</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="diversifyOrigins" ${cfg.diversifyOrigins ? "checked" : ""}><span>Diversificar origens para não coincidir saída</span></label>
+                    </div>
+                </div>
+            `;
+      }
+      if (activeSubTab === "resultado") {
+        return `
+                <div class="th-panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                        <div class="th-panel-title" style="margin:0">Plano de Saídas (${this.plan.length})</div>
+                        <div style="display:flex;gap:6px">
+                            <button type="button" class="th-btn th-btn-primary th-btn-xs" data-tool-action="generate">Gerar plano</button>
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="copy-bbcode">Copiar Pedido BB-Code</button>
+                        </div>
+                    </div>
+                    ${this.plan.length === 0 ? `<p class="th-muted">Cola as coordenadas das tuas aldeias de defesa no passo 1 e clica em <strong>Gerar plano</strong>.</p>` : `<div class="th-table-wrap"><table class="th-table">
+                            <thead><tr><th>Origem</th><th class="th-num">Campos</th><th>Unid. lenta</th><th>Saída Exata</th><th>Estado</th></tr></thead>
+                            <tbody>
+                                ${this.plan.map((p) => `
+                                    <tr>
+                                        <td class="th-mono"><strong>${escapeHtml(p.originCoord)}</strong></td>
+                                        <td class="th-num th-mono">${p.distance.toFixed(1)}</td>
+                                        <td>${renderUnitIcon(p.slowestUnit, 16)} ${escapeHtml(UNIT_SPECS[p.slowestUnit].short)}</td>
+                                        <td class="th-mono"><strong>${ServerClock.formatMs(p.launchTs)}</strong></td>
+                                        <td>${p.feasible ? `<span class="th-badge th-badge-green">Viável</span>` : `<span class="th-badge th-badge-red">Tarde demais</span>`}</td>
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                           </table></div>`}
+                </div>
+            `;
+      }
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Alvo, Brecha do NT &amp; Tropas do Apoio</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Aldeia alvo</span><input class="th-input th-mono" type="text" data-cfg="targetCoord" value="${escapeHtml(cfg.targetCoord)}"></label>
+                    <label class="th-field"><span>Chegada ideal (HH:MM:SS)</span><input class="th-input th-mono" type="text" data-cfg="arrivalTime" value="${escapeHtml(cfg.arrivalTime)}"></label>
+                    <label class="th-field"><span>Milissegundos (.ms)</span><input class="th-input th-mono" type="number" min="0" max="999" data-cfg="arrivalMs" value="${cfg.arrivalMs}"></label>
+                </div>
+
+                <div class="th-btn-row" style="margin-bottom:10px">
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="preset-std">Defesa Padrão (1500/1500/250)</button>
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="preset-hc">Snipe Rápido CP (600 CP)</button>
+                </div>
+
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr>${SUPPORT_UNITS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}</tr></thead>
+                        <tbody><tr>${SUPPORT_UNITS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-sup-unit="${u}" value="${cfg.unitsPerSupport[u] ?? 0}"></td>`).join("")}</tr></tbody>
+                    </table>
+                </div>
+
+                <label class="th-field" style="margin-top:12px">
+                    <span>Aldeias de origem disponíveis (uma coordenada por linha ou separadas por espaço)</span>
+                    <textarea class="th-textarea th-mono" rows="3" data-cfg="originCoordsText" placeholder="495|488 499|490 502|486">${escapeHtml(cfg.originCoordsText)}</textarea>
+                </label>
+
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="generate">Gerar Plano de Saídas</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="copy-bbcode">Copiar Pedido BB-Code</button>
+                </div>
+            </div>
+        `;
+    }
+    onAction(action) {
+      if (action === "generate") {
+        this.generatePlan();
+      } else if (action === "copy-bbcode") {
+        void navigator.clipboard?.writeText(this.buildSupportBbCode());
+        EventBus.emit("toast:show", { message: "Pedido de apoio BB-Code copiado!", level: "success" });
+      } else if (action === "preset-std") {
+        Store.setToolConfig(this.id, { unitsPerSupport: { spear: 1500, sword: 1500, heavy: 250 } });
+      } else if (action === "preset-hc") {
+        Store.setToolConfig(this.id, { unitsPerSupport: { spear: 0, sword: 0, archer: 0, spy: 0, heavy: 600 } });
+      }
+    }
+    onChange(target) {
+      if (target.dataset.supUnit) {
+        const cfg = this.getConfig();
+        const unit = target.dataset.supUnit;
+        const val2 = Math.max(0, Math.floor(Number(target.value) || 0));
+        Store.setToolConfig(this.id, { unitsPerSupport: { ...cfg.unitsPerSupport, [unit]: val2 } });
+        return;
+      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const DEFAULTS$6 = {
+    targetCoord: "500|500",
+    sendAs: "attack",
+    intervalMs: 220,
+    maxDurationSec: 30,
+    triggerMode: "now",
+    triggerTime: "12:00:00",
+    triggerMs: 0,
+    stopOnSuccess: true,
+    stopOnNoTroops: true,
+    stopOnError: false
+  };
+  class BacktimeDodgeTool {
+    id = "backtime-dodge";
+    name = "Esquiva de BT";
+    shortDesc = "Esquiva ultrarrápida contra Backtime (funciona com ou sem Assistente de Saque).";
+    infoBanner = "Dispara continuamente assim que as tropas regressam à aldeia para escapar a Backtimes apertados (< 1s). Usa prioridade crítica na fila de execução.";
+    category = "defesa";
+    screenLabel = "Praça / Toda tela";
+    targetScreen = { screen: "place" };
+    accent = "#f43f5e";
+    icon = ICONS.zap;
+    active = false;
+    armedCancel = null;
+    loopTimer = null;
+    startedAt = 0;
+    attempts = 0;
+    statusText = "Pronto";
+    getConfig() {
+      return Store.getToolConfig(this.id, DEFAULTS$6);
+    }
+    matchesScreen() {
+      return true;
+    }
+    onDisable() {
+      this.stopAll("Parado");
+    }
+    executeNow() {
+      if (this.active) this.stopAll("Parado manualmente");
+      else this.startOrArm();
+    }
+    stopAll(reason) {
+      this.active = false;
+      this.armedCancel?.();
+      this.armedCancel = null;
+      if (this.loopTimer !== null) {
+        window.clearTimeout(this.loopTimer);
+        this.loopTimer = null;
+      }
+      this.statusText = reason;
+      ToolEngine.notifyUpdate();
+    }
+    startOrArm() {
+      const cfg = this.getConfig();
+      if (!/^\d{3}\|\d{3}$/.test(cfg.targetCoord.trim())) {
+        EventBus.emit("toast:show", { message: "Define uma coordenada alvo válida (ex.: 500|500).", level: "warn" });
+        return;
+      }
+      if (cfg.triggerMode === "scheduled") {
+        const ts = ServerClock.resolveTargetTimestamp(cfg.triggerTime, cfg.triggerMs, -150);
+        if (!ts || ts <= ServerClock.now()) {
+          EventBus.emit("toast:show", { message: "Hora de início já passou ou inválida.", level: "warn" });
+          return;
+        }
+        this.active = true;
+        this.statusText = `Armado para ${cfg.triggerTime}.${String(cfg.triggerMs).padStart(3, "0")}`;
+        this.armedCancel = ServerClock.scheduleAt(ts, () => this.beginBurst());
+        ToolEngine.notifyUpdate();
+        return;
+      }
+      this.beginBurst();
+    }
+    beginBurst() {
+      this.active = true;
+      this.startedAt = Date.now();
+      this.attempts = 0;
+      this.statusText = "Esquiva BT em disparo...";
+      ToolEngine.notifyUpdate();
+      void this.stepBurst();
+    }
+    async stepBurst() {
+      if (!this.active) return;
+      const cfg = this.getConfig();
+      const elapsedSec = (Date.now() - this.startedAt) / 1e3;
+      if (elapsedSec >= cfg.maxDurationSec) {
+        this.stopAll(`Tempo máximo (${cfg.maxDurationSec}s) atingido após ${this.attempts} tentativa(s).`);
+        return;
+      }
+      this.attempts++;
+      const home = await PlaceDispatcher.fetchHomeUnits();
+      const total = Object.values(home).reduce((s, n) => s + (n ?? 0), 0);
+      if (total > 0) {
+        const res = await PlaceDispatcher.sendCommand(cfg.targetCoord.trim(), home, {
+          commandType: cfg.sendAs,
+          critical: true
+        });
+        if (res.ok) {
+          ActivityLog.add(this.id, this.name, `Esquiva BT concluída! ${total} tropas enviadas para ${cfg.targetCoord}.`, "success");
+          EventBus.emit("toast:show", { message: `Esquiva BT enviada (${total} tropas)!`, level: "success" });
+          if (cfg.stopOnSuccess) {
+            this.stopAll(`Concluído! ${total} tropas salvas.`);
+            return;
+          }
+        } else if (cfg.stopOnError) {
+          this.stopAll(`Erro: ${res.error ?? "falha no envio"}`);
+          return;
+        }
+      } else if (cfg.stopOnNoTroops && this.attempts > 3) {
+        this.stopAll("Sem tropas em casa — parado.");
+        return;
+      }
+      if (this.active) {
+        this.loopTimer = window.setTimeout(() => void this.stepBurst(), Math.max(150, cfg.intervalMs));
+      }
+    }
+    getRuntimeInfo() {
+      return {
+        running: this.active,
+        statusText: this.statusText,
+        alert: this.active,
+        canExecuteNow: true,
+        priority: this.active ? "critical" : "normal"
+      };
+    }
+    renderTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Configuração de Esquiva de Backtime</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Alvo de fuga (bárbara / coord)</span><input class="th-input th-mono" type="text" data-cfg="targetCoord" value="${escapeHtml(cfg.targetCoord)}" placeholder="500|500"></label>
+                    <label class="th-field"><span>Enviar como</span>
+                        <select class="th-input" data-cfg="sendAs">
+                            <option value="attack" ${cfg.sendAs === "attack" ? "selected" : ""}>Ataque (mais rápido em bárbara)</option>
+                            <option value="support" ${cfg.sendAs === "support" ? "selected" : ""}>Apoio (aldeia segura)</option>
+                        </select>
+                    </label>
+                    <label class="th-field"><span>Quando iniciar</span>
+                        <select class="th-input" data-cfg="triggerMode">
+                            <option value="now" ${cfg.triggerMode === "now" ? "selected" : ""}>Agora (imediato)</option>
+                            <option value="scheduled" ${cfg.triggerMode === "scheduled" ? "selected" : ""}>No horário de retorno</option>
+                        </select>
+                    </label>
+                    <label class="th-field"><span>Intervalo tentativas (ms)</span><input class="th-input th-mono" type="number" min="150" max="2000" data-cfg="intervalMs" value="${cfg.intervalMs}"></label>
+                    <label class="th-field"><span>Duração máxima (segundos)</span><input class="th-input th-mono" type="number" min="5" max="120" data-cfg="maxDurationSec" value="${cfg.maxDurationSec}"></label>
+                    ${cfg.triggerMode === "scheduled" ? `
+                        <label class="th-field"><span>Hora de retorno (HH:MM:SS)</span><input class="th-input th-mono" type="text" data-cfg="triggerTime" value="${escapeHtml(cfg.triggerTime)}"></label>
+                    ` : `<div></div>`}
+                </div>
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="stopOnSuccess" ${cfg.stopOnSuccess ? "checked" : ""}><span>Parar assim que conseguir enviar</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="stopOnNoTroops" ${cfg.stopOnNoTroops ? "checked" : ""}><span>Parar se continuar sem tropas após 3 tentativas</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="stopOnError" ${cfg.stopOnError ? "checked" : ""}><span>Parar imediatamente em erro</span></label>
+                </div>
+                <div class="th-btn-row">
+                    ${this.active ? `<button type="button" class="th-btn th-btn-danger" data-tool-action="stop">Parar Esquiva BT</button>` : `<button type="button" class="th-btn th-btn-primary" data-tool-action="start">${ICONS.zap} ${cfg.triggerMode === "scheduled" ? "Armar Esquiva BT" : "Iniciar Esquiva Agora"}</button>`}
+                </div>
+                <p class="th-status-msg">${escapeHtml(this.statusText)}</p>
+            </div>
+        `;
+    }
+    onAction(action) {
+      if (action === "start") this.startOrArm();
+      else if (action === "stop") this.stopAll("Parado manualmente");
+    }
+    onChange(target) {
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const CALL_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
+  const DEFAULTS$5 = {
+    maxDistance: 40,
+    maxTravelHours: 12,
+    distribution: "max",
+    subtractIncoming: true,
+    enabledUnits: ["spear", "sword", "heavy"],
+    totals: { spear: 1e4, sword: 1e4, heavy: 1500 },
+    minPerVillage: { spear: 200, sword: 200, heavy: 50 },
+    maxPerVillage: { spear: 0, sword: 0, heavy: 0 },
+    presets: [
+      { name: "Full Blindagem (10k/10k/1.5k)", totals: { spear: 1e4, sword: 1e4, heavy: 1500 }, minPerVillage: { spear: 200, sword: 200, heavy: 50 }, maxPerVillage: {} },
+      { name: "Reforço Rápido CP (2k)", totals: { heavy: 2e3 }, minPerVillage: { heavy: 50 }, maxPerVillage: {} }
+    ]
+  };
+  class MassSupportRulesTool {
+    id = "mass-support-rules";
+    name = "Apoio em Massa por Regras";
+    shortDesc = "Preenche automaticamente a tabela de apoio em massa por metas, distância e distribuição.";
+    infoBanner = "Abre Praça de Reuniões > Enviar apoio em massa e clica em 'Preencher tabela do jogo' para distribuir exatamente as tropas necessárias pelas aldeias elegíveis.";
+    category = "defesa";
+    screenLabel = "Praça > Apoio em massa";
+    targetScreen = { screen: "place", mode: "call" };
+    accent = "#10b981";
+    icon = ICONS.users;
+    running = false;
+    lastSummary = "";
+    getConfig() {
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$5);
+      return {
+        ...DEFAULTS$5,
+        ...cfg,
+        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$5.enabledUnits,
+        totals: { ...DEFAULTS$5.totals, ...cfg.totals ?? {} },
+        minPerVillage: { ...DEFAULTS$5.minPerVillage, ...cfg.minPerVillage ?? {} },
+        maxPerVillage: { ...DEFAULTS$5.maxPerVillage, ...cfg.maxPerVillage ?? {} },
+        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$5.presets
+      };
+    }
+    matchesScreen(screen, mode) {
+      return screen === "place" && mode === "call";
+    }
+    onEnable() {
+      this.running = true;
+    }
+    onDisable() {
+      this.running = false;
+    }
+    executeNow() {
+      this.fillGameCallTable();
+    }
+    fillGameCallTable() {
+      const table = document.querySelector("#village_troup_list");
+      if (!table) {
+        this.lastSummary = "Abre Praça de Reuniões > Enviar apoio em massa primeiro.";
+        EventBus.emit("toast:show", { message: this.lastSummary, level: "warn" });
+        return;
+      }
+      const cfg = this.getConfig();
+      const rows = Array.from(table.querySelectorAll("tbody tr"));
+      const remaining = {};
+      for (const u of cfg.enabledUnits) {
+        remaining[u] = Math.max(0, Math.floor(cfg.totals[u] ?? 0));
+      }
+      const eligibleRows = rows.filter((row) => {
+        const distCell = row.querySelector("td:nth-child(2)");
+        const dist = parseFloat((distCell?.textContent ?? "0").replace(",", "."));
+        return !Number.isFinite(dist) || cfg.maxDistance <= 0 || dist <= cfg.maxDistance;
+      });
+      let selectedVillages = 0;
+      const divisor = cfg.distribution === "fraction" ? Math.max(1, eligibleRows.length) : 1;
+      for (const row of eligibleRows) {
+        const chk = row.querySelector("input[type='checkbox']");
+        if (chk && !chk.checked) chk.click();
+        let rowUsed = false;
+        for (const u of CALL_UNITS) {
+          const inp = row.querySelector(`input[name$='[${u}]'], input.call-unit-box-${u}`);
+          if (!inp) continue;
+          if (!cfg.enabledUnits.includes(u) || (remaining[u] ?? 0) <= 0) {
+            inp.value = "0";
+            continue;
+          }
+          const avail = Math.max(0, Number(inp.dataset.allCount ?? inp.value) || 0);
+          const minKeep = Math.max(0, Math.floor(cfg.minPerVillage[u] ?? 0));
+          const maxCap = Math.max(0, Math.floor(cfg.maxPerVillage[u] ?? 0));
+          if (avail < minKeep) {
+            inp.value = "0";
+            continue;
+          }
+          const share = cfg.distribution === "fraction" ? Math.ceil((cfg.totals[u] ?? 0) / divisor) : remaining[u];
+          let send = Math.min(avail, remaining[u], share);
+          if (maxCap > 0) send = Math.min(send, maxCap);
+          inp.value = String(Math.max(0, send));
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          remaining[u] = Math.max(0, remaining[u] - send);
+          if (send > 0) rowUsed = true;
+        }
+        if (rowUsed) selectedVillages++;
+        else if (chk && chk.checked) chk.click();
+      }
+      this.lastSummary = `Tabela preenchida com ${selectedVillages} aldeia(s)! Revê e clica em 'Pedir' no jogo.`;
+      ActivityLog.add(this.id, this.name, this.lastSummary, "success");
+      EventBus.emit("toast:show", { message: this.lastSummary, level: "success" });
+    }
+    getRuntimeInfo() {
+      return {
+        running: this.running,
+        statusText: this.lastSummary || (this.running ? "Pronto na tela Apoio em massa" : "Desligado"),
+        canExecuteNow: true
+      };
+    }
+    renderTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Modelos Rápidos &amp; Limites</div>
+                <div class="th-chips" style="margin-bottom:12px">
+                    ${cfg.presets.map((p, idx) => `
+                        <button type="button" class="th-chip" data-tool-action="apply-preset" data-idx="${idx}">${escapeHtml(p.name)}</button>
+                    `).join("")}
+                </div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Distância máxima (campos)</span><input class="th-input th-mono" type="number" min="0" max="200" data-cfg="maxDistance" value="${cfg.maxDistance}"></label>
+                    <label class="th-field"><span>Viagem máxima (horas)</span><input class="th-input th-mono" type="number" min="1" max="120" data-cfg="maxTravelHours" value="${cfg.maxTravelHours}"></label>
+                    <label class="th-field"><span>Distribuição</span>
+                        <select class="th-input" data-cfg="distribution">
+                            <option value="max" ${cfg.distribution === "max" ? "selected" : ""}>Máximo disponível</option>
+                            <option value="fraction" ${cfg.distribution === "fraction" ? "selected" : ""}>Fracionar por todas</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="subtractIncoming" ${cfg.subtractIncoming ? "checked" : ""}><span>Somar o que já está a chegar antes de pedir</span></label>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Matriz de Tropas a Pedir</div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead>
+                            <tr>
+                                <th>Regra</th>
+                                ${CALL_UNITS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Usar</strong></td>
+                                ${CALL_UNITS.map((u) => `<td class="th-center"><input type="checkbox" data-use-unit="${u}" ${cfg.enabledUnits.includes(u) ? "checked" : ""}></td>`).join("")}
+                            </tr>
+                            <tr>
+                                <td>Total a pedir</td>
+                                ${CALL_UNITS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-mat="totals" data-unit="${u}" value="${cfg.totals[u] ?? 0}"></td>`).join("")}
+                            </tr>
+                            <tr>
+                                <td>Mínimo na aldeia</td>
+                                ${CALL_UNITS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-mat="minPerVillage" data-unit="${u}" value="${cfg.minPerVillage[u] ?? 0}"></td>`).join("")}
+                            </tr>
+                            <tr>
+                                <td>Máximo por aldeia (0 = livre)</td>
+                                ${CALL_UNITS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-mat="maxPerVillage" data-unit="${u}" value="${cfg.maxPerVillage[u] ?? 0}"></td>`).join("")}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="fill-table">${ICONS.play} Preencher tabela do jogo</button>
+                </div>
+                ${this.lastSummary ? `<p class="th-status-msg">${escapeHtml(this.lastSummary)}</p>` : ""}
+            </div>
+        `;
+    }
+    onAction(action, target) {
+      if (action === "fill-table") {
+        this.fillGameCallTable();
+      } else if (action === "apply-preset") {
+        const idx = Number(target.dataset.idx);
+        const preset = this.getConfig().presets[idx];
+        if (!preset) return;
+        const enabled = CALL_UNITS.filter((u) => (preset.totals[u] ?? 0) > 0);
+        Store.setToolConfig(this.id, {
+          enabledUnits: enabled,
+          totals: preset.totals,
+          minPerVillage: preset.minPerVillage,
+          maxPerVillage: preset.maxPerVillage
+        });
+        EventBus.emit("toast:show", { message: `Modelo "${preset.name}" aplicado!`, level: "success" });
+      }
+    }
+    onChange(target) {
+      const cfg = this.getConfig();
+      if (target.dataset.useUnit && target instanceof HTMLInputElement) {
+        const u = target.dataset.useUnit;
+        const set = new Set(cfg.enabledUnits);
+        if (target.checked) set.add(u);
+        else set.delete(u);
+        Store.setToolConfig(this.id, { enabledUnits: Array.from(set) });
+        return;
+      }
+      if (target.dataset.mat && target.dataset.unit) {
+        const mat = target.dataset.mat;
+        const u = target.dataset.unit;
+        const val2 = Math.max(0, Math.floor(Number(target.value) || 0));
+        Store.setToolConfig(this.id, { [mat]: { ...cfg[mat], [u]: val2 } });
+        return;
+      }
       const key = target.dataset.cfg;
       if (!key) return;
       const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
@@ -6598,7 +8978,10 @@
     discordWebhook: "",
     notifyNewIncomings: true,
     notifyTaggedIncomings: true,
-    soundAlert: true
+    soundAlert: true,
+    soundType: "siren_soft",
+    soundVolume: 80,
+    alarmMinAttacks: 1
   };
   class SecurityAlertsTool {
     id = "security-alerts";
@@ -6646,7 +9029,9 @@
         const msg = `Novo(s) ${diff} ataque(s) a chegar! Total atual: ${currentIncomings}.`;
         ActivityLog.add(this.id, this.name, msg, "warn");
         EventBus.emit("attack:incoming", { count: currentIncomings, delta: diff, timestamp: Date.now() });
-        if (cfg.soundAlert) this.playBeep(880, 0.2);
+        if (cfg.soundAlert && currentIncomings >= Math.max(1, cfg.alarmMinAttacks || 1)) {
+          this.playConfiguredAlarm();
+        }
         if (cfg.discordEnabled) void this.sendDiscord(msg, "ATAQUE");
         ToolEngine.notifyUpdate();
       }
@@ -6673,7 +9058,22 @@
         void this.sendDiscord(label, "ETIQUETA");
       });
     }
-    playBeep(freq = 880, durationSec = 0.18) {
+    playConfiguredAlarm() {
+      const cfg = this.getConfig();
+      const vol = Math.max(0.02, Math.min(0.4, cfg.soundVolume / 100 * 0.28));
+      if (cfg.soundType === "clock") {
+        this.playBeep(760, 0.12, vol);
+        window.setTimeout(() => this.playBeep(980, 0.14, vol), 180);
+      } else if (cfg.soundType === "siren_high") {
+        this.playBeep(1120, 0.22, vol);
+        window.setTimeout(() => this.playBeep(860, 0.22, vol), 240);
+        window.setTimeout(() => this.playBeep(1180, 0.26, vol), 480);
+      } else {
+        this.playBeep(620, 0.18, vol);
+        window.setTimeout(() => this.playBeep(880, 0.24, vol), 200);
+      }
+    }
+    playBeep(freq = 880, durationSec = 0.18, volume = 0.08) {
       try {
         if (!this.audioCtx || this.audioCtx.state === "closed") {
           this.audioCtx = new AudioContext();
@@ -6685,7 +9085,7 @@
         const gain = this.audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.value = 0.08;
+        gain.gain.value = volume;
         osc.connect(gain);
         gain.connect(this.audioCtx.destination);
         osc.start();
@@ -6751,6 +9151,29 @@ ${message}`
                         <span>Alerta sonoro (AudioContext reutilizável sem leaks)</span>
                     </label>
                 </div>
+                <div class="th-form-grid th-grid-3" style="margin-top:12px">
+                    <label class="th-field">
+                        <span>Som do alarme</span>
+                        <select class="th-input" data-cfg="soundType">
+                            <option value="clock" ${cfg.soundType === "clock" ? "selected" : ""}>Relógio (duplo toque)</option>
+                            <option value="siren_soft" ${cfg.soundType === "siren_soft" ? "selected" : ""}>Sirene progressiva</option>
+                            <option value="siren_high" ${cfg.soundType === "siren_high" ? "selected" : ""}>Sirene alta (3 pulsos)</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Volume (${cfg.soundVolume}%)</span>
+                        <input class="th-input" type="range" min="10" max="100" step="10" data-cfg="soundVolume" value="${cfg.soundVolume}">
+                    </label>
+                    <label class="th-field">
+                        <span>Tocar a partir de (ataques)</span>
+                        <select class="th-input" data-cfg="alarmMinAttacks">
+                            <option value="1" ${cfg.alarmMinAttacks === 1 ? "selected" : ""}>Cada ataque (1+)</option>
+                            <option value="3" ${cfg.alarmMinAttacks === 3 ? "selected" : ""}>3 ou mais</option>
+                            <option value="5" ${cfg.alarmMinAttacks === 5 ? "selected" : ""}>5 ou mais</option>
+                            <option value="10" ${cfg.alarmMinAttacks === 10 ? "selected" : ""}>10 ou mais</option>
+                        </select>
+                    </label>
+                </div>
             </div>
 
             <div class="th-panel">
@@ -6779,7 +9202,7 @@ ${message}`
     }
     async onAction(action) {
       if (action === "test-sound") {
-        this.playBeep();
+        this.playConfiguredAlarm();
         this.testStatus = "Som de alerta reproduzido.";
       } else if (action === "test-discord") {
         const ok = await this.sendDiscord("Teste de ligação do Tribos Hub concluído com sucesso.", "TESTE");
@@ -6790,7 +9213,7 @@ ${message}`
     onChange(target) {
       const key = target.dataset.cfg;
       if (!key) return;
-      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target.value;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : key === "soundVolume" || key === "alarmMinAttacks" ? Number(target.value) : target.value;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
@@ -7587,9 +10010,13 @@ ${message}`
       new BuilderTool(),
       new RecruitTool(),
       new ScavengeTool(),
-      // Defesa
+      // Suíte de Defesa Especializada
       new AttackRenamerTool(),
+      new TroopDodgeTool(),
       new CancelSnipeTool(),
+      new SupportSnipeTool(),
+      new BacktimeDodgeTool(),
+      new MassSupportRulesTool(),
       new SecurityAlertsTool(),
       // Ataque & Tática
       new PrecisionSchedulerTool(),
@@ -8507,10 +10934,6 @@ ${message}`
                     </span>
                 </div>
                 <div class="th-footer-right">
-                    <button type="button" class="th-browser-btn" data-win-close title="Minimizar Hub e ver o navegador do jogo">
-                        ${ICONS.monitor}
-                        <span>Ver Navegador</span>
-                    </button>
                     <div class="th-server-clock" title="Relógio sincronizado com o servidor do jogo ao milissegundo">
                         ${ICONS.clock}
                         <span>Servidor</span>
@@ -9394,7 +11817,14 @@ ${message}`
         ToolEngine.subscribe(refreshAll),
         TroopReservationLedger.subscribe(() => this.shell?.refreshIfOpen()),
         ActivityLog.subscribe(() => this.shell?.refreshIfOpen()),
-        EventBus.on("queue:updated", () => this.shell?.refreshIfOpen())
+        EventBus.on("queue:updated", () => this.shell?.refreshIfOpen()),
+        EventBus.on("defense:handoff", (payload) => {
+          const targetTool = payload.action === "dodge" ? "troop-dodge" : payload.action === "cancel-snipe" ? "cancel-snipe" : "support-snipe";
+          if (!Store.isToolEnabled(targetTool)) {
+            ToolEngine.toggleTool(targetTool, true);
+          }
+          openPage(`tool:${targetTool}`);
+        })
       );
       if (this.clockTimer !== null) window.clearInterval(this.clockTimer);
       this.clockTimer = window.setInterval(() => {
@@ -9451,7 +11881,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.1.0",
+      version: "3.2.0",
       destroy: destroyHub
     };
     ActivityLog.add(

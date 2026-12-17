@@ -85,7 +85,19 @@ export class UIManager {
             ToolEngine.subscribe(refreshAll),
             TroopReservationLedger.subscribe(() => this.shell?.refreshIfOpen()),
             ActivityLog.subscribe(() => this.shell?.refreshIfOpen()),
-            EventBus.on("queue:updated", () => this.shell?.refreshIfOpen())
+            EventBus.on("queue:updated", () => this.shell?.refreshIfOpen()),
+            EventBus.on("defense:handoff", payload => {
+                const targetTool =
+                    payload.action === "dodge"
+                        ? "troop-dodge"
+                        : payload.action === "cancel-snipe"
+                            ? "cancel-snipe"
+                            : "support-snipe";
+                if (!Store.isToolEnabled(targetTool)) {
+                    ToolEngine.toggleTool(targetTool, true);
+                }
+                openPage(`tool:${targetTool}`);
+            })
         );
 
         // Relógio ao milissegundo e contadores atualizados incrementalmente sem re-render destrutivo

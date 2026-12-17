@@ -15,6 +15,9 @@ interface SecurityConfig extends Record<string, unknown> {
     notifyNewIncomings: boolean;
     notifyTaggedIncomings: boolean;
     soundAlert: boolean;
+    soundType: "clock" | "siren_soft" | "siren_high";
+    soundVolume: number;
+    alarmMinAttacks: number;
 }
 
 const DEFAULTS: SecurityConfig = {
@@ -23,7 +26,10 @@ const DEFAULTS: SecurityConfig = {
     discordWebhook: "",
     notifyNewIncomings: true,
     notifyTaggedIncomings: true,
-    soundAlert: true
+    soundAlert: true,
+    soundType: "siren_soft",
+    soundVolume: 80,
+    alarmMinAttacks: 1
 };
 
 /**
@@ -85,7 +91,9 @@ export class SecurityAlertsTool implements HubTool {
             const msg = `Novo(s) ${diff} ataque(s) a chegar! Total atual: ${currentIncomings}.`;
             ActivityLog.add(this.id, this.name, msg, "warn");
             EventBus.emit("attack:incoming", { count: currentIncomings, delta: diff, timestamp: Date.now() });
-            if (cfg.soundAlert) this.playBeep(880, 0.2);
+            if (cfg.soundAlert && currentIncomings >= Math.max(1, cfg.alarmMinAttacks || 1)) {
+                this.playConfiguredAlarm();
+            }
             if (cfg.discordEnabled) void this.sendDiscord(msg, "ATAQUE");
             ToolEngine.notifyUpdate();
         }
@@ -117,7 +125,23 @@ export class SecurityAlertsTool implements HubTool {
         });
     }
 
-    private playBeep(freq = 880, durationSec = 0.18): void {
+    private playConfiguredAlarm(): void {
+        const cfg = this.getConfig();
+        const vol = Math.max(0.02, Math.min(0.4, (cfg.soundVolume / 100) * 0.28));
+        if (cfg.soundType === "clock") {
+            this.playBeep(760, 0.12, vol);
+            window.setTimeout(() => this.playBeep(980, 0.14, vol), 180);
+        } else if (cfg.soundType === "siren_high") {
+            this.playBeep(1120, 0.22, vol);
+            window.setTimeout(() => this.playBeep(860, 0.22, vol), 240);
+            window.setTimeout(() => this.playBeep(1180, 0.26, vol), 480);
+        } else {
+            this.playBeep(620, 0.18, vol);
+            window.setTimeout(() => this.playBeep(880, 0.24, vol), 200);
+        }
+    }
+
+    private playBeep(freq = 880, durationSec = 0.18, volume = 0.08): void {
         try {
             if (!this.audioCtx || this.audioCtx.state === "closed") {
                 this.audioCtx = new AudioContext();
@@ -129,7 +153,7 @@ export class SecurityAlertsTool implements HubTool {
             const gain = this.audioCtx.createGain();
             osc.type = "sine";
             osc.frequency.value = freq;
-            gain.gain.value = 0.08;
+            gain.gain.value = volume;
             osc.connect(gain);
             gain.connect(this.audioCtx.destination);
             osc.start();
@@ -202,6 +226,29 @@ export class SecurityAlertsTool implements HubTool {
                         <span>Alerta sonoro (AudioContext reutilizável sem leaks)</span>
                     </label>
                 </div>
+                <div class="th-form-grid th-grid-3" style="margin-top:12px">
+                    <label class="th-field">
+                        <span>Som do alarme</span>
+                        <select class="th-input" data-cfg="soundType">
+                            <option value="clock" ${cfg.soundType === "clock" ? "selected" : ""}>Relógio (duplo toque)</option>
+                            <option value="siren_soft" ${cfg.soundType === "siren_soft" ? "selected" : ""}>Sirene progressiva</option>
+                            <option value="siren_high" ${cfg.soundType === "siren_high" ? "selected" : ""}>Sirene alta (3 pulsos)</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Volume (${cfg.soundVolume}%)</span>
+                        <input class="th-input" type="range" min="10" max="100" step="10" data-cfg="soundVolume" value="${cfg.soundVolume}">
+                    </label>
+                    <label class="th-field">
+                        <span>Tocar a partir de (ataques)</span>
+                        <select class="th-input" data-cfg="alarmMinAttacks">
+                            <option value="1" ${cfg.alarmMinAttacks === 1 ? "selected" : ""}>Cada ataque (1+)</option>
+                            <option value="3" ${cfg.alarmMinAttacks === 3 ? "selected" : ""}>3 ou mais</option>
+                            <option value="5" ${cfg.alarmMinAttacks === 5 ? "selected" : ""}>5 ou mais</option>
+                            <option value="10" ${cfg.alarmMinAttacks === 10 ? "selected" : ""}>10 ou mais</option>
+                        </select>
+                    </label>
+                </div>
             </div>
 
             <div class="th-panel">
@@ -231,7 +278,7 @@ export class SecurityAlertsTool implements HubTool {
 
     public async onAction(action: string): Promise<void> {
         if (action === "test-sound") {
-            this.playBeep();
+            this.playConfiguredAlarm();
             this.testStatus = "Som de alerta reproduzido.";
         } else if (action === "test-discord") {
             const ok = await this.sendDiscord("Teste de ligação do Tribos Hub concluído com sucesso.", "TESTE");
@@ -245,7 +292,9 @@ export class SecurityAlertsTool implements HubTool {
         if (!key) return;
         const val = target instanceof HTMLInputElement && target.type === "checkbox"
             ? target.checked
-            : target.value;
+            : (key === "soundVolume" || key === "alarmMinAttacks")
+                ? Number(target.value)
+                : target.value;
         Store.setToolConfig(this.id, { [key]: val });
     }
 }

@@ -1605,6 +1605,124 @@ export class Theme {
 .th-star-active { color: var(--th-accent) !important; }
 .th-pin-active { color: var(--th-accent-soft) !important; }
 
+/* ── FASE 2: DEFESA ESPECIALIZADA, TIMELINES & BRECHAS NT ── */
+.th-training-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    background: linear-gradient(90deg, rgba(229, 169, 59, 0.16), rgba(45, 212, 191, 0.08));
+    border: 1px solid rgba(229, 169, 59, 0.42);
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+.th-training-banner strong { display: inline-flex; align-items: center; gap: 6px; color: var(--th-accent-2); }
+
+.th-bar-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--th-text-2);
+}
+.th-bar-row strong { text-align: right; color: #fff; }
+.th-bar-track {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(5, 7, 12, 0.78);
+    overflow: hidden;
+    border: 1px solid var(--th-border);
+}
+.th-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    min-width: 2px;
+    transition: width 0.25s ease;
+}
+
+.th-nt-alert {
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.th-return-row td {
+    background: rgba(45, 212, 191, 0.06) !important;
+    border-left: 2px solid var(--th-accent-soft);
+    color: var(--th-text-2);
+}
+
+.th-timeline-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: rgba(5, 7, 12, 0.65);
+    border: 1px solid var(--th-border);
+    overflow-x: auto;
+}
+.th-tl-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 105px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--th-muted);
+}
+.th-tl-step strong { color: #fff; font-size: 12.5px; }
+.th-tl-dot { width: 11px; height: 11px; border-radius: 50%; margin-bottom: 2px; }
+.th-tl-dot.is-blue { background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+.th-tl-dot.is-amber { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+.th-tl-dot.is-red { background: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
+.th-tl-dot.is-green { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+.th-tl-line { flex: 1; height: 2px; min-width: 24px; background: linear-gradient(90deg, var(--th-border-strong), rgba(45, 212, 191, 0.35)); }
+
+.th-nt-gap-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 11px;
+    background: rgba(5, 7, 12, 0.65);
+    border: 1px solid var(--th-border);
+}
+.th-nt-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--th-surface);
+    border: 1px solid var(--th-border);
+}
+.th-nt-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px dashed rgba(52, 211, 153, 0.65);
+    color: #6ee7b7;
+    font-size: 12px;
+}
+
 @media (max-width: 920px) {
     .th-kpi-grid, .th-analytics-grid, .th-mode-grid, .th-comp-grid, .th-mod-split, .th-theme-cards { grid-template-columns: 1fr; }
     .th-form-grid, .th-grid-3 { grid-template-columns: 1fr; }
