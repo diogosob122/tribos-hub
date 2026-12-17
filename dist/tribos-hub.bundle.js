@@ -4343,14 +4343,16 @@
     }
     return plan;
   }
-  function calculateSpeedAttack(homeUnits, caps) {
+  function calculateSpeedAttack(homeUnits, caps, mins = {}) {
     const plan = {};
     for (const [u, cap] of Object.entries(caps)) {
       const uid = u;
       const limit = Math.max(0, Math.floor(Number(cap) || 0));
+      const minReq = Math.max(0, Math.floor(Number(mins[uid]) || 0));
       const avail = Math.max(0, Math.floor(homeUnits[uid] ?? 0));
+      if (avail < minReq) continue;
       const take = limit > 0 ? Math.min(avail, limit) : 0;
-      if (take > 0) plan[uid] = take;
+      if (take > 0 && take >= minReq) plan[uid] = take;
     }
     return plan;
   }
@@ -4432,11 +4434,12 @@
     };
     return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
   }
-  const DEFAULTS$f = {
+  const DEFAULTS$g = {
     sendMode: "models",
     modelA: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     modelB: { spear: 5, sword: 5, axe: 0, spy: 0, light: 3, heavy: 0, ram: 0, catapult: 0 },
     speedCaps: { spear: 25, sword: 25, axe: 50, spy: 1, light: 20, heavy: 10, ram: 0, catapult: 0 },
+    speedMins: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     radiusFields: 15,
     attacksPerTarget: 1,
     skipEmptyEnabled: true,
@@ -4477,14 +4480,15 @@
     importMsg = "";
     loadedBarbs = false;
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$f);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$g);
       return {
-        ...DEFAULTS$f,
+        ...DEFAULTS$g,
         ...raw,
-        modelA: { ...DEFAULTS$f.modelA, ...raw.modelA ?? {} },
-        modelB: { ...DEFAULTS$f.modelB, ...raw.modelB ?? {} },
-        speedCaps: { ...DEFAULTS$f.speedCaps, ...raw.speedCaps ?? {} },
-        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$f.modelCUnits,
+        modelA: { ...DEFAULTS$g.modelA, ...raw.modelA ?? {} },
+        modelB: { ...DEFAULTS$g.modelB, ...raw.modelB ?? {} },
+        speedCaps: { ...DEFAULTS$g.speedCaps, ...raw.speedCaps ?? {} },
+        speedMins: { ...DEFAULTS$g.speedMins, ...raw.speedMins ?? {} },
+        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$g.modelCUnits,
         wallBreaker: {
           ...DEFAULT_WALL_BREAKER_CONFIG,
           ...raw.wallBreaker ?? {},
@@ -4563,7 +4567,11 @@
             ActivityLog.add(this.id, this.name, `${parsed.length} relatório(s) lido(s) antes da rodada.`, "info");
           }
         }
-        const homeUnits = await PlaceDispatcher.fetchHomeUnits();
+        const rawHomeUnits = await PlaceDispatcher.fetchHomeUnits();
+        const homeUnits = Store.load().respectTroopReservations && GameData.villageId ? TroopReservationLedger.getAvailableAfterReservations(
+          GameData.villageId,
+          rawHomeUnits
+        ) : rawHomeUnits;
         const eligible = this.getEligibleBarbs(cfg);
         if (eligible.length === 0) {
           this.statusText = "Sem bárbaras elegíveis no raio";
@@ -4620,7 +4628,7 @@
         return { mode: "WALL", units: wallUnits };
       }
       if (cfg.sendMode === "speed") {
-        const speedUnits = calculateSpeedAttack(homeUnits, cfg.speedCaps);
+        const speedUnits = calculateSpeedAttack(homeUnits, cfg.speedCaps, cfg.speedMins);
         if (!hasEnoughHomeUnits(homeUnits, speedUnits)) return null;
         return { mode: "S", units: this.maybeApplyFakeLimit(speedUnits, homeUnits, cfg) };
       }
@@ -4735,11 +4743,13 @@
     }
     getRuntimeInfo() {
       const countdownSec = this.running && this.nextRunAt !== null ? Math.max(0, Math.round((this.nextRunAt - ServerClock.now()) / 1e3)) : null;
+      const cfg = this.getConfig();
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         badge: this.totalSentSession > 0 ? this.totalSentSession : void 0,
         countdownSec,
+        intervalSec: Math.max(1, cfg.roundIntervalMin) * 60,
         nextRunAt: this.nextRunAt,
         lastRunAt: this.lastRunAt,
         lastSummary: this.lastRunAt ? `${this.lastRoundSent} enviados na última rodada` : void 0,
@@ -4758,7 +4768,12 @@
       const statsA = calcCarryAndPop(cfg.modelA);
       const statsB = calcCarryAndPop(cfg.modelB);
       const statsS = calcCarryAndPop(cfg.speedCaps);
+      const statsSMin = calcCarryAndPop(cfg.speedMins);
       const fakeMinPop = WorldConfig.minFakePopulation(GameData.villagePoints);
+      const eligibleCount = this.getEligibleBarbs(cfg).length;
+      const estimatedNext = Math.min(cfg.maxAttacksPerRound, eligibleCount * Math.max(1, cfg.attacksPerTarget));
+      const homeSnap = PlaceDispatcher.readHomeUnitsFromDom(document);
+      const homeTotal = Object.values(homeSnap).reduce((s, n) => s + (n ?? 0), 0);
       const unitHeaders = FARM_UNIT_COLUMNS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("");
       const renderModelRow = (badge, badgeCls, mapKey, counts, stats) => `
             <tr>
@@ -4809,6 +4824,13 @@
             </div>
         ` : "";
       return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat"><span class="th-mini-label">Enviados (sessão)</span><strong class="th-mini-val th-mono">${this.totalSentSession}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Bárbaras elegíveis</span><strong class="th-mini-val th-mono">${eligibleCount} / ${this.barbsCache.length}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Próx. rodada estimada</span><strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${estimatedNext} ataques</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Tropas em casa (lidas)</span><strong class="th-mini-val th-mono">${homeTotal}</strong></div>
+            </div>
+
             <div class="th-mode-grid">
                 <button type="button" class="th-mode-card ${cfg.sendMode === "models" ? "is-selected" : ""}"
                     data-tool-action="set-mode" data-mode="models">
@@ -4850,7 +4872,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${cfg.sendMode === "models" ? renderModelRow("A", "is-a", "modelA", cfg.modelA, statsA) + renderModelRow("B", "is-b", "modelB", cfg.modelB, statsB) : renderModelRow("S", "is-s", "speedCaps", cfg.speedCaps, statsS)}
+                            ${cfg.sendMode === "models" ? renderModelRow("A", "is-a", "modelA", cfg.modelA, statsA) + renderModelRow("B", "is-b", "modelB", cfg.modelB, statsB) : renderModelRow("T", "is-s", "speedCaps", cfg.speedCaps, statsS) + renderModelRow("M", "is-b", "speedMins", cfg.speedMins, statsSMin)}
                         </tbody>
                     </table>
                 </div>
@@ -5174,20 +5196,38 @@
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$e = {
+  const DEFAULT_PROFILE = {
+    id: "default",
+    name: "Padrão",
     mode: "smart",
+    sendStrategy: "standard",
     minIntervalMs: 320,
     maxIntervalMs: 620,
+    maxDistA: 25,
+    maxDistB: 25,
     maxWallLevel: 2,
     skipUnknownWall: false,
     stopOnLosses: true,
+    fullLootFirst: true,
+    emptyOrder: "A_B",
+    fullOrder: "B_A",
+    actionGreen: "ab",
+    actionYellow: "ab",
+    actionBlue: "wall",
+    actionRed: "skip",
+    minBarbPoints: 0,
+    maxBarbPoints: 3e3,
     autoReloadSec: 300,
     switchVillageWhenEmpty: false
+  };
+  const DEFAULTS$f = {
+    activeProfileId: "default",
+    profiles: [DEFAULT_PROFILE]
   };
   class AutoFarmTool {
     id = "auto-farm";
     name = "Auto Farm (AS)";
-    shortDesc = "Envia ataques A/B inteligentes no Assistente de Farm oficial com atraso gaussiano.";
+    shortDesc = "Farm inteligente no Assistente de Saque oficial com perfis, regras por relatório e delay gaussiano.";
     category = "inicio";
     screenLabel = "Assistente de Farm";
     targetScreen = { screen: "am_farm" };
@@ -5201,18 +5241,39 @@
     lastRunAt = null;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$e);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$f);
+      const profiles = Array.isArray(raw.profiles) && raw.profiles.length > 0 ? raw.profiles.map((p) => ({ ...DEFAULT_PROFILE, ...p })) : [DEFAULT_PROFILE];
+      const activeId = profiles.some((p) => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
+      return { activeProfileId: activeId, profiles };
+    }
+    getActiveProfile() {
+      const cfg = this.getConfig();
+      return cfg.profiles.find((p) => p.id === cfg.activeProfileId) ?? cfg.profiles[0];
+    }
+    updateActiveProfile(patch) {
+      const cfg = this.getConfig();
+      const profiles = cfg.profiles.map(
+        (p) => p.id === cfg.activeProfileId ? { ...p, ...patch } : p
+      );
+      Store.setToolConfig(this.id, { profiles });
     }
     matchesScreen(screen) {
       return screen === "am_farm";
     }
+    getSubTabs() {
+      return [
+        { id: "geral", label: "Geral & Perfis", icon: ICONS.sliders },
+        { id: "relatorios", label: "Relatórios & Filtros", icon: ICONS.shield },
+        { id: "historico", label: "Histórico", icon: ICONS.history, badge: this.sentCount || void 0 }
+      ];
+    }
     onEnable() {
       if (this.running) return;
       this.running = true;
-      const cfg = this.getConfig();
-      this.reloadAt = cfg.autoReloadSec > 0 ? Date.now() + cfg.autoReloadSec * 1e3 : null;
-      this.statusText = "A farmar...";
-      ActivityLog.add(this.id, this.name, `Iniciado em modo ${cfg.mode.toUpperCase()} (muralha <= ${cfg.maxWallLevel}).`, "success");
+      const p = this.getActiveProfile();
+      this.reloadAt = p.autoReloadSec > 0 ? Date.now() + p.autoReloadSec * 1e3 : null;
+      this.statusText = `A farmar (${p.name})...`;
+      ActivityLog.add(this.id, this.name, `Iniciado perfil "${p.name}" (muralha <= ${p.maxWallLevel}).`, "success");
       this.scheduleNextAttack();
     }
     onDisable() {
@@ -5235,17 +5296,19 @@
         window.location.reload();
       }
     }
+    executeNow() {
+      this.executeOneAttack();
+    }
     scheduleNextAttack() {
       if (!this.running) return;
-      const cfg = this.getConfig();
-      const wait = gaussianDelay(Math.max(250, Number(cfg.minIntervalMs) || 320), Math.max(350, Number(cfg.maxIntervalMs) || 620));
+      const p = this.getActiveProfile();
+      const wait = gaussianDelay(Math.max(220, Number(p.minIntervalMs) || 320), Math.max(300, Number(p.maxIntervalMs) || 620));
       this.attackTimer = window.setTimeout(() => {
         this.attackTimer = null;
         this.executeOneAttack();
         if (this.running) this.scheduleNextAttack();
       }, wait);
     }
-    /** Mapeia corretamente template A e template B pelo atributo onclick/data-id do DOM do AS */
     resolveTemplates() {
       const templates = getPageWindow().Accountmanager?.farm?.templates;
       if (!templates) return {};
@@ -5262,60 +5325,84 @@
     }
     hasEnoughUnits(template) {
       const current = getPageWindow().Accountmanager?.farm?.current_units;
-      if (!template || !current) {
-        return true;
-      }
+      if (!template || !current) return true;
+      const avail = Store.load().respectTroopReservations && GameData.villageId ? TroopReservationLedger.getAvailableAfterReservations(GameData.villageId, current) : current;
       for (const [unit, needed] of Object.entries(template)) {
-        if (needed > 0 && (current[unit] ?? 0) < needed) return false;
+        if (needed > 0 && (avail[unit] ?? 0) < needed) return false;
       }
       return true;
     }
     executeOneAttack() {
       if (!this.running || CaptchaGuard.check()) return;
-      const cfg = this.getConfig();
+      const p = this.getActiveProfile();
       const wallColIdx = GameSelectors.findPlunderWallColumnIndex();
-      const rows = Array.from(
+      let rows = Array.from(
         document.querySelectorAll("#plunder_list tr[id^='village_']")
       ).filter((row2) => row2.style.display !== "none" && row2.dataset.thProcessed !== "1");
       if (rows.length === 0) {
         this.statusText = "Sem aldeias na lista";
-        if (cfg.switchVillageWhenEmpty && !ToolEngine.hasCriticalArmedTool()) {
-          const nextBtn = document.querySelector(".arrowRight, .groupRight");
-          nextBtn?.click();
+        if (p.switchVillageWhenEmpty && !ToolEngine.hasCriticalArmedTool()) {
+          document.querySelector(".arrowRight, .groupRight")?.click();
         }
         return;
       }
+      if (p.fullLootFirst) {
+        rows.sort((r1, r2) => {
+          const f1 = r1.querySelector("img[src*='max_loot']")?.getAttribute("src")?.endsWith("1.png") ? 1 : 0;
+          const f2 = r2.querySelector("img[src*='max_loot']")?.getAttribute("src")?.endsWith("1.png") ? 1 : 0;
+          return f2 - f1;
+        });
+      }
       const row = rows[0];
       const cells = row.querySelectorAll("td");
-      if (cfg.stopOnLosses) {
-        const dotSrc = row.querySelector("img[src*='dots/']")?.getAttribute("src") ?? "";
-        if (dotSrc.includes("red") || dotSrc.includes("yellow")) {
-          row.dataset.thProcessed = "1";
-          this.skippedCount++;
-          this.statusText = "Ignorada (perdas no relatório)";
-          return;
-        }
+      const dotSrc = row.querySelector("img[src*='dots/']")?.getAttribute("src") ?? "";
+      let reportAction = p.actionGreen;
+      if (dotSrc.includes("red")) reportAction = p.actionRed;
+      else if (dotSrc.includes("yellow")) reportAction = p.actionYellow;
+      else if (dotSrc.includes("blue")) reportAction = p.actionBlue;
+      if (reportAction === "skip" || p.stopOnLosses && (dotSrc.includes("red") || dotSrc.includes("yellow"))) {
+        row.dataset.thProcessed = "1";
+        this.skippedCount++;
+        this.statusText = "Ignorada pela regra de relatório";
+        return;
       }
       const wallCell = cells[wallColIdx]?.textContent?.trim() ?? "?";
       const wallNum = parseInt(wallCell, 10);
-      if (wallCell === "?" && cfg.skipUnknownWall || !isNaN(wallNum) && wallNum > cfg.maxWallLevel) {
+      if (wallCell === "?" && p.skipUnknownWall || !isNaN(wallNum) && wallNum > p.maxWallLevel) {
         row.dataset.thProcessed = "1";
         this.skippedCount++;
         this.statusText = `Ignorada (muralha ${wallCell})`;
         return;
       }
+      const distCell = Array.from(cells).find((c) => /^\d+[.,]\d+$/.test(c.textContent?.trim() ?? ""));
+      const dist = distCell ? parseFloat(distCell.textContent.trim().replace(",", ".")) : 0;
       const { a: templateA, b: templateB } = this.resolveTemplates();
-      const lootImg = row.querySelector("img[src*='max_loot']");
-      const isFullLoot = Boolean(lootImg?.getAttribute("src")?.endsWith("1.png"));
-      let chosen = "a";
-      if (cfg.mode === "b") chosen = "b";
-      else if (cfg.mode === "smart" && isFullLoot && this.hasEnoughUnits(templateB)) chosen = "b";
+      const isFullLoot = Boolean(row.querySelector("img[src*='max_loot']")?.getAttribute("src")?.endsWith("1.png"));
+      let chosen = isFullLoot ? p.fullOrder === "B_A" ? "b" : "a" : p.emptyOrder === "B_A" ? "b" : "a";
+      if (p.mode === "a" || reportAction === "a") chosen = "a";
+      else if (p.mode === "b" || reportAction === "b") chosen = "b";
+      if (chosen === "a" && dist > p.maxDistA) {
+        if (dist <= p.maxDistB && this.hasEnoughUnits(templateB)) chosen = "b";
+        else {
+          row.dataset.thProcessed = "1";
+          this.skippedCount++;
+          return;
+        }
+      } else if (chosen === "b" && dist > p.maxDistB) {
+        if (dist <= p.maxDistA && this.hasEnoughUnits(templateA)) chosen = "a";
+        else {
+          row.dataset.thProcessed = "1";
+          this.skippedCount++;
+          return;
+        }
+      }
       const chosenTpl = chosen === "b" ? templateB : templateA;
       if (!this.hasEnoughUnits(chosenTpl)) {
-        if (chosen === "b" && this.hasEnoughUnits(templateA)) {
-          chosen = "a";
-        } else {
-          this.statusText = "A aguardar tropas...";
+        const alt = chosen === "b" ? "a" : "b";
+        const altTpl = alt === "b" ? templateB : templateA;
+        if (this.hasEnoughUnits(altTpl)) chosen = alt;
+        else {
+          this.statusText = "A aguardar tropas (respeitando reservas)...";
           return;
         }
       }
@@ -5353,83 +5440,143 @@
       }
     }
     getRuntimeInfo() {
+      const p = this.getActiveProfile();
       const remaining = this.reloadAt ? Math.max(0, Math.round((this.reloadAt - Date.now()) / 1e3)) : null;
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         badge: this.sentCount > 0 ? this.sentCount : void 0,
         countdownSec: this.running ? remaining : null,
+        intervalSec: p.autoReloadSec > 0 ? p.autoReloadSec : null,
         nextRunAt: this.reloadAt,
         lastRunAt: this.lastRunAt,
-        lastSummary: this.sentCount > 0 ? `${this.sentCount} enviados · ${this.skippedCount} ignorados` : void 0
+        lastSummary: this.sentCount > 0 ? `${this.sentCount} enviados · ${this.skippedCount} ignorados` : void 0,
+        canExecuteNow: true
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "geral") {
       const cfg = this.getConfig();
+      const p = this.getActiveProfile();
+      if (activeSubTab === "historico") {
+        const logs = ActivityLog.getAll(this.id);
+        return `
+                <div class="th-kpi-row">
+                    <div class="th-mini-stat"><span class="th-mini-label">Enviados (sessão)</span><strong class="th-mini-val th-mono">${this.sentCount}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Ignorados</span><strong class="th-mini-val th-mono">${this.skippedCount}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Perfil ativo</span><strong class="th-mini-val">${escapeHtml(p.name)}</strong></div>
+                </div>
+                <div class="th-panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                        <div class="th-panel-title" style="margin:0">Eventos do Auto Farm (${logs.length})</div>
+                        <button class="th-btn th-btn-ghost th-btn-xs" type="button" data-tool-action="reset-stats">Reiniciar lista &amp; contadores</button>
+                    </div>
+                    ${logs.length === 0 ? `<p class="th-muted">Sem atividade registada nesta sessão.</p>` : logs.slice(0, 40).map((l) => `
+                            <div class="th-log-row">
+                                <span class="th-log-time">${ServerClock.formatMs(l.timestamp).slice(0, 8)}</span>
+                                <span>${escapeHtml(l.message)}</span>
+                            </div>
+                        `).join("")}
+                </div>
+            `;
+      }
+      if (activeSubTab === "relatorios") {
+        const renderActSel = (key, val) => `
+                <select class="th-input" data-cfg="${key}">
+                    <option value="ab" ${val === "ab" ? "selected" : ""}>Farmar com A e B</option>
+                    <option value="a" ${val === "a" ? "selected" : ""}>Só Modelo A</option>
+                    <option value="b" ${val === "b" ? "selected" : ""}>Só Modelo B</option>
+                    <option value="wall" ${val === "wall" ? "selected" : ""}>Derrubar Muralha / Pular</option>
+                    <option value="skip" ${val === "skip" ? "selected" : ""}>Ignorar aldeia</option>
+                </select>
+            `;
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Ação por Cor do Relatório (Perfil: ${escapeHtml(p.name)})</div>
+                    <div class="th-form-grid">
+                        <label class="th-field"><span class="th-text-green">● Verde (Sem perdas)</span>${renderActSel("actionGreen", p.actionGreen)}</label>
+                        <label class="th-field"><span class="th-text-amber">● Amarelo (Perdas parciais)</span>${renderActSel("actionYellow", p.actionYellow)}</label>
+                        <label class="th-field"><span class="th-text-blue">● Azul (Espiado / Muralha)</span>${renderActSel("actionBlue", p.actionBlue)}</label>
+                        <label class="th-field"><span class="th-text-red">● Vermelho (Perdas totais)</span>${renderActSel("actionRed", p.actionRed)}</label>
+                    </div>
+                    <div class="th-divider"></div>
+                    <div class="th-form-grid th-grid-3">
+                        <label class="th-field"><span>Muralha máxima permitida</span><input class="th-input th-mono" type="number" min="0" max="20" data-cfg="maxWallLevel" value="${p.maxWallLevel}"></label>
+                        <label class="th-field"><span>Pontos mín. bárbara</span><input class="th-input th-mono" type="number" min="0" max="12000" data-cfg="minBarbPoints" value="${p.minBarbPoints}"></label>
+                        <label class="th-field"><span>Pontos máx. bárbara</span><input class="th-input th-mono" type="number" min="0" max="12000" data-cfg="maxBarbPoints" value="${p.maxBarbPoints}"></label>
+                    </div>
+                    <div class="th-check-row">
+                        <label class="th-check"><input type="checkbox" data-cfg="stopOnLosses" ${p.stopOnLosses ? "checked" : ""}><span>Proteção extra: ignorar sempre relatórios amarelos/vermelhos</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="skipUnknownWall" ${p.skipUnknownWall ? "checked" : ""}><span>Ignorar aldeias com muralha desconhecida (?)</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="fullLootFirst" ${p.fullLootFirst ? "checked" : ""}><span>Atacar primeiro as aldeias com saque cheio</span></label>
+                    </div>
+                </div>
+            `;
+      }
       return `
-            <div class="th-kpi-row">
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Enviados (sessão)</span>
-                    <strong class="th-mini-val">${this.sentCount}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Ignorados (muralha/perdas)</span>
-                    <strong class="th-mini-val">${this.skippedCount}</strong>
-                </div>
-            </div>
-
             <div class="th-panel">
-                <div class="th-panel-title">Configuração do Auto Farm (AS Oficial)</div>
-                <div class="th-form-grid">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+                    <div class="th-chips" style="margin:0">
+                        ${cfg.profiles.map((prof) => `
+                            <button type="button" class="th-chip ${prof.id === cfg.activeProfileId ? "is-active" : ""}" data-tool-action="select-profile" data-prof-id="${escapeHtml(prof.id)}">
+                                ${escapeHtml(prof.name)}
+                            </button>
+                        `).join("")}
+                        <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="new-profile">+ Novo perfil</button>
+                        ${cfg.profiles.length > 1 ? `<button type="button" class="th-btn th-btn-danger th-btn-xs" data-tool-action="del-profile">Remover</button>` : ""}
+                    </div>
+                </div>
+
+                <div class="th-form-grid th-grid-3">
                     <label class="th-field">
-                        <span>Modo de modelo</span>
+                        <span>Estratégia de envio</span>
                         <select class="th-input" data-cfg="mode">
-                            <option value="smart" ${cfg.mode === "smart" ? "selected" : ""}>Inteligente (B se saque cheio, senão A)</option>
-                            <option value="a" ${cfg.mode === "a" ? "selected" : ""}>Sempre Modelo A</option>
-                            <option value="b" ${cfg.mode === "b" ? "selected" : ""}>Sempre Modelo B</option>
+                            <option value="smart" ${p.mode === "smart" ? "selected" : ""}>Inteligente (A/B segundo saque)</option>
+                            <option value="a" ${p.mode === "a" ? "selected" : ""}>Sempre Modelo A</option>
+                            <option value="b" ${p.mode === "b" ? "selected" : ""}>Sempre Modelo B</option>
                         </select>
                     </label>
                     <label class="th-field">
-                        <span>Muralha máxima permitida</span>
-                        <input class="th-input" type="number" min="0" max="20" data-cfg="maxWallLevel" value="${cfg.maxWallLevel}">
+                        <span>Ordem — Farm vazio</span>
+                        <select class="th-input" data-cfg="emptyOrder">
+                            <option value="A_B" ${p.emptyOrder === "A_B" ? "selected" : ""}>1º A · 2º B</option>
+                            <option value="B_A" ${p.emptyOrder === "B_A" ? "selected" : ""}>1º B · 2º A</option>
+                        </select>
                     </label>
                     <label class="th-field">
-                        <span>Delay mínimo (ms — Gaussiano)</span>
-                        <input class="th-input" type="number" min="250" max="5000" step="20" data-cfg="minIntervalMs" value="${cfg.minIntervalMs}">
+                        <span>Ordem — Farm cheio</span>
+                        <select class="th-input" data-cfg="fullOrder">
+                            <option value="B_A" ${p.fullOrder === "B_A" ? "selected" : ""}>1º B · 2º A</option>
+                            <option value="A_B" ${p.fullOrder === "A_B" ? "selected" : ""}>1º A · 2º B</option>
+                        </select>
                     </label>
-                    <label class="th-field">
-                        <span>Delay máximo (ms — Gaussiano)</span>
-                        <input class="th-input" type="number" min="300" max="10000" step="20" data-cfg="maxIntervalMs" value="${cfg.maxIntervalMs}">
-                    </label>
-                    <label class="th-field">
-                        <span>Auto-reload (segundos, 0 = off)</span>
-                        <input class="th-input" type="number" min="0" max="3600" step="30" data-cfg="autoReloadSec" value="${cfg.autoReloadSec}">
-                    </label>
+                    <label class="th-field"><span>Distância máx. A (campos)</span><input class="th-input th-mono" type="number" min="1" max="100" data-cfg="maxDistA" value="${p.maxDistA}"></label>
+                    <label class="th-field"><span>Distância máx. B (campos)</span><input class="th-input th-mono" type="number" min="1" max="100" data-cfg="maxDistB" value="${p.maxDistB}"></label>
+                    <label class="th-field"><span>Auto-reload (seg, 0 = off)</span><input class="th-input th-mono" type="number" min="0" max="3600" step="30" data-cfg="autoReloadSec" value="${p.autoReloadSec}"></label>
+                    <label class="th-field"><span>Delay mínimo (ms)</span><input class="th-input th-mono" type="number" min="220" max="5000" step="20" data-cfg="minIntervalMs" value="${p.minIntervalMs}"></label>
+                    <label class="th-field"><span>Delay máximo (ms)</span><input class="th-input th-mono" type="number" min="300" max="10000" step="20" data-cfg="maxIntervalMs" value="${p.maxIntervalMs}"></label>
                 </div>
 
                 <div class="th-check-row">
                     <label class="th-check">
-                        <input type="checkbox" data-cfg="stopOnLosses" ${cfg.stopOnLosses ? "checked" : ""}>
-                        <span>Ignorar aldeias com perdas (relatório amarelo/vermelho)</span>
-                    </label>
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="skipUnknownWall" ${cfg.skipUnknownWall ? "checked" : ""}>
-                        <span>Ignorar aldeias com muralha desconhecida (?)</span>
-                    </label>
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="switchVillageWhenEmpty" ${cfg.switchVillageWhenEmpty ? "checked" : ""}>
+                        <input type="checkbox" data-cfg="switchVillageWhenEmpty" ${p.switchVillageWhenEmpty ? "checked" : ""}>
                         <span>Mudar para a próxima aldeia quando a lista terminar</span>
                     </label>
-                </div>
-
-                <div class="th-btn-row">
-                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="reset-stats">Limpar contadores</button>
                 </div>
             </div>
         `;
     }
-    onAction(action) {
-      if (action === "reset-stats") {
+    onAction(action, target) {
+      const cfg = this.getConfig();
+      if (action === "select-profile" && target.dataset.profId) {
+        Store.setToolConfig(this.id, { activeProfileId: target.dataset.profId });
+      } else if (action === "new-profile") {
+        const id = `prof_${Date.now().toString(36)}`;
+        const next = { ...this.getActiveProfile(), id, name: `Perfil ${cfg.profiles.length + 1}` };
+        Store.setToolConfig(this.id, { activeProfileId: id, profiles: [...cfg.profiles, next] });
+      } else if (action === "del-profile" && cfg.profiles.length > 1) {
+        const remaining = cfg.profiles.filter((p) => p.id !== cfg.activeProfileId);
+        Store.setToolConfig(this.id, { activeProfileId: remaining[0].id, profiles: remaining });
+      } else if (action === "reset-stats") {
         this.sentCount = 0;
         this.skippedCount = 0;
         document.querySelectorAll("#plunder_list tr[data-th-processed]").forEach((r) => {
@@ -5442,7 +5589,7 @@
       const key = target.dataset.cfg;
       if (!key) return;
       const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
-      Store.setToolConfig(this.id, { [key]: val });
+      this.updateActiveProfile({ [key]: val });
     }
   }
   const BUILDING_LABELS = {
@@ -5487,9 +5634,52 @@
     "igreja": "church",
     "torre de vigia": "watchtower"
   };
-  const DEFAULTS$d = {
+  const RECOMMENDATIONS = [
+    {
+      id: "rush_cl",
+      name: "Início Clássico — Rush CL",
+      desc: "Desbloqueia Estábulo e Cavalaria Leve rapidamente para dominar o farm inicial.",
+      eta: "~1d 6h",
+      targets: { main: 10, barracks: 5, smith: 5, stable: 3, wood: 12, stone: 12, iron: 10, farm: 10, storage: 10, market: 3, wall: 5 }
+    },
+    {
+      id: "troops",
+      name: "Tropas & Defesa Rápida",
+      desc: "Prioriza Quartel, Estábulo, Muralha e Quinta para produção contínua de exército.",
+      eta: "~3d 14h",
+      targets: { main: 15, barracks: 18, stable: 12, garage: 5, smith: 12, wall: 20, farm: 24, storage: 18, wood: 20, stone: 20, iron: 20 }
+    },
+    {
+      id: "mines",
+      name: "Minas (Foco Económico)",
+      desc: "Maximiza produção horária quando o farm à volta é mais disputado.",
+      eta: "~4d 8h",
+      targets: { main: 15, wood: 26, stone: 26, iron: 24, storage: 22, farm: 18, market: 10, wall: 10 }
+    },
+    {
+      id: "rush_snob",
+      name: "Rush de Academia",
+      desc: "Caminho direto aos requisitos da Academia (EP 20, Ferreiro 20, Mercado 10).",
+      eta: "~5d 2h",
+      targets: { main: 20, smith: 20, market: 10, snob: 1, storage: 22, farm: 22, barracks: 12, stable: 10, wood: 22, stone: 22, iron: 20 }
+    },
+    {
+      id: "warehouse_market",
+      name: "Armazém & Mercado (Feeder)",
+      desc: "Ideal para aldeias de abastecimento e cunhagem de moedas.",
+      eta: "~3d 4h",
+      targets: { main: 20, storage: 30, market: 20, wood: 30, stone: 30, iron: 30, farm: 24, wall: 20 }
+    }
+  ];
+  const DEFAULTS$e = {
     autoBuild: false,
     autoInstantFree: true,
+    autoCollectRewards: true,
+    skipIfCantAfford: true,
+    autoFarmBuilding: true,
+    farmFreePctThreshold: 10,
+    autoStorageBuilding: true,
+    storageFillPctThreshold: 90,
     maxQueueLength: 2,
     targetsByVillage: {},
     plansByVillage: {}
@@ -5515,7 +5705,7 @@
   class BuilderTool {
     id = "builder";
     name = "Construtor";
-    shortDesc = "Modelo de construção por aldeia (incluído no Backup), importação de fila e auto-construção.";
+    shortDesc = "Auto-construção inteligente com recomendações, auto-Quinta, auto-Armazém e planos GC.";
     category = "inicio";
     screenLabel = "Edifício Principal";
     targetScreen = { screen: "main" };
@@ -5526,9 +5716,9 @@
     importMessage = "";
     statusText = "Pronto";
     getConfig() {
-      const raw = Store.getToolConfig(this.id, DEFAULTS$d);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$e);
       return {
-        ...DEFAULTS$d,
+        ...DEFAULTS$e,
         ...raw,
         targetsByVillage: raw.targetsByVillage ?? {},
         plansByVillage: raw.plansByVillage ?? {}
@@ -5558,6 +5748,15 @@
     matchesScreen(screen) {
       return screen === "main";
     }
+    getSubTabs() {
+      const qLen = BuildingManager.getQueue().length;
+      return [
+        { id: "fila", label: "Fila e Modelo", icon: ICONS.hammer, badge: qLen || void 0 },
+        { id: "recs", label: "Recomendações", icon: ICONS.sparkles },
+        { id: "opcoes", label: "Opções", icon: ICONS.sliders },
+        { id: "import", label: "Importar / Exportar", icon: ICONS.cloud }
+      ];
+    }
     onEnable() {
       this.running = true;
       this.statusText = "A monitorizar fila";
@@ -5581,7 +5780,16 @@
           freeBtn.click();
           this.lastActionAt = now;
           this.statusText = "Concluído grátis!";
-          ActivityLog.add(this.id, this.name, "Botão de conclusão instantânea grátis acionado.", "success");
+          ActivityLog.add(this.id, this.name, "Conclusão instantânea grátis acionada.", "success");
+          return;
+        }
+      }
+      if (cfg.autoCollectRewards) {
+        const rewardBtn = document.querySelector(".reward-system-claim-button:not(.btn-disabled), .quest-complete-btn");
+        if (rewardBtn && rewardBtn.offsetParent !== null) {
+          rewardBtn.click();
+          this.lastActionAt = now;
+          ActivityLog.add(this.id, this.name, "Recompensa de missão recolhida automaticamente.", "success");
           return;
         }
       }
@@ -5592,9 +5800,9 @@
         this.statusText = `Fila cheia (${currentQueueLen}/${maxQueue})`;
         return;
       }
-      const nextBuilding = this.findNextBuildable();
+      const nextBuilding = this.findNextBuildable(cfg);
       if (!nextBuilding) {
-        this.statusText = "Sem ordens pendentes / recursos insuficientes";
+        this.statusText = "A aguardar recursos / sem ordens";
         return;
       }
       const buildBtn = document.querySelector(`#main_buildrow_${nextBuilding} a.btn-build`);
@@ -5605,18 +5813,32 @@
         ActivityLog.add(this.id, this.name, `Ordem enviada: ${BUILDING_LABELS[nextBuilding] ?? nextBuilding}.`, "success");
       }
     }
-    findNextBuildable() {
+    findNextBuildable(cfg) {
       const buildings = GameData.buildings;
+      if (cfg.autoFarmBuilding && GameData.popMax > 0) {
+        const freePct = (GameData.popMax - GameData.pop) / GameData.popMax * 100;
+        if (freePct <= cfg.farmFreePctThreshold && (buildings.farm ?? 0) < 30 && this.canAffordInMain("farm")) {
+          return "farm";
+        }
+      }
+      if (cfg.autoStorageBuilding) {
+        const fc = ResourcesManager.getForecasts();
+        const maxFill = Math.max(fc.wood.fillPercent ?? 0, fc.stone.fillPercent ?? 0, fc.iron.fillPercent ?? 0);
+        if (maxFill >= cfg.storageFillPctThreshold && (buildings.storage ?? 0) < 30 && this.canAffordInMain("storage")) {
+          return "storage";
+        }
+      }
       const plan = this.getPlan();
-      const targets = this.getTargets();
       if (plan.length > 0) {
         for (const order of plan) {
           const current = buildings[order.building] ?? 0;
           if (current < order.targetLevel) {
-            return this.canAffordInMain(order.building) ? order.building : null;
+            if (this.canAffordInMain(order.building)) return order.building;
+            if (!cfg.skipIfCantAfford) return null;
           }
         }
       }
+      const targets = this.getTargets();
       for (const [key, target] of Object.entries(targets)) {
         const current = buildings[key] ?? 0;
         if (current < target && this.canAffordInMain(key)) {
@@ -5634,6 +5856,14 @@
       const res = ResourcesManager.getAll();
       return res.wood >= woodCost && res.stone >= stoneCost && res.iron >= ironCost;
     }
+    exportTargetsAsText() {
+      const targets = this.getTargets();
+      const lines = [];
+      for (const [key, lvl] of Object.entries(targets)) {
+        if (lvl > 0) lines.push(`${BUILDING_LABELS[key] ?? key} +1 (Nível ${lvl})`);
+      }
+      return lines.join("\n");
+    }
     getRuntimeInfo() {
       const queue = BuildingManager.getQueue();
       return {
@@ -5644,11 +5874,15 @@
         canExecuteNow: true
       };
     }
-    renderTab() {
-      const cfg = this.getConfig();
+    renderTab(activeSubTab = "fila") {
+      if (activeSubTab === "recs") return this.renderRecsTab();
+      if (activeSubTab === "opcoes") return this.renderOptionsTab();
+      if (activeSubTab === "import") return this.renderImportTab();
+      return this.renderQueueAndModelTab();
+    }
+    renderQueueAndModelTab() {
       const buildings = GameData.buildings;
       const targets = this.getTargets();
-      const plan = this.getPlan();
       const queue = BuildingManager.getQueue();
       const modelRows = Object.entries(BUILDING_LABELS).filter(([key]) => buildings[key] !== void 0).map(([key, label]) => {
         const current = buildings[key];
@@ -5657,9 +5891,9 @@
         return `
                     <tr>
                         <td>${escapeHtml(label)}</td>
-                        <td><strong>${current}</strong></td>
+                        <td class="th-mono"><strong>${current}</strong></td>
                         <td>
-                            <input class="th-input th-input-sm" type="number" min="0" max="99"
+                            <input class="th-input th-input-sm th-mono" type="number" min="0" max="30"
                                 data-building-target="${escapeHtml(key)}" value="${target || ""}" placeholder="—">
                         </td>
                         <td>${status}</td>
@@ -5669,26 +5903,6 @@
       const queueHtml = queue.length ? queue.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name)}</td><td class="th-mono">${escapeHtml(item.remainingTime)}</td></tr>`).join("") : `<tr><td colspan="3" class="th-muted">Sem fila ativa nesta tela.</td></tr>`;
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Automação no Edifício Principal</div>
-                <div class="th-form-grid">
-                    <label class="th-field">
-                        <span>Tamanho máx. da fila</span>
-                        <input class="th-input" type="number" min="1" max="10" data-cfg="maxQueueLength" value="${cfg.maxQueueLength}">
-                    </label>
-                </div>
-                <div class="th-check-row">
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="autoInstantFree" ${cfg.autoInstantFree ? "checked" : ""}>
-                        <span>Clicar automaticamente em "Concluir grátis" (&lt; 3 min)</span>
-                    </label>
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="autoBuild" ${cfg.autoBuild ? "checked" : ""}>
-                        <span>Construir automaticamente o próximo edifício do modelo/plano</span>
-                    </label>
-                </div>
-            </div>
-
-            <div class="th-panel">
                 <div class="th-panel-title">Fila de Construção Atual (${queue.length})</div>
                 <table class="th-table">
                     <thead><tr><th>#</th><th>Edifício</th><th>Restante</th></tr></thead>
@@ -5697,24 +5911,83 @@
             </div>
 
             <div class="th-panel">
-                <div class="th-panel-title">Importar Plano de Construção (${plan.length} ordens guardadas)</div>
-                <p class="th-help">Cola linhas no formato <code>Edifício principal +1 (Nível 5)</code>. Guardado no Store (incluído no Backup JSON).</p>
-                <textarea class="th-textarea" rows="4" data-build-plan-input placeholder="Edifício principal +1 (Nível 2)&#10;Bosque +1 (Nível 3)"></textarea>
-                <div class="th-btn-row">
-                    <button class="th-btn th-btn-primary" type="button" data-tool-action="import-plan">Importar plano</button>
-                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="clear-plan">Limpar plano</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <div class="th-panel-title" style="margin:0">Modelo de Metas desta Aldeia</div>
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="clear-targets">Limpar metas</button>
                 </div>
-                ${this.importMessage ? `<p class="th-status-msg">${escapeHtml(this.importMessage)}</p>` : ""}
-            </div>
-
-            <div class="th-panel">
-                <div class="th-panel-title">Modelo de Metas desta Aldeia</div>
-                ${modelRows ? `<table class="th-table"><thead><tr><th>Edifício</th><th>Atual</th><th>Alvo</th><th>Estado</th></tr></thead><tbody>${modelRows}</tbody></table>` : `<p class="th-muted">Abre uma página do jogo com dados da aldeia para configurar metas.</p>`}
+                ${modelRows ? `<table class="th-table"><thead><tr><th>Edifício</th><th>Atual</th><th>Alvo</th><th>Estado</th></tr></thead><tbody>${modelRows}</tbody></table>` : `<p class="th-muted">Abre o Edifício Principal para carregar os níveis atuais da aldeia.</p>`}
             </div>
         `;
     }
-    onAction(action, _target, container) {
-      if (action === "import-plan") {
+    renderRecsTab() {
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">${ICONS.sparkles} Modelos Recomendados (1 Clique)</div>
+                <p class="th-help">Escolhe um modelo pronto para preencher as metas desta aldeia automaticamente.</p>
+                <div style="display:flex;flex-direction:column;gap:9px">
+                    ${RECOMMENDATIONS.map((rec) => `
+                        <div class="th-tool-row" style="border:1px solid var(--th-border);border-radius:11px;background:rgba(5,7,12,0.45)">
+                            <div class="th-tool-info">
+                                <div class="th-tool-name">${escapeHtml(rec.name)} <span class="th-badge th-badge-blue" style="margin-left:6px">${escapeHtml(rec.eta)}</span></div>
+                                <div class="th-tool-desc">${escapeHtml(rec.desc)}</div>
+                            </div>
+                            <button type="button" class="th-btn th-btn-primary th-btn-xs" data-tool-action="use-rec" data-rec-id="${rec.id}">Usar modelo</button>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    }
+    renderOptionsTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Automação, Quinta &amp; Armazém Automáticos</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field"><span>Filas simultâneas (sem PP máx. 2)</span><input class="th-input th-mono" type="number" min="1" max="10" data-cfg="maxQueueLength" value="${cfg.maxQueueLength}"></label>
+                    <label class="th-field"><span>Quinta auto se pop. livre &lt; (%)</span><input class="th-input th-mono" type="number" min="2" max="40" data-cfg="farmFreePctThreshold" value="${cfg.farmFreePctThreshold}"></label>
+                    <label class="th-field"><span>Armazém auto se cheio &gt; (%)</span><input class="th-input th-mono" type="number" min="50" max="99" data-cfg="storageFillPctThreshold" value="${cfg.storageFillPctThreshold}"></label>
+                </div>
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="autoBuild" ${cfg.autoBuild ? "checked" : ""}><span>Construir automaticamente o próximo edifício do modelo/plano</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="autoFarmBuilding" ${cfg.autoFarmBuilding ? "checked" : ""}><span>Quinta automática (prioridade quando população está quase cheia)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="autoStorageBuilding" ${cfg.autoStorageBuilding ? "checked" : ""}><span>Armazém automático (evita desperdiçar recursos a transbordar)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="skipIfCantAfford" ${cfg.skipIfCantAfford ? "checked" : ""}><span>Sem recursos para o próximo: pular para o edifício seguinte que der para pagar</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="autoInstantFree" ${cfg.autoInstantFree ? "checked" : ""}><span>Clicar automaticamente em "Concluir grátis" (&lt; 3 min)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="autoCollectRewards" ${cfg.autoCollectRewards ? "checked" : ""}><span>Recolher recompensas de missões de construção automaticamente</span></label>
+                </div>
+            </div>
+        `;
+    }
+    renderImportTab() {
+      const plan = this.getPlan();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Gerente de Conta — Importar / Exportar (${plan.length} etapas na fila)</div>
+                <p class="th-help">Cola linhas no formato <code>Edifício principal +1 (Nível 5)</code> para importar a fila sequencial, ou exporta o modelo atual.</p>
+                <textarea class="th-textarea th-mono" rows="6" data-build-plan-input placeholder="Edifício principal +1 (Nível 5)&#10;Bosque +1 (Nível 6)">${escapeHtml(this.exportTargetsAsText())}</textarea>
+                <div class="th-btn-row">
+                    <button class="th-btn th-btn-primary" type="button" data-tool-action="import-plan">Importar para a fila</button>
+                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="copy-plan">Copiar formato GC</button>
+                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="clear-plan">Limpar fila</button>
+                </div>
+                ${this.importMessage ? `<p class="th-status-msg">${escapeHtml(this.importMessage)}</p>` : ""}
+            </div>
+        `;
+    }
+    onAction(action, target, container) {
+      if (action === "use-rec" && target.dataset.recId) {
+        const rec = RECOMMENDATIONS.find((r) => r.id === target.dataset.recId);
+        if (!rec) return;
+        this.saveTargets({ ...rec.targets });
+        EventBus.emit("toast:show", { message: `Modelo "${rec.name}" aplicado a esta aldeia!`, level: "success" });
+        ActivityLog.add(this.id, this.name, `Modelo recomendado "${rec.name}" aplicado.`, "success");
+      } else if (action === "clear-targets") {
+        this.saveTargets({});
+      } else if (action === "copy-plan") {
+        void navigator.clipboard?.writeText(this.exportTargetsAsText());
+        EventBus.emit("toast:show", { message: "Plano copiado!", level: "success" });
+      } else if (action === "import-plan") {
         const textarea = container.querySelector("[data-build-plan-input]");
         if (!textarea) return;
         const orders = parseBuildPlan(textarea.value);
@@ -5726,18 +5999,18 @@
         for (const o of orders) targets[o.building] = Math.max(targets[o.building] ?? 0, o.targetLevel);
         this.saveTargets(targets);
         this.savePlan(orders);
-        this.importMessage = `Importado: ${orders.length} ordens em ${Object.keys(targets).length} edifícios.`;
+        this.importMessage = `Importado: ${orders.length} etapas em ${Object.keys(targets).length} edifícios.`;
         ActivityLog.add(this.id, this.name, this.importMessage, "success");
       } else if (action === "clear-plan") {
         this.savePlan([]);
-        this.importMessage = "Plano limpo para esta aldeia.";
+        this.importMessage = "Fila sequencial limpa para esta aldeia.";
       }
     }
     onChange(target) {
       const building = target.dataset.buildingTarget;
       if (building && building in BUILDING_LABELS) {
         const level = Number(target.value);
-        if (!Number.isInteger(level) || level < 0 || level > 99) return;
+        if (!Number.isInteger(level) || level < 0 || level > 30) return;
         const targets = { ...this.getTargets() };
         if (level === 0) delete targets[building];
         else targets[building] = level;
@@ -5751,20 +6024,35 @@
     }
   }
   const UNITS = [
-    ["spear", "Lanceiro"],
-    ["sword", "Espadachim"],
-    ["axe", "Bárbaro"],
-    ["archer", "Arqueiro"],
-    ["spy", "Batedor"],
-    ["light", "Cav. Leve"],
-    ["marcher", "Arq. a Cavalo"],
-    ["heavy", "Cav. Pesada"],
-    ["ram", "Aríete"],
-    ["catapult", "Catapulta"]
+    ["spear", "Lanceiro", "barracks"],
+    ["sword", "Espadachim", "barracks"],
+    ["axe", "Bárbaro", "barracks"],
+    ["archer", "Arqueiro", "barracks"],
+    ["spy", "Batedor", "stable"],
+    ["light", "Cav. Leve", "stable"],
+    ["marcher", "Arq. a Cavalo", "stable"],
+    ["heavy", "Cav. Pesada", "stable"],
+    ["ram", "Aríete", "garage"],
+    ["catapult", "Catapulta", "garage"]
   ];
-  const DEFAULTS$c = {
+  const RECRUIT_PRESETS = [
+    { id: "classic_start", name: "Início Clássico (Lan+Esp+CL)", units: { spear: 5, sword: 5, light: 3 } },
+    { id: "off_full", name: "Ataque (Bár+CL+Arí)", units: { axe: 20, light: 10, ram: 2 } },
+    { id: "def_full", name: "Defesa (Lan+Esp+CP)", units: { spear: 15, sword: 15, heavy: 3 } },
+    { id: "fast_hc", name: "Snipe Rápido (CP)", units: { heavy: 5 } }
+  ];
+  const DEFAULTS$d = {
+    mode: "normal",
     intervalSec: 45,
     reservePop: 100,
+    reserveWood: 0,
+    reserveStone: 0,
+    reserveIron: 0,
+    maxPerOrderBarracks: 10,
+    maxPerOrderStable: 5,
+    maxPerOrderGarage: 2,
+    maxQueuePerBuilding: 2,
+    autoResearch: false,
     units: {
       spear: 5,
       sword: 5,
@@ -5781,9 +6069,9 @@
   class RecruitTool {
     id = "recruit";
     name = "Recrutamento";
-    shortDesc = "Recruta lotes automaticamente no #train_form com reserva inteligente de população.";
+    shortDesc = "Recrutamento contínuo Normal e Em Massa com reservas de recursos/população e limites por edifício.";
     category = "inicio";
-    screenLabel = "Recrutar";
+    screenLabel = "Recrutar / Em massa";
     targetScreen = { screen: "train" };
     accent = "#06b6d4";
     icon = ICONS.users;
@@ -5794,15 +6082,23 @@
     cycles = 0;
     statusText = "Pronto";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$c);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$d);
       return {
-        intervalSec: Number(cfg.intervalSec) || 45,
+        ...DEFAULTS$d,
+        ...cfg,
+        intervalSec: Math.max(15, Number(cfg.intervalSec) || 45),
         reservePop: Math.max(0, Number(cfg.reservePop) || 0),
-        units: { ...DEFAULTS$c.units, ...cfg.units ?? {} }
+        units: { ...DEFAULTS$d.units, ...cfg.units ?? {} }
       };
     }
     matchesScreen(screen) {
       return screen === "train" || screen === "barracks" || screen === "stable" || screen === "garage";
+    }
+    getSubTabs() {
+      return [
+        { id: "tropas", label: "Tropas & Modelos", icon: ICONS.users },
+        { id: "opcoes", label: "Limites & Reservas", icon: ICONS.sliders }
+      ];
     }
     onEnable() {
       this.running = true;
@@ -5827,19 +6123,41 @@
     executeNow() {
       this.executeRecruit(this.getConfig());
     }
+    capForBuilding(building, cfg) {
+      if (building === "barracks") return cfg.maxPerOrderBarracks > 0 ? cfg.maxPerOrderBarracks : Infinity;
+      if (building === "stable") return cfg.maxPerOrderStable > 0 ? cfg.maxPerOrderStable : Infinity;
+      return cfg.maxPerOrderGarage > 0 ? cfg.maxPerOrderGarage : Infinity;
+    }
     executeRecruit(cfg) {
       if (CaptchaGuard.check()) return;
       if (GameData.popMax > 0 && GameData.popMax - GameData.pop <= cfg.reservePop) {
         this.statusText = `Pausado (reserva de ${cfg.reservePop} pop.)`;
         return;
       }
+      if (GameData.wood < cfg.reserveWood || GameData.stone < cfg.reserveStone || GameData.iron < cfg.reserveIron) {
+        this.statusText = "Pausado (abaixo da reserva de recursos)";
+        return;
+      }
+      const isMass = new URLSearchParams(window.location.search).get("mode") === "mass";
+      if (isMass) {
+        this.executeMassRecruit(cfg);
+        return;
+      }
+      const queueRows = document.querySelectorAll("#trainqueue_wrap_barracks tr.sortable_row, #trainqueue_wrap_stable tr.sortable_row, .trainqueue_wrap tr.sortable_row").length;
+      if (cfg.maxQueuePerBuilding > 0 && queueRows >= cfg.maxQueuePerBuilding * 3) {
+        this.statusText = `Fila cheia (${queueRows} pedidos)`;
+        return;
+      }
       const form = document.getElementById("train_form") ?? document;
       let filled = 0;
-      for (const [unit, qty] of Object.entries(cfg.units)) {
-        if (!qty || qty <= 0) continue;
+      for (const [unit, , bld] of UNITS) {
+        const rawQty = Number(cfg.units[unit]) || 0;
+        if (rawQty <= 0) continue;
+        const capped = Math.min(rawQty, this.capForBuilding(bld, cfg));
+        if (capped <= 0) continue;
         const input = form.querySelector(`input[name='${unit}']`);
         if (input && !input.disabled) {
-          input.value = String(qty);
+          input.value = String(capped);
           input.dispatchEvent(new Event("input", { bubbles: true }));
           input.dispatchEvent(new Event("change", { bubbles: true }));
           filled++;
@@ -5859,44 +6177,96 @@
           this.cycles++;
           this.lastRunAt = Date.now();
           this.statusText = `Ciclo #${this.cycles} enviado`;
-          ActivityLog.add(this.id, this.name, `Recrutamento submetido (${filled} tipos de unidade).`, "success");
+          ActivityLog.add(this.id, this.name, `Recrutamento submetido (${filled} unidades).`, "success");
         }
       }, 850);
     }
+    executeMassRecruit(cfg) {
+      const table = document.querySelector("#mass_train_table");
+      if (!table) {
+        this.statusText = "Tabela de recrutamento em massa não encontrada";
+        return;
+      }
+      let filled = 0;
+      table.querySelectorAll("tbody tr").forEach((row) => {
+        for (const [unit, , bld] of UNITS) {
+          const rawQty = Number(cfg.units[unit]) || 0;
+          if (rawQty <= 0) continue;
+          const inp = row.querySelector(`input[name$='[${unit}]']`);
+          if (!inp || inp.disabled) continue;
+          const capped = Math.min(rawQty, this.capForBuilding(bld, cfg));
+          inp.value = String(capped);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          filled++;
+        }
+      });
+      if (filled > 0) {
+        const btn = document.querySelector("input.btn-recruit[type='submit'], input[type='submit'][value]");
+        btn?.click();
+        this.cycles++;
+        this.lastRunAt = Date.now();
+        this.statusText = `Em massa: ${filled} entradas preenchidas`;
+        ActivityLog.add(this.id, this.name, `Recrutamento em massa submetido (${filled} células).`, "success");
+      }
+    }
     getRuntimeInfo() {
+      const cfg = this.getConfig();
       const sec = this.running && this.nextRunAt > 0 ? Math.max(0, Math.round((this.nextRunAt - Date.now()) / 1e3)) : null;
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         countdownSec: sec,
+        intervalSec: Math.max(15, cfg.intervalSec),
         nextRunAt: this.running ? this.nextRunAt : null,
         lastRunAt: this.lastRunAt,
         canExecuteNow: true
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "tropas") {
       const cfg = this.getConfig();
+      if (activeSubTab === "opcoes") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Limites por Pedido &amp; Reservas por Aldeia</div>
+                    <div class="th-form-grid th-grid-3">
+                        <label class="th-field"><span>Máx./pedido — Quartel</span><input class="th-input th-mono" type="number" min="0" max="500" data-cfg="maxPerOrderBarracks" value="${cfg.maxPerOrderBarracks}"></label>
+                        <label class="th-field"><span>Máx./pedido — Estábulo</span><input class="th-input th-mono" type="number" min="0" max="500" data-cfg="maxPerOrderStable" value="${cfg.maxPerOrderStable}"></label>
+                        <label class="th-field"><span>Máx./pedido — Oficina</span><input class="th-input th-mono" type="number" min="0" max="200" data-cfg="maxPerOrderGarage" value="${cfg.maxPerOrderGarage}"></label>
+                        <label class="th-field"><span>Pedidos máx. na fila / edifício</span><input class="th-input th-mono" type="number" min="0" max="10" data-cfg="maxQueuePerBuilding" value="${cfg.maxQueuePerBuilding}"></label>
+                        <label class="th-field"><span>Intervalo entre ciclos (seg)</span><input class="th-input th-mono" type="number" min="15" max="3600" data-cfg="intervalSec" value="${cfg.intervalSec}"></label>
+                        <label class="th-field"><span>Reservar população livre</span><input class="th-input th-mono" type="number" min="0" max="10000" data-cfg="reservePop" value="${cfg.reservePop}"></label>
+                        <label class="th-field"><span>Reservar Madeira</span><input class="th-input th-mono" type="number" min="0" max="400000" data-cfg="reserveWood" value="${cfg.reserveWood}"></label>
+                        <label class="th-field"><span>Reservar Argila</span><input class="th-input th-mono" type="number" min="0" max="400000" data-cfg="reserveStone" value="${cfg.reserveStone}"></label>
+                        <label class="th-field"><span>Reservar Ferro</span><input class="th-input th-mono" type="number" min="0" max="400000" data-cfg="reserveIron" value="${cfg.reserveIron}"></label>
+                    </div>
+                </div>
+            `;
+      }
       const freePop = Math.max(0, GameData.popMax - GameData.pop);
-      const unitFields = UNITS.map(([key, label]) => `
-            <label class="th-field">
-                <span>${label}</span>
-                <input class="th-input" type="number" min="0" max="5000" data-unit="${key}" value="${cfg.units[key] ?? 0}">
-            </label>
-        `).join("");
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Configuração de Recrutamento (Pop. livre atual: ${freePop})</div>
-                <div class="th-form-grid">
-                    <label class="th-field">
-                        <span>Intervalo entre ciclos (segundos)</span>
-                        <input class="th-input" type="number" min="15" max="3600" data-cfg="intervalSec" value="${cfg.intervalSec}">
-                    </label>
-                    <label class="th-field">
-                        <span>Reservar população livre (parar abaixo de)</span>
-                        <input class="th-input" type="number" min="0" max="10000" data-cfg="reservePop" value="${cfg.reservePop}">
-                    </label>
+                <div class="th-panel-title">Modelos Prontos &amp; Tropas por Lote (Pop. livre: ${freePop})</div>
+                <div class="th-chips" style="margin-bottom:12px">
+                    ${RECRUIT_PRESETS.map((pr) => `
+                        <button type="button" class="th-chip" data-tool-action="apply-preset" data-preset="${pr.id}">${escapeHtml(pr.name)}</button>
+                    `).join("")}
                 </div>
-                <div class="th-form-grid th-grid-3" style="margin-top:12px">${unitFields}</div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead>
+                            <tr>${UNITS.map(([id, label]) => `<th class="th-center" title="${label}">${renderUnitIcon(id, 18)}</th>`).join("")}</tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                ${UNITS.map(([id]) => `
+                                    <td class="th-center">
+                                        <input class="th-unit-input" type="number" min="0" max="5000" data-unit="${id}" value="${cfg.units[id] ?? 0}">
+                                    </td>
+                                `).join("")}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <div class="th-btn-row">
                     <button class="th-btn th-btn-primary" type="button" data-tool-action="run-now">Recrutar agora</button>
                     <button class="th-btn th-btn-ghost" type="button" data-tool-action="clear-units">Zerar unidades</button>
@@ -5904,19 +6274,24 @@
             </div>
         `;
     }
-    onAction(action) {
-      if (action === "run-now") this.executeRecruit(this.getConfig());
-      else if (action === "clear-units") {
+    onAction(action, target) {
+      if (action === "run-now") {
+        this.executeRecruit(this.getConfig());
+      } else if (action === "clear-units") {
         Store.setToolConfig(this.id, { units: Object.fromEntries(UNITS.map(([k]) => [k, 0])) });
+      } else if (action === "apply-preset" && target.dataset.preset) {
+        const preset = RECRUIT_PRESETS.find((p) => p.id === target.dataset.preset);
+        if (!preset) return;
+        const nextUnits = Object.fromEntries(UNITS.map(([k]) => [k, preset.units[k] ?? 0]));
+        Store.setToolConfig(this.id, { units: nextUnits });
+        EventBus.emit("toast:show", { message: `Modelo "${preset.name}" aplicado!`, level: "success" });
       }
     }
     onChange(target) {
-      if (target.dataset.cfg === "intervalSec") {
-        Store.setToolConfig(this.id, { intervalSec: Math.max(15, Number(target.value) || 45) });
-        return;
-      }
-      if (target.dataset.cfg === "reservePop") {
-        Store.setToolConfig(this.id, { reservePop: Math.max(0, Number(target.value) || 0) });
+      const key = target.dataset.cfg;
+      if (key) {
+        const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : Math.max(0, Number(target.value) || 0);
+        Store.setToolConfig(this.id, { [key]: val });
         return;
       }
       const unit = target.dataset.unit;
@@ -5927,13 +6302,19 @@
     }
   }
   const OPTIMAL_WEIGHTS = [15, 6, 3, 2];
-  const DEFAULTS$b = {
+  const SCAVENGE_UNITS = ["spear", "sword", "axe", "archer", "light", "marcher", "heavy"];
+  const DEFAULTS$c = {
     strategy: "optimal",
-    reserveSpear: 0,
-    reserveSword: 0,
-    useAxe: false,
-    useLight: false,
     preferredOption: 4,
+    enabledTiers: [1, 2, 3, 4],
+    enabledUnits: ["spear", "sword"],
+    reserves: { spear: 0, sword: 0, axe: 0, archer: 0, light: 0, marcher: 0, heavy: 0 },
+    autoUnlock: true,
+    skipUnderAttack: true,
+    respectScheduled: true,
+    pauseWindowEnabled: false,
+    pauseStartHour: 0,
+    pauseEndHour: 6,
     intervalSec: 120
   };
   function splitUnitsOptimal(available, activeTierIndices) {
@@ -5955,7 +6336,7 @@
   class ScavengeTool {
     id = "scavenge";
     name = "Coleta Ótima";
-    shortDesc = "Distribui tropas automaticamente pelos 4 níveis de coleta no rácio ideal (15:6:3:2).";
+    shortDesc = "Coleta individual e em massa no rácio ótimo (15:6:3:2) com auto-desbloqueio, reservas e pausas.";
     category = "inicio";
     screenLabel = "Praça > Coleta";
     targetScreen = { screen: "place", mode: "scavenge" };
@@ -5968,10 +6349,23 @@
     dispatches = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$b);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$c);
+      return {
+        ...DEFAULTS$c,
+        ...raw,
+        enabledTiers: Array.isArray(raw.enabledTiers) && raw.enabledTiers.length > 0 ? raw.enabledTiers : [1, 2, 3, 4],
+        enabledUnits: Array.isArray(raw.enabledUnits) ? raw.enabledUnits : DEFAULTS$c.enabledUnits,
+        reserves: { ...DEFAULTS$c.reserves, ...raw.reserves ?? {} }
+      };
     }
     matchesScreen(screen, mode) {
-      return screen === "place" && mode === "scavenge";
+      return screen === "place" && (mode === "scavenge" || mode === "scavenge_mass");
+    }
+    getSubTabs() {
+      return [
+        { id: "tropas", label: "Coleta & Tropas", icon: ICONS.compass },
+        { id: "regras", label: "Segurança & Pausas", icon: ICONS.clock }
+      ];
     }
     onEnable() {
       this.running = true;
@@ -5993,11 +6387,30 @@
     executeNow() {
       this.tryDispatch(this.getConfig());
     }
-    readFreeUnit(name, reserve) {
-      const availEl = document.querySelector(`a.units-entry-all[data-unit='${name}']`);
-      if (!availEl) return 0;
-      const total = parseInt(availEl.textContent?.replace(/\D/g, "") ?? "0", 10);
-      return Math.max(0, total - reserve);
+    isInPauseWindow(cfg) {
+      if (!cfg.pauseWindowEnabled) return false;
+      const h = (/* @__PURE__ */ new Date()).getHours();
+      if (cfg.pauseStartHour === cfg.pauseEndHour) return false;
+      if (cfg.pauseStartHour < cfg.pauseEndHour) return h >= cfg.pauseStartHour && h < cfg.pauseEndHour;
+      return h >= cfg.pauseStartHour || h < cfg.pauseEndHour;
+    }
+    readFreeUnits(cfg) {
+      const raw = {};
+      for (const u of SCAVENGE_UNITS) {
+        const availEl = document.querySelector(`a.units-entry-all[data-unit='${u}']`);
+        raw[u] = availEl ? parseInt(availEl.textContent?.replace(/\D/g, "") ?? "0", 10) : 0;
+      }
+      const afterLedger = cfg.respectScheduled && Store.load().respectTroopReservations && GameData.villageId ? TroopReservationLedger.getAvailableAfterReservations(GameData.villageId, raw) : raw;
+      const out = {};
+      for (const u of SCAVENGE_UNITS) {
+        if (!cfg.enabledUnits.includes(u)) {
+          out[u] = 0;
+          continue;
+        }
+        const reserve = Math.max(0, Math.floor(cfg.reserves[u] ?? 0));
+        out[u] = Math.max(0, (afterLedger[u] ?? 0) - reserve);
+      }
+      return out;
     }
     setUnitInput(name, qty) {
       const input = document.querySelector(`input.unitsInput[name='${name}']`);
@@ -6008,28 +6421,40 @@
     }
     tryDispatch(cfg) {
       if (CaptchaGuard.check()) return;
+      if (cfg.skipUnderAttack && GameData.incomings > 0) {
+        this.statusText = "Pausada (ataques a chegar)";
+        return;
+      }
+      if (this.isInPauseWindow(cfg)) {
+        this.statusText = `Em pausa programada (${cfg.pauseStartHour}h–${cfg.pauseEndHour}h)`;
+        return;
+      }
+      if (cfg.autoUnlock) {
+        const unlockBtn = document.querySelector(".unlock-button:not(.btn-disabled)");
+        if (unlockBtn && unlockBtn.offsetParent !== null) {
+          unlockBtn.click();
+          this.statusText = "A desbloquear nível de coleta...";
+          ActivityLog.add(this.id, this.name, "Desbloqueio automático de nível de coleta acionado.", "success");
+          return;
+        }
+      }
       const optionContainers = Array.from(document.querySelectorAll(".scavenge-option"));
-      const freeButtons = optionContainers.map((el, idx) => ({ idx, btn: el.querySelector(".free_send_button:not(.btn-disabled)") })).filter((x) => Boolean(x.btn));
+      const freeButtons = optionContainers.map((el, idx) => ({ idx, btn: el.querySelector(".free_send_button:not(.btn-disabled)") })).filter(
+        (x) => Boolean(x.btn) && cfg.enabledTiers.includes(x.idx + 1)
+      );
       if (freeButtons.length === 0) {
-        this.statusText = "Todas as coletas em curso";
+        this.statusText = "Todas as coletas ativas em curso";
         return;
       }
-      const avail = {
-        spear: this.readFreeUnit("spear", Number(cfg.reserveSpear) || 0),
-        sword: this.readFreeUnit("sword", Number(cfg.reserveSword) || 0),
-        axe: cfg.useAxe ? this.readFreeUnit("axe", 0) : 0,
-        light: cfg.useLight ? this.readFreeUnit("light", 0) : 0
-      };
-      if (avail.spear + avail.sword + avail.axe + avail.light <= 0) {
-        this.statusText = "Sem tropas livres para coleta";
+      const avail = this.readFreeUnits(cfg);
+      const totalAvail = Object.values(avail).reduce((s, n) => s + (n ?? 0), 0);
+      if (totalAvail <= 0) {
+        this.statusText = "Sem tropas livres (respeitando reservas)";
         return;
       }
-      if (cfg.strategy === "single") {
-        const target = freeButtons.find((b) => b.idx + 1 === cfg.preferredOption) ?? freeButtons[freeButtons.length - 1];
-        this.setUnitInput("spear", avail.spear);
-        this.setUnitInput("sword", avail.sword);
-        this.setUnitInput("axe", avail.axe);
-        this.setUnitInput("light", avail.light);
+      if (cfg.strategy === "single" || cfg.strategy === "highest_first") {
+        const target = cfg.strategy === "highest_first" ? freeButtons[freeButtons.length - 1] : freeButtons.find((b) => b.idx + 1 === cfg.preferredOption) ?? freeButtons[freeButtons.length - 1];
+        for (const u of SCAVENGE_UNITS) this.setUnitInput(u, avail[u] ?? 0);
         const tid = window.setTimeout(() => {
           if (CaptchaGuard.check()) return;
           target.btn.click();
@@ -6042,73 +6467,103 @@
         return;
       }
       const indices = freeButtons.map((b) => b.idx);
-      const splitSpear = splitUnitsOptimal(avail.spear, indices);
-      const splitSword = splitUnitsOptimal(avail.sword, indices);
-      const splitAxe = splitUnitsOptimal(avail.axe, indices);
-      const splitLight = splitUnitsOptimal(avail.light, indices);
+      const splits = /* @__PURE__ */ new Map();
+      for (const u of SCAVENGE_UNITS) {
+        splits.set(u, splitUnitsOptimal(avail[u] ?? 0, indices));
+      }
       freeButtons.forEach((slot, step) => {
         const tid = window.setTimeout(() => {
           if (CaptchaGuard.check()) return;
-          this.setUnitInput("spear", splitSpear.get(slot.idx) ?? 0);
-          this.setUnitInput("sword", splitSword.get(slot.idx) ?? 0);
-          this.setUnitInput("axe", splitAxe.get(slot.idx) ?? 0);
-          this.setUnitInput("light", splitLight.get(slot.idx) ?? 0);
+          for (const u of SCAVENGE_UNITS) {
+            this.setUnitInput(u, splits.get(u)?.get(slot.idx) ?? 0);
+          }
           slot.btn.click();
           this.dispatches++;
           this.lastRunAt = Date.now();
-          this.statusText = `Ótimo: coleta ${slot.idx + 1} enviada`;
+          this.statusText = `Ótima: coleta ${slot.idx + 1} enviada`;
           ActivityLog.add(this.id, this.name, `Coleta ótima nível ${slot.idx + 1} enviada.`, "success");
         }, step * 950 + 350);
         this.timers.push(tid);
       });
     }
     getRuntimeInfo() {
+      const cfg = this.getConfig();
       const sec = this.running && this.nextCheckAt > 0 ? Math.max(0, Math.round((this.nextCheckAt - Date.now()) / 1e3)) : null;
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         badge: this.dispatches > 0 ? this.dispatches : void 0,
         countdownSec: sec,
+        intervalSec: Math.max(30, cfg.intervalSec),
         nextRunAt: this.running ? this.nextCheckAt : null,
         lastRunAt: this.lastRunAt,
         canExecuteNow: true
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "tropas") {
       const cfg = this.getConfig();
+      if (activeSubTab === "regras") {
+        return `
+                <div class="th-panel">
+                    <div class="th-panel-title">Segurança, Comandos Agendados &amp; Pausa Programada</div>
+                    <div class="th-check-row" style="margin-top:0;margin-bottom:12px">
+                        <label class="th-check"><input type="checkbox" data-cfg="autoUnlock" ${cfg.autoUnlock ? "checked" : ""}><span>Desbloquear níveis de coleta automaticamente</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="respectScheduled" ${cfg.respectScheduled ? "checked" : ""}><span>Respeitar Livro de Reservas (não envia tropas de Snipe/Desvio/OP)</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="skipUnderAttack" ${cfg.skipUnderAttack ? "checked" : ""}><span>Pular coleta quando houver ataques a chegar</span></label>
+                        <label class="th-check"><input type="checkbox" data-cfg="pauseWindowEnabled" ${cfg.pauseWindowEnabled ? "checked" : ""}><span>Ativar janela de pausa diária</span></label>
+                    </div>
+                    <div class="th-form-grid">
+                        <label class="th-field"><span>Pausar a partir das (hora 0–23)</span><input class="th-input th-mono" type="number" min="0" max="23" data-cfg="pauseStartHour" value="${cfg.pauseStartHour}"></label>
+                        <label class="th-field"><span>Retomar às (hora 0–23)</span><input class="th-input th-mono" type="number" min="0" max="23" data-cfg="pauseEndHour" value="${cfg.pauseEndHour}"></label>
+                    </div>
+                </div>
+            `;
+      }
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Configuração de Coleta</div>
+                <div class="th-panel-title">Estratégia &amp; Categorias Ativas</div>
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Estratégia</span>
+                        <span>Distribuição</span>
                         <select class="th-input" data-cfg="strategy">
-                            <option value="optimal" ${cfg.strategy === "optimal" ? "selected" : ""}>Matemática Ótima (divide pelos 4 níveis — 15:6:3:2)</option>
+                            <option value="optimal" ${cfg.strategy === "optimal" ? "selected" : ""}>Equilibrada Ótima (15:6:3:2 nos 4 níveis)</option>
+                            <option value="highest_first" ${cfg.strategy === "highest_first" ? "selected" : ""}>Maiores níveis primeiro</option>
                             <option value="single" ${cfg.strategy === "single" ? "selected" : ""}>Nível único preferencial</option>
                         </select>
                     </label>
                     <label class="th-field">
-                        <span>Intervalo de verificação (seg)</span>
-                        <input class="th-input" type="number" min="30" max="1800" data-cfg="intervalSec" value="${cfg.intervalSec}">
-                    </label>
-                    <label class="th-field">
-                        <span>Reservar Lanceiros na aldeia</span>
-                        <input class="th-input" type="number" min="0" max="20000" data-cfg="reserveSpear" value="${cfg.reserveSpear}">
-                    </label>
-                    <label class="th-field">
-                        <span>Reservar Espadachins na aldeia</span>
-                        <input class="th-input" type="number" min="0" max="20000" data-cfg="reserveSword" value="${cfg.reserveSword}">
+                        <span>Intervalo de verificação (segundos)</span>
+                        <input class="th-input th-mono" type="number" min="30" max="1800" data-cfg="intervalSec" value="${cfg.intervalSec}">
                     </label>
                 </div>
-                <div class="th-check-row">
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="useAxe" ${cfg.useAxe ? "checked" : ""}>
-                        <span>Incluir Bárbaros</span>
-                    </label>
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="useLight" ${cfg.useLight ? "checked" : ""}>
-                        <span>Incluir Cavalaria Leve</span>
-                    </label>
+
+                <div style="margin-top:12px">
+                    <span class="th-field" style="margin-bottom:6px">Categorias permitidas</span>
+                    <div class="th-chips" style="margin-bottom:0">
+                        ${[1, 2, 3, 4].map((tier) => `
+                            <button type="button" class="th-chip ${cfg.enabledTiers.includes(tier) ? "is-active" : ""}" data-tool-action="toggle-tier" data-tier="${tier}">
+                                Nível ${tier}
+                            </button>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="th-divider"></div>
+                <div class="th-panel-title">Tropas Permitidas &amp; Reserva ("Fica na aldeia")</div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr><th></th>${SCAVENGE_UNITS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}</tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Usar</strong></td>
+                                ${SCAVENGE_UNITS.map((u) => `<td class="th-center"><input type="checkbox" data-scav-use="${u}" ${cfg.enabledUnits.includes(u) ? "checked" : ""}></td>`).join("")}
+                            </tr>
+                            <tr>
+                                <td>Fica na aldeia</td>
+                                ${SCAVENGE_UNITS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-scav-res="${u}" value="${cfg.reserves[u] ?? 0}"></td>`).join("")}
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
                 <div class="th-btn-row">
                     <button class="th-btn th-btn-primary" type="button" data-tool-action="dispatch-now">Enviar coleta agora</button>
@@ -6116,10 +6571,36 @@
             </div>
         `;
     }
-    onAction(action) {
-      if (action === "dispatch-now") this.tryDispatch(this.getConfig());
+    onAction(action, target) {
+      if (action === "dispatch-now") {
+        this.tryDispatch(this.getConfig());
+      } else if (action === "toggle-tier") {
+        const tier = Number(target.dataset.tier);
+        if (!Number.isInteger(tier)) return;
+        const cfg = this.getConfig();
+        const set = new Set(cfg.enabledTiers);
+        if (set.has(tier) && set.size > 1) set.delete(tier);
+        else set.add(tier);
+        Store.setToolConfig(this.id, { enabledTiers: Array.from(set).sort() });
+      }
     }
     onChange(target) {
+      const cfg = this.getConfig();
+      if (target.dataset.scavUse && target instanceof HTMLInputElement) {
+        const u = target.dataset.scavUse;
+        const set = new Set(cfg.enabledUnits);
+        if (target.checked) set.add(u);
+        else set.delete(u);
+        Store.setToolConfig(this.id, { enabledUnits: Array.from(set) });
+        return;
+      }
+      if (target.dataset.scavRes) {
+        const u = target.dataset.scavRes;
+        Store.setToolConfig(this.id, {
+          reserves: { ...cfg.reserves, [u]: Math.max(0, Math.floor(Number(target.value) || 0)) }
+        });
+        return;
+      }
       const key = target.dataset.cfg;
       if (!key) return;
       const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
@@ -6316,7 +6797,7 @@
       { short: "DED", label: "[Dead]", bg: "#22c55e", fg: "#052e16", threat: "safe" }
     ]
   };
-  const DEFAULTS$a = {
+  const DEFAULTS$b = {
     fontSize: 10,
     lang: "PT",
     preserveOriginalText: false,
@@ -6411,9 +6892,9 @@
     lastRunAt = null;
     lastRenamedCount = 0;
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$a);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$b);
       return {
-        ...DEFAULTS$a,
+        ...DEFAULTS$b,
         ...cfg,
         tags: Array.isArray(cfg.tags) && cfg.tags.length > 0 ? cfg.tags : LANG_TAGS.PT,
         templates: {
@@ -7363,7 +7844,7 @@
     }
   }
   const DODGE_UNITS = ["spear", "sword", "axe", "spy", "light", "heavy", "ram", "catapult", "snob"];
-  const DEFAULTS$9 = {
+  const DEFAULTS$a = {
     autoDodge: false,
     dodgeSmall: false,
     dodgeMedium: true,
@@ -7417,9 +7898,9 @@
     logs = [];
     statusText = "Em espera";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$9);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$a);
       return {
-        ...DEFAULTS$9,
+        ...DEFAULTS$a,
         ...cfg,
         keepInVillage: { ...cfg.keepInVillage ?? {} }
       };
@@ -7803,7 +8284,7 @@
     }
   }
   const SNIPE_UNITS = ["spear", "sword", "axe", "light", "heavy", "ram", "snob"];
-  const DEFAULTS$8 = {
+  const DEFAULTS$9 = {
     mode: "cancel-snipe",
     windowMode: "between_cmds",
     targetTime: "12:00:00",
@@ -7871,11 +8352,11 @@
     statusText = "Em espera";
     syncTestResult = "";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$9);
       return {
-        ...DEFAULTS$8,
+        ...DEFAULTS$9,
         ...cfg,
-        customUnits: { ...DEFAULTS$8.customUnits, ...cfg.customUnits ?? {} }
+        customUnits: { ...DEFAULTS$9.customUnits, ...cfg.customUnits ?? {} }
       };
     }
     matchesScreen(screen) {
@@ -8319,7 +8800,7 @@
     }
   }
   const SUPPORT_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
-  const DEFAULTS$7 = {
+  const DEFAULTS$8 = {
     targetCoord: "500|500",
     arrivalTime: "20:47:13",
     arrivalMs: 787,
@@ -8358,11 +8839,11 @@
       });
     }
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$7);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
       return {
-        ...DEFAULTS$7,
+        ...DEFAULTS$8,
         ...cfg,
-        unitsPerSupport: { ...DEFAULTS$7.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
+        unitsPerSupport: { ...DEFAULTS$8.unitsPerSupport, ...cfg.unitsPerSupport ?? {} }
       };
     }
     matchesScreen() {
@@ -8570,7 +9051,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$6 = {
+  const DEFAULTS$7 = {
     targetCoord: "500|500",
     sendAs: "attack",
     intervalMs: 220,
@@ -8599,7 +9080,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     attempts = 0;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$6);
+      return Store.getToolConfig(this.id, DEFAULTS$7);
     }
     matchesScreen() {
       return true;
@@ -8743,7 +9224,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     }
   }
   const CALL_UNITS = ["spear", "sword", "archer", "spy", "heavy"];
-  const DEFAULTS$5 = {
+  const DEFAULTS$6 = {
     maxDistance: 40,
     maxTravelHours: 12,
     distribution: "max",
@@ -8770,15 +9251,15 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     running = false;
     lastSummary = "";
     getConfig() {
-      const cfg = Store.getToolConfig(this.id, DEFAULTS$5);
+      const cfg = Store.getToolConfig(this.id, DEFAULTS$6);
       return {
-        ...DEFAULTS$5,
+        ...DEFAULTS$6,
         ...cfg,
-        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$5.enabledUnits,
-        totals: { ...DEFAULTS$5.totals, ...cfg.totals ?? {} },
-        minPerVillage: { ...DEFAULTS$5.minPerVillage, ...cfg.minPerVillage ?? {} },
-        maxPerVillage: { ...DEFAULTS$5.maxPerVillage, ...cfg.maxPerVillage ?? {} },
-        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$5.presets
+        enabledUnits: Array.isArray(cfg.enabledUnits) ? cfg.enabledUnits : DEFAULTS$6.enabledUnits,
+        totals: { ...DEFAULTS$6.totals, ...cfg.totals ?? {} },
+        minPerVillage: { ...DEFAULTS$6.minPerVillage, ...cfg.minPerVillage ?? {} },
+        maxPerVillage: { ...DEFAULTS$6.maxPerVillage, ...cfg.maxPerVillage ?? {} },
+        presets: Array.isArray(cfg.presets) ? cfg.presets : DEFAULTS$6.presets
       };
     }
     matchesScreen(screen, mode) {
@@ -8955,7 +9436,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$4 = {
+  const DEFAULTS$5 = {
     antiCaptchaPause: true,
     discordEnabled: false,
     discordWebhook: "",
@@ -8981,7 +9462,7 @@ Meta por apoio: ${unitTxt || "Defesa disponível"}`;
     unsubCaptcha = null;
     testStatus = "";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$4);
+      return Store.getToolConfig(this.id, DEFAULTS$5);
     }
     matchesScreen() {
       return true;
@@ -9200,7 +9681,7 @@ ${message}`
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
-  const DEFAULTS$3 = {
+  const DEFAULTS$4 = {
     commandType: "attack",
     triggerMode: "arrival",
     targetTime: "12:00:00",
@@ -9228,7 +9709,7 @@ ${message}`
     armedLaunchTs = null;
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$3);
+      return Store.getToolConfig(this.id, DEFAULTS$4);
     }
     matchesScreen(screen) {
       return screen === "place";
@@ -9471,6 +9952,440 @@ ${message}`
       const key = target.dataset.cfg;
       if (!key) return;
       const val = target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const DEFAULT_PRESETS = [
+    { id: "light", name: "Leve", units: { light: 15, spy: 1 } },
+    { id: "medium", name: "Médio", units: { axe: 120, light: 60, spy: 2 } },
+    { id: "scout", name: "Espiar", units: { spy: 5 } }
+  ];
+  const DEFAULT_WALL_ROWS = [
+    { level: 1, axe: 30, ram: 4, spy: 1 },
+    { level: 2, axe: 50, ram: 6, spy: 1 },
+    { level: 3, axe: 80, ram: 8, spy: 1 },
+    { level: 4, axe: 120, ram: 12, spy: 1 },
+    { level: 5, axe: 180, ram: 18, spy: 1 }
+  ];
+  const DEFAULTS$3 = {
+    targets: [],
+    presets: DEFAULT_PRESETS,
+    defaultPresetId: "light",
+    homeReserve: {},
+    repeatMode: "after_return",
+    intervalMin: 60,
+    pauseBetweenSec: 5,
+    attacksPerRound: 5,
+    skipOnLosses: true,
+    respectNightBonus: true,
+    nbStartHour: 0,
+    nbEndHour: 8,
+    wallBreakerEnabled: true,
+    wallStartLevel: 1,
+    wallRows: DEFAULT_WALL_ROWS
+  };
+  function landsInNightBonus(arrivalTs, startHour, endHour) {
+    const h = new Date(arrivalTs).getHours();
+    if (startHour === endHour) return false;
+    if (startHour < endHour) return h >= startHour && h < endHour;
+    return h >= startHour || h < endHour;
+  }
+  class FarmPlayersTool {
+    id = "farm-players";
+    name = "Farmar Jogadores";
+    shortDesc = "Farma jogadores limpos em ciclo automático com respeito ao Bónus Noturno e muralha.";
+    infoBanner = "Adiciona aldeias de jogadores limpos, escolhe o modelo de tropas (Leve/Médio/Espiar) e ativa o respeito ao Bónus Noturno para nunca bater durante a proteção noturna.";
+    category = "ataque";
+    screenLabel = "Toda tela (via Praça)";
+    targetScreen = { screen: "place" };
+    accent = "#f43f5e";
+    icon = ICONS.target;
+    running = false;
+    busy = false;
+    nextRunAt = null;
+    lastRunAt = null;
+    sentSession = 0;
+    statusText = "Pronto";
+    getConfig() {
+      const raw = Store.getToolConfig(this.id, DEFAULTS$3);
+      return {
+        ...DEFAULTS$3,
+        ...raw,
+        targets: Array.isArray(raw.targets) ? raw.targets : [],
+        presets: Array.isArray(raw.presets) && raw.presets.length > 0 ? raw.presets : DEFAULT_PRESETS,
+        homeReserve: { ...raw.homeReserve ?? {} },
+        wallRows: Array.isArray(raw.wallRows) && raw.wallRows.length > 0 ? raw.wallRows : DEFAULT_WALL_ROWS
+      };
+    }
+    matchesScreen() {
+      return true;
+    }
+    getSubTabs() {
+      const cfg = this.getConfig();
+      return [
+        { id: "alvos", label: "Alvos", icon: ICONS.target, badge: cfg.targets.length || void 0 },
+        { id: "config", label: "Configuração", icon: ICONS.sliders },
+        { id: "tropas", label: "Tropas de Ataque", icon: ICONS.swords },
+        { id: "relatorios", label: "Registo", icon: ICONS.list, badge: this.sentSession || void 0 }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+      this.nextRunAt = ServerClock.now() + 3e4;
+      this.statusText = "A aguardar rodada";
+    }
+    onDisable() {
+      this.running = false;
+      this.nextRunAt = null;
+      this.statusText = "Desligado";
+    }
+    onTick(now) {
+      if (!this.running || this.busy) return;
+      if (this.nextRunAt !== null && now >= this.nextRunAt) {
+        void this.runRound();
+      }
+    }
+    async executeNow() {
+      await this.runRound();
+    }
+    findSlowestUnit(units) {
+      let slowest = "light";
+      let maxBase = 0;
+      for (const [u, qty] of Object.entries(units)) {
+        const spec = UNIT_SPECS[u];
+        if ((qty ?? 0) > 0 && spec && spec.baseMinPerField > maxBase) {
+          maxBase = spec.baseMinPerField;
+          slowest = u;
+        }
+      }
+      return slowest;
+    }
+    async dispatchTarget(target, cfg) {
+      const rawHome = await PlaceDispatcher.fetchHomeUnits();
+      const afterLedger = Store.load().respectTroopReservations && GameData.villageId ? TroopReservationLedger.getAvailableAfterReservations(
+        GameData.villageId,
+        rawHome
+      ) : rawHome;
+      const avail = {};
+      for (const u of FARM_UNIT_COLUMNS) {
+        const homeQty = afterLedger[u] ?? 0;
+        const res2 = Math.max(0, Math.floor(cfg.homeReserve[u] ?? 0));
+        avail[u] = Math.max(0, homeQty - res2);
+      }
+      let units = {};
+      if (cfg.wallBreakerEnabled && target.wallLevel >= cfg.wallStartLevel) {
+        const row = cfg.wallRows.find((r) => r.level === target.wallLevel) ?? cfg.wallRows[cfg.wallRows.length - 1];
+        units = { axe: row.axe, ram: row.ram, spy: row.spy };
+      } else {
+        const preset = cfg.presets.find((p) => p.id === target.presetId) ?? cfg.presets[0];
+        units = { ...preset?.units ?? {} };
+      }
+      for (const [u, needed] of Object.entries(units)) {
+        if ((needed ?? 0) > (avail[u] ?? 0)) {
+          ActivityLog.add(this.id, this.name, `Tropas insuficientes para ${target.coord} (respeitando reserva).`, "info");
+          return false;
+        }
+      }
+      const origin = GameData.villageCoord;
+      const dist = origin ? calcDistance(origin, target.coord) : 0;
+      const travelSec = dist > 0 ? WorldConfig.travelSeconds(this.findSlowestUnit(units), dist) : 0;
+      const arrivalTs = ServerClock.now() + travelSec * 1e3;
+      if (cfg.respectNightBonus && landsInNightBonus(arrivalTs, cfg.nbStartHour, cfg.nbEndHour)) {
+        ActivityLog.add(
+          this.id,
+          this.name,
+          `Alvo ${target.coord} ignorado: chegada (${ServerClock.formatHm(arrivalTs)}) cairia no Bónus Noturno (${cfg.nbStartHour}h–${cfg.nbEndHour}h).`,
+          "warn"
+        );
+        return false;
+      }
+      const res = await PlaceDispatcher.sendAttack(target.coord, units, {
+        minDelayMs: Math.max(400, cfg.pauseBetweenSec * 1e3),
+        maxDelayMs: Math.max(600, cfg.pauseBetweenSec * 1e3 + 800)
+      });
+      if (!res.ok) {
+        ActivityLog.add(this.id, this.name, `Falha em ${target.coord}: ${res.error}`, "warn");
+        return false;
+      }
+      const updatedTargets = cfg.targets.map(
+        (t) => t.coord === target.coord ? { ...t, lastSentAt: ServerClock.now(), totalSent: t.totalSent + 1 } : t
+      );
+      Store.setToolConfig(this.id, { targets: updatedTargets });
+      this.sentSession++;
+      ActivityLog.add(this.id, this.name, `Ataque enviado ao jogador ${target.playerName || target.coord} (${target.coord}).`, "success");
+      return true;
+    }
+    async runRound() {
+      if (this.busy) return;
+      this.busy = true;
+      this.statusText = "A farmar jogadores...";
+      ToolEngine.notifyUpdate();
+      try {
+        const cfg = this.getConfig();
+        const now = ServerClock.now();
+        const origin = GameData.villageCoord;
+        let sent = 0;
+        for (const target of cfg.targets) {
+          if (sent >= Math.max(1, cfg.attacksPerRound) || ToolEngine.isCaptchaDetected()) break;
+          if (!target.enabled) continue;
+          if (cfg.skipOnLosses && target.hadLoss) continue;
+          if (target.lastSentAt) {
+            const preset = cfg.presets.find((p) => p.id === target.presetId) ?? cfg.presets[0];
+            const dist = origin ? calcDistance(origin, target.coord) : 0;
+            const roundTripMs = dist > 0 ? WorldConfig.travelSeconds(this.findSlowestUnit(preset?.units ?? {}), dist) * 2 * 1e3 : cfg.intervalMin * 6e4;
+            const cooldownMs = cfg.repeatMode === "after_return" ? roundTripMs : cfg.intervalMin * 6e4;
+            if (now - target.lastSentAt < cooldownMs) continue;
+          }
+          const ok = await this.dispatchTarget(target, this.getConfig());
+          if (ok) sent++;
+        }
+        this.lastRunAt = ServerClock.now();
+        this.nextRunAt = this.running ? ServerClock.now() + Math.max(5, cfg.intervalMin) * 6e4 : null;
+        this.statusText = this.running ? `Última rodada: ${sent} enviado(s)` : "Concluído";
+        EventBus.emit("toast:show", { message: `Farmar Jogadores: ${sent} ataque(s) enviado(s).`, level: sent > 0 ? "success" : "info" });
+      } finally {
+        this.busy = false;
+        ToolEngine.notifyUpdate();
+      }
+    }
+    getRuntimeInfo() {
+      const cfg = this.getConfig();
+      const cd = this.running && this.nextRunAt ? Math.max(0, Math.round((this.nextRunAt - ServerClock.now()) / 1e3)) : null;
+      return {
+        running: this.running,
+        statusText: this.running ? this.statusText : "Desligado",
+        badge: this.sentSession || void 0,
+        countdownSec: cd,
+        intervalSec: Math.max(5, cfg.intervalMin) * 60,
+        lastRunAt: this.lastRunAt,
+        canExecuteNow: true
+      };
+    }
+    renderTab(activeSubTab = "alvos") {
+      if (activeSubTab === "config") return this.renderConfigTab();
+      if (activeSubTab === "tropas") return this.renderPresetsTab();
+      if (activeSubTab === "relatorios") return this.renderLogTab();
+      return this.renderTargetsTab();
+    }
+    renderTargetsTab() {
+      const cfg = this.getConfig();
+      const origin = GameData.villageCoord;
+      const rows = cfg.targets.map((t) => {
+        const dist = origin ? calcDistance(origin, t.coord) : null;
+        const preset = cfg.presets.find((p) => p.id === t.presetId) ?? cfg.presets[0];
+        const travelSec = dist ? WorldConfig.travelSeconds(this.findSlowestUnit(preset?.units ?? {}), dist) : 0;
+        const arrivalTs = ServerClock.now() + travelSec * 1e3;
+        const hitsNb = cfg.respectNightBonus && landsInNightBonus(arrivalTs, cfg.nbStartHour, cfg.nbEndHour);
+        return `
+                <tr>
+                    <td><input type="checkbox" data-toggle-target="${escapeHtml(t.coord)}" ${t.enabled ? "checked" : ""}></td>
+                    <td class="th-mono"><strong>${escapeHtml(t.coord)}</strong></td>
+                    <td>${escapeHtml(t.playerName || "—")}</td>
+                    <td class="th-num th-mono">${dist !== null ? `${dist.toFixed(1)}c` : "—"}</td>
+                    <td>
+                        <select class="th-input" style="padding:3px 6px;font-size:11px" data-target-preset="${escapeHtml(t.coord)}">
+                            ${cfg.presets.map((p) => `<option value="${escapeHtml(p.id)}" ${t.presetId === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+                        </select>
+                    </td>
+                    <td>${hitsNb ? `<span class="th-badge th-badge-amber">Chega em NB</span>` : `<span class="th-badge th-badge-green">Livre (${ServerClock.formatHm(arrivalTs)})</span>`}</td>
+                    <td class="th-num th-mono">${t.totalSent}</td>
+                    <td class="th-num">
+                        <div class="th-row-actions">
+                            <button type="button" class="th-btn th-btn-primary th-btn-xs" data-tool-action="send-one" data-coord="${escapeHtml(t.coord)}">Atacar</button>
+                            <button type="button" class="th-icon-btn" style="width:24px;height:24px" data-tool-action="del-target" data-coord="${escapeHtml(t.coord)}">${ICONS.close}</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+      }).join("");
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Adicionar Alvos (Jogadores Limpos)</div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Coordenadas (ex.: 505|482 507|484)</span>
+                        <input class="th-input th-mono" type="text" data-fp-coords placeholder="505|482 507|484">
+                    </label>
+                    <label class="th-field">
+                        <span>Nome do jogador (opcional)</span>
+                        <input class="th-input" type="text" data-fp-name placeholder="Ex.: Inimigo123">
+                    </label>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="add-targets">+ Adicionar alvos</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="run-now">Executar rodada agora</button>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Alvos Configurados (${cfg.targets.length})</div>
+                ${cfg.targets.length === 0 ? `<p class="th-muted">Nenhum jogador adicionado ainda. Cola as coordenadas acima.</p>` : `<div class="th-table-wrap"><table class="th-table">
+                        <thead><tr><th></th><th>Coord</th><th>Jogador</th><th class="th-num">Dist.</th><th>Modelo</th><th>Bónus Noturno</th><th class="th-num">Envios</th><th></th></tr></thead>
+                        <tbody>${rows}</tbody>
+                       </table></div>`}
+            </div>
+        `;
+    }
+    renderConfigTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Cadência, Bónus Noturno &amp; Reserva em Casa</div>
+                <div class="th-form-grid th-grid-3">
+                    <label class="th-field">
+                        <span>Repetir quando</span>
+                        <select class="th-input" data-cfg="repeatMode">
+                            <option value="after_return" ${cfg.repeatMode === "after_return" ? "selected" : ""}>Depois das tropas voltarem</option>
+                            <option value="interval" ${cfg.repeatMode === "interval" ? "selected" : ""}>Intervalo fixo (minutos)</option>
+                        </select>
+                    </label>
+                    <label class="th-field"><span>Minutos padrão</span><input class="th-input th-mono" type="number" min="5" max="720" data-cfg="intervalMin" value="${cfg.intervalMin}"></label>
+                    <label class="th-field"><span>Ataques por rodada</span><input class="th-input th-mono" type="number" min="1" max="50" data-cfg="attacksPerRound" value="${cfg.attacksPerRound}"></label>
+                    <label class="th-field"><span>Pausa entre envios (s)</span><input class="th-input th-mono" type="number" min="1" max="60" data-cfg="pauseBetweenSec" value="${cfg.pauseBetweenSec}"></label>
+                    <label class="th-field"><span>Bónus Noturno — Início (0–23h)</span><input class="th-input th-mono" type="number" min="0" max="23" data-cfg="nbStartHour" value="${cfg.nbStartHour}"></label>
+                    <label class="th-field"><span>Bónus Noturno — Fim (0–23h)</span><input class="th-input th-mono" type="number" min="0" max="23" data-cfg="nbEndHour" value="${cfg.nbEndHour}"></label>
+                </div>
+                <div class="th-check-row">
+                    <label class="th-check"><input type="checkbox" data-cfg="respectNightBonus" ${cfg.respectNightBonus ? "checked" : ""}><span>Respeitar o Bónus Noturno (nunca atacar se a chegada cair dentro da janela NB)</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="skipOnLosses" ${cfg.skipOnLosses ? "checked" : ""}><span>Pular alvo automaticamente quando houver perdas</span></label>
+                    <label class="th-check"><input type="checkbox" data-cfg="wallBreakerEnabled" ${cfg.wallBreakerEnabled ? "checked" : ""}><span>Derrubar muralha automaticamente quando detetada</span></label>
+                </div>
+
+                <div class="th-divider"></div>
+                <div class="th-panel-title">O que fica sempre em casa (Reserva por Unidade)</div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr>${FARM_UNIT_COLUMNS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("")}</tr></thead>
+                        <tbody><tr>${FARM_UNIT_COLUMNS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-fp-reserve="${u}" value="${cfg.homeReserve[u] ?? 0}"></td>`).join("")}</tr></tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+    renderPresetsTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <div class="th-panel-title" style="margin:0">Modelos de Tropas de Ataque (${cfg.presets.length})</div>
+                    <div style="display:flex;gap:6px">
+                        <button type="button" class="th-btn th-btn-primary th-btn-xs" data-tool-action="add-preset">+ Criar modelo</button>
+                        <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="reset-presets">Restaurar Leve, Médio e Espiar</button>
+                    </div>
+                </div>
+                ${cfg.presets.map((p, idx) => `
+                    <div class="th-panel" style="margin-bottom:10px;background:rgba(5,7,12,0.45)">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                            <strong>${escapeHtml(p.name)}</strong>
+                            ${cfg.presets.length > 1 ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="del-preset" data-idx="${idx}">Excluir</button>` : ""}
+                        </div>
+                        <div class="th-table-wrap">
+                            <table class="th-table">
+                                <thead><tr>${FARM_UNIT_COLUMNS.map((u) => `<th class="th-center">${renderUnitIcon(u, 16)}</th>`).join("")}</tr></thead>
+                                <tbody><tr>${FARM_UNIT_COLUMNS.map((u) => `<td class="th-center"><input class="th-unit-input" type="number" min="0" data-preset-unit="${idx}:${u}" value="${p.units[u] ?? 0}"></td>`).join("")}</tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    }
+    renderLogTab() {
+      const logs = ActivityLog.getAll(this.id);
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Atividade de Farmar Jogadores (${logs.length})</div>
+                ${logs.length === 0 ? `<p class="th-muted">Sem atividade registada ainda.</p>` : logs.slice(0, 50).map((l) => `
+                        <div class="th-log-row">
+                            <span class="th-log-time">${ServerClock.formatMs(l.timestamp).slice(0, 8)}</span>
+                            <span>${escapeHtml(l.message)}</span>
+                        </div>
+                    `).join("")}
+            </div>
+        `;
+    }
+    async onAction(action, target, container) {
+      const cfg = this.getConfig();
+      if (action === "add-targets") {
+        const rawCoords = container.querySelector("[data-fp-coords]")?.value ?? "";
+        const name = container.querySelector("[data-fp-name]")?.value.trim() ?? "";
+        const coords = Array.from(new Set(rawCoords.match(/\b\d{3}\|\d{3}\b/g) ?? []));
+        if (!coords.length) {
+          EventBus.emit("toast:show", { message: "Indica pelo menos uma coordenada XXX|YYY.", level: "warn" });
+          return;
+        }
+        const existing = new Set(cfg.targets.map((t) => t.coord));
+        const added = coords.filter((c) => !existing.has(c)).map((c) => ({
+          coord: c,
+          playerName: name,
+          enabled: true,
+          presetId: cfg.defaultPresetId,
+          lastSentAt: null,
+          wallLevel: 0,
+          hadLoss: false,
+          totalSent: 0
+        }));
+        Store.setToolConfig(this.id, { targets: [...cfg.targets, ...added] });
+        EventBus.emit("toast:show", { message: `${added.length} alvo(s) adicionado(s)!`, level: "success" });
+      } else if (action === "del-target" && target.dataset.coord) {
+        Store.setToolConfig(this.id, { targets: cfg.targets.filter((t) => t.coord !== target.dataset.coord) });
+      } else if (action === "send-one" && target.dataset.coord) {
+        const t = cfg.targets.find((x) => x.coord === target.dataset.coord);
+        if (t) await this.dispatchTarget(t, cfg);
+      } else if (action === "run-now") {
+        await this.runRound();
+      } else if (action === "add-preset") {
+        const next = {
+          id: `pr_${Date.now().toString(36)}`,
+          name: `Modelo ${cfg.presets.length + 1}`,
+          units: { light: 25, spy: 1 }
+        };
+        Store.setToolConfig(this.id, { presets: [...cfg.presets, next] });
+      } else if (action === "del-preset") {
+        const idx = Number(target.dataset.idx);
+        if (Number.isInteger(idx) && cfg.presets.length > 1) {
+          Store.setToolConfig(this.id, { presets: cfg.presets.filter((_, i) => i !== idx) });
+        }
+      } else if (action === "reset-presets") {
+        Store.setToolConfig(this.id, { presets: DEFAULT_PRESETS });
+      }
+    }
+    onChange(target) {
+      const cfg = this.getConfig();
+      if (target.dataset.toggleTarget && target instanceof HTMLInputElement) {
+        const coord = target.dataset.toggleTarget;
+        Store.setToolConfig(this.id, {
+          targets: cfg.targets.map((t) => t.coord === coord ? { ...t, enabled: target.checked } : t)
+        });
+        return;
+      }
+      if (target.dataset.targetPreset) {
+        const coord = target.dataset.targetPreset;
+        Store.setToolConfig(this.id, {
+          targets: cfg.targets.map((t) => t.coord === coord ? { ...t, presetId: target.value } : t)
+        });
+        return;
+      }
+      if (target.dataset.fpReserve) {
+        const u = target.dataset.fpReserve;
+        Store.setToolConfig(this.id, {
+          homeReserve: { ...cfg.homeReserve, [u]: Math.max(0, Math.floor(Number(target.value) || 0)) }
+        });
+        return;
+      }
+      if (target.dataset.presetUnit) {
+        const [idxStr, u] = target.dataset.presetUnit.split(":");
+        const idx = Number(idxStr);
+        const qty = Math.max(0, Math.floor(Number(target.value) || 0));
+        const presets = cfg.presets.map(
+          (p, i) => i === idx ? { ...p, units: { ...p.units, [u]: qty } } : p
+        );
+        Store.setToolConfig(this.id, { presets });
+        return;
+      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
@@ -10003,6 +10918,7 @@ ${message}`
       new SecurityAlertsTool(),
       // Ataque & Tática
       new PrecisionSchedulerTool(),
+      new FarmPlayersTool(),
       new FakesTool(),
       // Recursos & Gestão
       new MintCoinsTool(),
@@ -11864,7 +12780,7 @@ ${message}`
     UIManager.createRoot();
     void WorldConfig.fetchFromServer();
     window.__TRIBOS_HUB_V3__ = {
-      version: "3.2.0",
+      version: "3.3.0",
       destroy: destroyHub
     };
     ActivityLog.add(

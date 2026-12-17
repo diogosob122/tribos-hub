@@ -4,6 +4,7 @@ import { ActivityLog } from "../../core/ActivityLog";
 import { ToolEngine } from "../../core/ToolEngine";
 import { EventBus } from "../../core/EventBus";
 import { ServerClock } from "../../core/ServerClock";
+import { TroopReservationLedger } from "../../core/TroopReservationLedger";
 import { HubDB, BarbRecord } from "../../storage/HubDB";
 import { GameData } from "../../modules/game/GameData";
 import { WorldConfig } from "../../game/WorldConfig";
@@ -38,6 +39,7 @@ interface ClandestineFarmConfig extends Record<string, unknown> {
     modelA: UnitCountMap;
     modelB: UnitCountMap;
     speedCaps: UnitCountMap;
+    speedMins: UnitCountMap;
     radiusFields: number;
     attacksPerTarget: number;
     skipEmptyEnabled: boolean;
@@ -61,6 +63,7 @@ const DEFAULTS: ClandestineFarmConfig = {
     modelA: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     modelB: { spear: 5, sword: 5, axe: 0, spy: 0, light: 3, heavy: 0, ram: 0, catapult: 0 },
     speedCaps: { spear: 25, sword: 25, axe: 50, spy: 1, light: 20, heavy: 10, ram: 0, catapult: 0 },
+    speedMins: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
     radiusFields: 15,
     attacksPerTarget: 1,
     skipEmptyEnabled: true,
@@ -117,6 +120,7 @@ export class ClandestineFarmTool implements HubTool {
             modelA: { ...DEFAULTS.modelA, ...(raw.modelA ?? {}) },
             modelB: { ...DEFAULTS.modelB, ...(raw.modelB ?? {}) },
             speedCaps: { ...DEFAULTS.speedCaps, ...(raw.speedCaps ?? {}) },
+            speedMins: { ...DEFAULTS.speedMins, ...(raw.speedMins ?? {}) },
             modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS.modelCUnits,
             wallBreaker: {
                 ...DEFAULT_WALL_BREAKER_CONFIG,
@@ -211,7 +215,14 @@ export class ClandestineFarmTool implements HubTool {
                 }
             }
 
-            const homeUnits = await PlaceDispatcher.fetchHomeUnits();
+            const rawHomeUnits = await PlaceDispatcher.fetchHomeUnits();
+            const homeUnits: UnitCountMap =
+                Store.load().respectTroopReservations && GameData.villageId
+                    ? (TroopReservationLedger.getAvailableAfterReservations(
+                          GameData.villageId,
+                          rawHomeUnits as Record<string, number>
+                      ) as UnitCountMap)
+                    : rawHomeUnits;
             const eligible = this.getEligibleBarbs(cfg);
 
             if (eligible.length === 0) {
@@ -284,9 +295,9 @@ export class ClandestineFarmTool implements HubTool {
             return { mode: "WALL", units: wallUnits };
         }
 
-        // 2. Modo Speed (tudo até ao teto)
+        // 2. Modo Speed (tudo até ao teto respeitando mínimo)
         if (cfg.sendMode === "speed") {
-            const speedUnits = calculateSpeedAttack(homeUnits, cfg.speedCaps);
+            const speedUnits = calculateSpeedAttack(homeUnits, cfg.speedCaps, cfg.speedMins);
             if (!hasEnoughHomeUnits(homeUnits, speedUnits)) return null;
             return { mode: "S", units: this.maybeApplyFakeLimit(speedUnits, homeUnits, cfg) };
         }
@@ -426,11 +437,13 @@ export class ClandestineFarmTool implements HubTool {
             this.running && this.nextRunAt !== null
                 ? Math.max(0, Math.round((this.nextRunAt - ServerClock.now()) / 1000))
                 : null;
+        const cfg = this.getConfig();
         return {
             running: this.running,
             statusText: this.running ? this.statusText : "Desligado",
             badge: this.totalSentSession > 0 ? this.totalSentSession : undefined,
             countdownSec,
+            intervalSec: Math.max(1, cfg.roundIntervalMin) * 60,
             nextRunAt: this.nextRunAt,
             lastRunAt: this.lastRunAt,
             lastSummary: this.lastRunAt ? `${this.lastRoundSent} enviados na última rodada` : undefined,
@@ -451,14 +464,19 @@ export class ClandestineFarmTool implements HubTool {
         const statsA = calcCarryAndPop(cfg.modelA);
         const statsB = calcCarryAndPop(cfg.modelB);
         const statsS = calcCarryAndPop(cfg.speedCaps);
+        const statsSMin = calcCarryAndPop(cfg.speedMins);
         const fakeMinPop = WorldConfig.minFakePopulation(GameData.villagePoints);
+        const eligibleCount = this.getEligibleBarbs(cfg).length;
+        const estimatedNext = Math.min(cfg.maxAttacksPerRound, eligibleCount * Math.max(1, cfg.attacksPerTarget));
+        const homeSnap = PlaceDispatcher.readHomeUnitsFromDom(document);
+        const homeTotal = Object.values(homeSnap).reduce((s, n) => s + (n ?? 0), 0);
 
         const unitHeaders = FARM_UNIT_COLUMNS.map(u => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("");
 
         const renderModelRow = (
             badge: string,
             badgeCls: string,
-            mapKey: "modelA" | "modelB" | "speedCaps",
+            mapKey: "modelA" | "modelB" | "speedCaps" | "speedMins",
             counts: UnitCountMap,
             stats: { carry: number; pop: number }
         ) => `
@@ -513,6 +531,13 @@ export class ClandestineFarmTool implements HubTool {
         ` : "";
 
         return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat"><span class="th-mini-label">Enviados (sessão)</span><strong class="th-mini-val th-mono">${this.totalSentSession}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Bárbaras elegíveis</span><strong class="th-mini-val th-mono">${eligibleCount} / ${this.barbsCache.length}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Próx. rodada estimada</span><strong class="th-mini-val th-mono" style="color:var(--th-accent-soft)">${estimatedNext} ataques</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Tropas em casa (lidas)</span><strong class="th-mini-val th-mono">${homeTotal}</strong></div>
+            </div>
+
             <div class="th-mode-grid">
                 <button type="button" class="th-mode-card ${cfg.sendMode === "models" ? "is-selected" : ""}"
                     data-tool-action="set-mode" data-mode="models">
@@ -557,7 +582,8 @@ export class ClandestineFarmTool implements HubTool {
                             ${cfg.sendMode === "models"
                                 ? renderModelRow("A", "is-a", "modelA", cfg.modelA, statsA) +
                                   renderModelRow("B", "is-b", "modelB", cfg.modelB, statsB)
-                                : renderModelRow("S", "is-s", "speedCaps", cfg.speedCaps, statsS)}
+                                : renderModelRow("T", "is-s", "speedCaps", cfg.speedCaps, statsS) +
+                                  renderModelRow("M", "is-b", "speedMins", cfg.speedMins, statsSMin)}
                         </tbody>
                     </table>
                 </div>
@@ -877,7 +903,7 @@ export class ClandestineFarmTool implements HubTool {
         const cfg = this.getConfig();
 
         if (target.dataset.cfUnit) {
-            const [mapKey, unit] = target.dataset.cfUnit.split(":") as ["modelA" | "modelB" | "speedCaps", UnitId];
+            const [mapKey, unit] = target.dataset.cfUnit.split(":") as ["modelA" | "modelB" | "speedCaps" | "speedMins", UnitId];
             const updated = { ...cfg[mapKey], [unit]: Math.max(0, Math.floor(Number(target.value) || 0)) };
             Store.setToolConfig(this.id, { [mapKey]: updated });
             return;

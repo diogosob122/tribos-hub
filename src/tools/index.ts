@@ -12,6 +12,7 @@ import { BacktimeDodgeTool } from "./tactical/BacktimeDodgeTool";
 import { MassSupportRulesTool } from "./tactical/MassSupportRulesTool";
 import { SecurityAlertsTool } from "./SecurityAlertsTool";
 import { PrecisionSchedulerTool } from "./tactical/PrecisionSchedulerTool";
+import { FarmPlayersTool } from "./FarmPlayersTool";
 import { FakesTool } from "./FakesTool";
 import { MintCoinsTool } from "./MintCoinsTool";
 import { MarketTool } from "./MarketTool";
@@ -42,6 +43,7 @@ export function registerAllTools(): void {
 
         // Ataque & Tática
         new PrecisionSchedulerTool(),
+        new FarmPlayersTool(),
         new FakesTool(),
 
         // Recursos & Gestão

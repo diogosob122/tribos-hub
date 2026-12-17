@@ -55,16 +55,23 @@ export function calculateSmartModelC(params: {
 }
 
 /**
- * Modo Speed (tudo): envia tudo o que está em casa até ao teto definido por unidade.
+ * Modo Speed (tudo): envia tudo o que está em casa até ao teto definido por unidade,
+ * respeitando um mínimo opcional (se houver menos que o mínimo, não envia essa unidade).
  */
-export function calculateSpeedAttack(homeUnits: UnitCountMap, caps: UnitCountMap): UnitCountMap {
+export function calculateSpeedAttack(
+    homeUnits: UnitCountMap,
+    caps: UnitCountMap,
+    mins: UnitCountMap = {}
+): UnitCountMap {
     const plan: UnitCountMap = {};
     for (const [u, cap] of Object.entries(caps)) {
         const uid = u as UnitId;
         const limit = Math.max(0, Math.floor(Number(cap) || 0));
+        const minReq = Math.max(0, Math.floor(Number(mins[uid]) || 0));
         const avail = Math.max(0, Math.floor(homeUnits[uid] ?? 0));
+        if (avail < minReq) continue;
         const take = limit > 0 ? Math.min(avail, limit) : 0;
-        if (take > 0) plan[uid] = take;
+        if (take > 0 && take >= minReq) plan[uid] = take;
     }
     return plan;
 }
