@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
-    <title>TRIBOS HUB — Dev Sandbox</title>
+    <title>TRIBOS HUB</title>
     <style>
         body {
             margin: 0;
@@ -10,7 +10,7 @@
             background: #2b2118;
             color: #f4e4bc;
             font-family: Verdana, Arial, sans-serif;
-            padding: 80px 24px 24px;
+            padding: 80px 24px 120px;
         }
         .mock-box {
             max-width: 720px;
@@ -22,12 +22,12 @@
             padding: 16px;
         }
     </style>
-  <script type="module" crossorigin src="/index-OD8G6C7E.js"></script>
+  <script type="module" crossorigin src="/index-C1zsk8ZR.js"></script>
 </head>
 <body>
     <div class="mock-box">
-        <h2 style="margin-top:0">Tribal Wars — Ambiente de Teste Local</h2>
-        <p>Hora do servidor: <strong id="serverTime">12:34:56</strong> · Ataques: <strong id="incomings_amount">3</strong></p>
+        <h2 style="margin-top:0">Tribal Wars — Ambiente de Teste Local (PTC1 Clássico)</h2>
+        <p>Hora do servidor: <strong id="serverTime">17:04:27</strong> · Ataques: <strong id="incomings_amount">3</strong></p>
         <p>Madeira: <span id="wood">18500</span> · Argila: <span id="stone">24200</span> · Ferro: <span id="iron">14100</span></p>
         <div style="display:none">
             <span data-count="spear">1250</span>
@@ -35,20 +35,30 @@
             <span data-count="axe">420</span>
             <span data-count="light">680</span>
             <span data-count="heavy">150</span>
+            <span data-count="ram">45</span>
+            <span data-count="spy">25</span>
         </div>
     </div>
 
     <script>
+        window.Timing = {
+            offset_to_server: 0,
+            getCurrentServerTime: () => Date.now()
+        };
         window.game_data = {
-            world: "pt117",
+            world: "ptc1",
             screen: "overview",
             mode: null,
-            player: { id: 123456, name: "diogosob", incomings: 3 },
+            csrf: "mock-csrf",
+            player: { id: 123456, name: "diogosob", incomings: 3, points: 4250, villages: 2 },
             village: {
                 id: 9876,
                 name: "001 | Capital",
                 display_name: "001 | Capital (512|488) K45",
                 coord: "512|488",
+                x: 512,
+                y: 488,
+                points: 2450,
                 wood: 18500,
                 stone: 24200,
                 iron: 14100,

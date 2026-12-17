@@ -1,4 +1,5 @@
 import { Store } from "../core/Store";
+import { getPageWindow } from "./pageWindow";
 import { UNIT_SPECS, UnitId } from "./UnitDatabase";
 
 export interface WorldSettings extends Record<string, unknown> {
@@ -31,9 +32,10 @@ class WorldConfigImpl {
     public get(): WorldSettings {
         const cfg = Store.getToolConfig<WorldSettings>(CONFIG_ID, DEFAULT_WORLD);
         // Auto-detect archers from game_data.units if present
-        if (typeof game_data !== "undefined" && Array.isArray(game_data.units)) {
-            cfg.hasArchers = game_data.units.includes("archer");
-            cfg.hasPaladin = game_data.units.includes("knight");
+        const gd = getPageWindow().game_data;
+        if (gd && Array.isArray(gd.units)) {
+            cfg.hasArchers = gd.units.includes("archer");
+            cfg.hasPaladin = gd.units.includes("knight");
         }
         return cfg;
     }

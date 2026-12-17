@@ -8,6 +8,7 @@ import { CaptchaGuard } from "../core/CaptchaGuard";
 import { EventBus } from "../core/EventBus";
 import { HubDB } from "../storage/HubDB";
 import { GameData } from "../modules/game/GameData";
+import { getPageWindow } from "../game/pageWindow";
 import { ICONS } from "../ui/icons";
 import { escapeHtml } from "../ui/escapeHtml";
 
@@ -111,7 +112,7 @@ export class AutoFarmTool implements HubTool {
 
     /** Mapeia corretamente template A e template B pelo atributo onclick/data-id do DOM do AS */
     private resolveTemplates(): { a?: Record<string, number>; b?: Record<string, number> } {
-        const templates = typeof Accountmanager !== "undefined" ? Accountmanager?.farm?.templates : undefined;
+        const templates = getPageWindow().Accountmanager?.farm?.templates;
         if (!templates) return {};
         const entries = Object.entries(templates);
         const btnA = document.querySelector<HTMLAnchorElement>("#plunder_list a.farm_icon_a");
@@ -127,10 +128,10 @@ export class AutoFarmTool implements HubTool {
     }
 
     private hasEnoughUnits(template?: Record<string, number>): boolean {
-        if (!template || typeof Accountmanager === "undefined" || !Accountmanager?.farm?.current_units) {
+        const current = getPageWindow().Accountmanager?.farm?.current_units;
+        if (!template || !current) {
             return true;
         }
-        const current = Accountmanager.farm.current_units;
         for (const [unit, needed] of Object.entries(template)) {
             if (needed > 0 && (current[unit] ?? 0) < needed) return false;
         }

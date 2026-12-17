@@ -1,3 +1,5 @@
+declare const unsafeWindow: Window | undefined;
+
 declare const game_data: {
     world?: string;
     screen?: string;
@@ -74,4 +76,6 @@ interface Window {
     };
     Timing?: typeof Timing;
     game_data?: typeof game_data;
+    Accountmanager?: typeof Accountmanager;
+    TribalWars?: typeof TribalWars;
 }

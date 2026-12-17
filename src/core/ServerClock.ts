@@ -1,4 +1,5 @@
 import { EventBus } from "./EventBus";
+import { getPageWindow } from "../game/pageWindow";
 
 export interface ClockSyncState {
     offsetMs: number;
@@ -38,8 +39,9 @@ class ServerClockImpl {
         const nowPerf = performance.now();
 
         try {
-            if (typeof Timing !== "undefined" && typeof Timing?.getCurrentServerTime === "function") {
-                const srv = Number(Timing.getCurrentServerTime());
+            const twTiming = getPageWindow().Timing;
+            if (twTiming && typeof twTiming.getCurrentServerTime === "function") {
+                const srv = Number(twTiming.getCurrentServerTime());
                 if (Number.isFinite(srv) && srv > 1_000_000_000_000) {
                     this.baseServerMs = srv;
                     this.basePerfMs = nowPerf;
@@ -109,7 +111,8 @@ class ServerClockImpl {
         }
 
         // Prefer Timing API for exact server ms; otherwise refine with HTTP Date + RTT/2
-        if (typeof Timing !== "undefined" && typeof Timing?.getCurrentServerTime === "function") {
+        const twTiming = getPageWindow().Timing;
+        if (twTiming && typeof twTiming.getCurrentServerTime === "function") {
             this.syncFromGame();
         } else if (lastDateHeader) {
             const parsed = Date.parse(lastDateHeader);
@@ -130,8 +133,9 @@ class ServerClockImpl {
     /** Timestamp atual do servidor em milissegundos */
     public now(): number {
         try {
-            if (typeof Timing !== "undefined" && typeof Timing?.getCurrentServerTime === "function") {
-                const srv = Number(Timing.getCurrentServerTime());
+            const twTiming = getPageWindow().Timing;
+            if (twTiming && typeof twTiming.getCurrentServerTime === "function") {
+                const srv = Number(twTiming.getCurrentServerTime());
                 if (Number.isFinite(srv) && srv > 1_000_000_000_000) {
                     return srv;
                 }

@@ -328,7 +328,7 @@ export class CancelSnipeTool implements HubTool {
 
             <div class="th-panel">
                 <div class="th-panel-title">Calibração de Latência & Teste de Disparo</div>
-                <p class="th-help">Calibra o RTT contra o servidor e aplica metade do ping (`-RTT/2`) automaticamente como offset, ou executa um teste de 2s sem enviar tropas reais.</p>
+                <p class="th-help">Calibra o RTT contra o servidor e aplica metade do ping (<code>-RTT/2</code>) automaticamente como offset, ou executa um teste de 2s sem enviar tropas reais.</p>
                 <div class="th-btn-row">
                     <button type="button" class="th-btn th-btn-primary" data-tool-action="calibrate-rtt">Calibrar Ping / RTT</button>
                     <button type="button" class="th-btn th-btn-ghost" data-tool-action="apply-rtt-offset">Aplicar -${Math.round(clk.rttMs / 2)}ms no Offset (atual: ${cfg.offsetMs}ms)</button>

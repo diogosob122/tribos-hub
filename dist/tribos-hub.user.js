@@ -1,15 +1,18 @@
 // ==UserScript==
-// @name         TRIBOS HUB v2
+// @name         TRIBOS HUB
 // @namespace    tribos-hub
-// @version      2.0.0
+// @version      3.0.0
 // @author       Diogo Sobral
-// @description  Hub moderno, modular e minimalista para Tribal Wars com aba dedicada para cada ferramenta
+// @description  Hub profissional modular para Tribal Wars (AS Clandestino, Analytics, Renomeador, Cancel-Snipe e Precisão ao ms)
+// @downloadURL  https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
+// @updateURL    https://raw.githubusercontent.com/diogosob122/tribos-hub/main/dist/tribos-hub.protected.user.js
 // @match        https://*.tribalwars.com/*
 // @match        https://*.tribalwars.com.pt/*
 // @match        https://*.tribalwars.net/*
 // @match        https://*.tribalwars.com.br/*
 // @match        https://*.tribalwars.co.uk/*
 // @match        https://*.tribalwars.us/*
+// @grant        unsafeWindow
 // ==/UserScript==
 
 (function () {
@@ -30,21 +33,24 @@
 }
 
 #tribos-hub-root {
-    --th-bg: #0c1017;
-    --th-surface: #121821;
-    --th-surface-2: #171f2b;
+    --th-bg: #0b0f17;
+    --th-surface: #111824;
+    --th-surface-2: #161f2e;
     --th-surface-3: #1e293b;
     --th-border: rgba(255, 255, 255, 0.08);
     --th-border-strong: rgba(255, 255, 255, 0.14);
     --th-text: #f1f5f9;
     --th-muted: #94a3b8;
     --th-dim: #64748b;
-    --th-accent: #3b82f6;
-    --th-green: #10b981;
+    --th-accent: #2563eb;
+    --th-accent-soft: #38bdf8;
+    --th-green: #22c55e;
     --th-amber: #f59e0b;
     --th-red: #ef4444;
     --th-purple: #8b5cf6;
-    --th-radius: 14px;
+    --th-wood: #c08a4e;
+    --th-clay: #d06a45;
+    --th-iron: #9fb0c4;
     position: fixed;
     inset: 0;
     pointer-events: none;
@@ -54,6 +60,15 @@
     line-height: 1.4;
 }
 
+#tribos-hub-root[data-theme="obsidian"] {
+    --th-bg: #0a0a0a;
+    --th-surface: #111111;
+    --th-surface-2: #171717;
+    --th-surface-3: #222222;
+    --th-border: #262626;
+    --th-border-strong: #3a3a3a;
+}
+
 #tribos-hub-root svg {
     width: 16px;
     height: 16px;
@@ -61,7 +76,18 @@
     flex-shrink: 0;
 }
 
-/* ══════════ FLOATING DOCK BAR (Screenshot 1) ══════════ */
+.th-mono {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.th-unit-img {
+    display: inline-block;
+    vertical-align: middle;
+    object-fit: contain;
+}
+
+/* ══════════ FLOATING DOCK BAR (Inferior/Superior) ══════════ */
 .th-dock {
     pointer-events: auto;
     position: fixed;
@@ -69,41 +95,38 @@
     transform: translateX(-50%);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 5px 10px 5px 6px;
-    border-radius: 999px;
-    background: rgba(15, 20, 28, 0.92);
+    border-radius: 14px;
+    background: rgba(13, 18, 28, 0.94);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    z-index: 999992;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    z-index: 999997;
     max-width: calc(100vw - 24px);
     transition: all 0.2s ease;
 }
 
 .th-dock.th-dock-top { top: 10px; }
-.th-dock.th-dock-bottom { bottom: 12px; }
+.th-dock.th-dock-bottom { bottom: 48px; }
 
 .th-dock-brand {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 2px solid var(--th-green);
-    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1.5px solid var(--th-green);
+    background: linear-gradient(135deg, var(--th-accent), #0f172a);
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    position: relative;
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.15s ease;
 }
 .th-dock-brand:hover { transform: scale(1.06); }
-.th-dock-brand.is-paused { border-color: var(--th-amber); box-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
-.th-dock-brand.is-alert { border-color: var(--th-red); box-shadow: 0 0 16px rgba(239, 68, 68, 0.55); }
-.th-dock-brand svg { width: 18px; height: 18px; }
+.th-dock-brand.is-paused { border-color: var(--th-amber); }
+.th-dock-brand.is-alert { border-color: var(--th-red); box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
 
 .th-dock-divider {
     width: 1px;
@@ -115,7 +138,7 @@
 .th-dock-items {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     overflow-x: auto;
     scrollbar-width: none;
     padding: 2px 0;
@@ -126,10 +149,10 @@
     position: relative;
     width: 34px;
     height: 34px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.08);
-    background: rgba(30, 41, 59, 0.72);
-    color: #cbd5e1;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94a3b8;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -139,37 +162,37 @@
     flex-shrink: 0;
 }
 .th-dock-btn:hover {
-    background: rgba(51, 65, 85, 0.95);
+    background: rgba(255, 255, 255, 0.08);
     color: #fff;
-    transform: translateY(-1px);
-    border-color: rgba(255, 255, 255, 0.22);
 }
-.th-dock-btn.is-enabled {
-    border-color: rgba(59, 130, 246, 0.65);
+.th-dock-btn.is-current {
+    background: var(--th-accent);
     color: #fff;
-    background: rgba(30, 58, 138, 0.45);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 16px rgba(37, 99, 235, 0.5);
 }
-.th-dock-btn.is-running {
-    border-color: var(--th-green);
+.th-dock-btn.is-enabled:not(.is-current) {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.05);
+}
+.th-dock-btn.is-running:not(.is-current) {
+    border-color: rgba(34, 197, 94, 0.5);
     color: #fff;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
 }
 .th-dock-btn.is-alert {
     border-color: var(--th-red);
-    background: rgba(185, 28, 28, 0.55);
+    background: rgba(220, 38, 38, 0.35);
     color: #fff;
-    box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
 }
 
 .th-dock-dot {
     position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 8px;
-    height: 8px;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: var(--th-green);
-    border: 1.5px solid #0f141c;
 }
 
 .th-dock-badge {
@@ -180,40 +203,35 @@
     height: 16px;
     padding: 0 4px;
     border-radius: 999px;
-    background: #f59e0b;
+    background: var(--th-amber);
     color: #0b0f17;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 1;
 }
-.th-dock-btn.is-alert .th-dock-badge {
-    background: #ffffff;
-    color: #dc2626;
-}
+.th-dock-btn.is-alert .th-dock-badge { background: #ef4444; color: #fff; }
 
 .th-dock-timer {
     position: absolute;
-    bottom: -6px;
+    bottom: -5px;
     left: 50%;
     transform: translateX(-50%);
     padding: 1px 4px;
     border-radius: 999px;
-    background: #064e3b;
+    background: #052e16;
     border: 1px solid var(--th-green);
-    color: #ecfdf5;
-    font-size: 9px;
+    color: #bbf7d0;
+    font-size: 8.5px;
     font-weight: 700;
     white-space: nowrap;
-    line-height: 1.1;
 }
 
 .th-dock-toggle {
     width: 26px;
     height: 26px;
-    border-radius: 50%;
+    border-radius: 8px;
     border: none;
     background: transparent;
     color: var(--th-muted);
@@ -221,43 +239,49 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    padding: 0;
 }
 .th-dock-toggle:hover { color: #fff; background: rgba(255,255,255,0.08); }
 
-/* ══════════ MAIN HUB WINDOW (Screenshot 2) ══════════ */
+/* ══════════ MAIN HUB WINDOW (Fase 2 — Screenshot Layout) ══════════ */
 .th-window {
     pointer-events: auto;
     position: fixed;
-    top: 64px;
+    top: 24px;
     left: 50%;
     transform: translateX(-50%);
-    width: 980px;
+    width: 1120px;
     max-width: calc(100vw - 24px);
-    height: 660px;
-    max-height: calc(100vh - 88px);
+    height: calc(100vh - 110px);
+    min-height: 520px;
     background: var(--th-bg);
     border: 1px solid var(--th-border-strong);
-    border-radius: 16px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    border-radius: 14px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
     display: flex;
+    flex-direction: column;
     overflow: hidden;
     z-index: 999995;
 }
 
 .th-window.is-maximized {
-    top: 56px;
-    width: calc(100vw - 32px);
-    height: calc(100vh - 72px);
+    top: 10px;
+    width: calc(100vw - 20px);
+    height: calc(100vh - 20px);
+    border-radius: 10px;
 }
 
-.th-window.is-hidden {
-    display: none;
+.th-window.is-hidden { display: none; }
+
+.th-shell-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
 }
 
 /* ── SIDEBAR ── */
 .th-sidebar {
-    width: 248px;
+    width: 240px;
     background: var(--th-surface);
     border-right: 1px solid var(--th-border);
     display: flex;
@@ -265,30 +289,20 @@
     flex-shrink: 0;
     transition: width 0.2s ease;
 }
-
-.th-sidebar.is-collapsed {
-    width: 66px;
-}
+.th-sidebar.is-collapsed { width: 64px; }
 
 .th-sb-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 14px 14px 10px;
+    gap: 8px;
+    padding: 12px 12px 8px;
 }
-
-.th-sb-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
+.th-sb-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .th-sb-logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     background: linear-gradient(135deg, var(--th-accent), #1d4ed8);
     color: #fff;
     display: flex;
@@ -296,61 +310,21 @@
     justify-content: center;
     flex-shrink: 0;
 }
+.th-sb-title { font-weight: 700; font-size: 13.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-sb-sub { font-size: 11px; color: var(--th-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.th-sb-title {
-    font-weight: 700;
-    font-size: 14px;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.th-sb-sub {
-    font-size: 11px;
-    color: var(--th-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.th-icon-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--th-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    transition: all 0.15s ease;
-}
-.th-icon-btn:hover {
-    background: var(--th-surface-2);
-    color: #fff;
-    border-color: var(--th-border);
-}
-
-.th-sb-search {
-    padding: 0 12px 10px;
-}
-
+.th-sb-search { padding: 0 10px 8px; }
 .th-search-box {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 10px;
+    gap: 7px;
+    padding: 6px 9px;
+    border-radius: 8px;
     background: var(--th-bg);
     border: 1px solid var(--th-border);
     color: var(--th-muted);
 }
-.th-search-box:focus-within {
-    border-color: var(--th-accent);
-}
+.th-search-box:focus-within { border-color: var(--th-accent-soft); }
 .th-search-box input {
     flex: 1;
     min-width: 0;
@@ -358,116 +332,86 @@
     border: none;
     outline: none;
     color: var(--th-text);
-    font-size: 12.5px;
+    font-size: 12px;
 }
 .th-kbd {
-    font-size: 10px;
+    font-size: 9.5px;
     padding: 2px 5px;
-    border-radius: 5px;
+    border-radius: 4px;
     background: var(--th-surface-2);
     color: var(--th-muted);
     border: 1px solid var(--th-border);
-    white-space: nowrap;
 }
 
 .th-sb-nav-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    padding: 0 12px 12px;
+    gap: 5px;
+    padding: 0 10px 10px;
     border-bottom: 1px solid var(--th-border);
 }
-
 .th-nav-pill {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 10px;
-    border-radius: 10px;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 8px;
     border: 1px solid transparent;
     background: var(--th-surface-2);
     color: #cbd5e1;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     text-align: left;
-    transition: all 0.15s ease;
-    position: relative;
+    transition: all 0.14s ease;
 }
-.th-nav-pill:hover {
-    background: var(--th-surface-3);
-    color: #fff;
-}
-.th-nav-pill.is-active {
-    background: var(--th-accent);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
-}
-.th-nav-pill svg { width: 15px; height: 15px; }
+.th-nav-pill:hover { background: var(--th-surface-3); color: #fff; }
+.th-nav-pill.is-active { background: var(--th-accent); color: #fff; }
+.th-nav-pill svg { width: 14px; height: 14px; }
 
-.th-sb-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px 10px 14px;
-}
+.th-sb-scroll { flex: 1; overflow-y: auto; padding: 8px; }
 .th-sb-scroll::-webkit-scrollbar { width: 5px; }
 .th-sb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
 
 .th-sb-cat {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--th-dim);
-    padding: 10px 8px 5px;
+    padding: 8px 7px 4px;
 }
 
 .th-sb-tool {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 7px 9px;
-    border-radius: 9px;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
     border: none;
     background: transparent;
     color: #cbd5e1;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     text-align: left;
-    transition: all 0.12s ease;
     margin-bottom: 2px;
 }
-.th-sb-tool:hover {
-    background: var(--th-surface-2);
-    color: #fff;
-}
-.th-sb-tool.is-active {
-    background: rgba(59, 130, 246, 0.16);
-    color: #fff;
-    font-weight: 600;
-}
-
+.th-sb-tool:hover { background: var(--th-surface-2); color: #fff; }
+.th-sb-tool.is-active { background: rgba(37, 99, 235, 0.2); color: #fff; font-weight: 600; }
 .th-sb-tool-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
 }
-.th-sb-tool-icon svg { width: 13px; height: 13px; }
-
-.th-sb-tool-name {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+.th-sb-tool-icon svg { width: 12px; height: 12px; }
+.th-sb-tool-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .th-live-dot {
     width: 7px;
@@ -481,33 +425,25 @@
 .th-sb-footer {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    padding: 10px;
+    gap: 5px;
+    padding: 8px;
     border-top: 1px solid var(--th-border);
-    background: rgba(12, 16, 23, 0.55);
 }
-
 .th-footer-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 7px 4px;
-    border-radius: 9px;
+    gap: 3px;
+    padding: 6px 3px;
+    border-radius: 8px;
     border: 1px solid transparent;
     background: var(--th-surface-2);
     color: var(--th-muted);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
 }
-.th-footer-btn:hover,
-.th-footer-btn.is-active {
-    color: #fff;
-    border-color: var(--th-border-strong);
-    background: var(--th-surface-3);
-}
+.th-footer-btn:hover, .th-footer-btn.is-active { color: #fff; background: var(--th-surface-3); border-color: var(--th-border-strong); }
 
 .th-sidebar.is-collapsed .th-sb-title,
 .th-sidebar.is-collapsed .th-sb-sub,
@@ -515,15 +451,13 @@
 .th-sidebar.is-collapsed .th-sb-cat,
 .th-sidebar.is-collapsed .th-sb-tool-name,
 .th-sidebar.is-collapsed .th-nav-pill span,
-.th-sidebar.is-collapsed .th-footer-btn span {
-    display: none;
-}
-.th-sidebar.is-collapsed .th-sb-nav-grid { grid-template-columns: 1fr; }
-.th-sidebar.is-collapsed .th-nav-pill,
-.th-sidebar.is-collapsed .th-sb-tool { justify-content: center; padding: 8px; }
+.th-sidebar.is-collapsed .th-footer-btn span { display: none; }
+.th-sidebar.is-collapsed .th-sb-nav-grid,
 .th-sidebar.is-collapsed .th-sb-footer { grid-template-columns: 1fr; }
+.th-sidebar.is-collapsed .th-nav-pill,
+.th-sidebar.is-collapsed .th-sb-tool { justify-content: center; padding: 7px; }
 
-/* ── MAIN AREA ── */
+/* ── MAIN WORKSPACE ── */
 .th-main {
     flex: 1;
     min-width: 0;
@@ -533,196 +467,452 @@
 }
 
 .th-topbar {
-    height: 52px;
-    padding: 0 16px;
+    height: 48px;
+    padding: 0 14px;
     border-bottom: 1px solid var(--th-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     background: var(--th-surface);
     cursor: move;
     user-select: none;
     flex-shrink: 0;
 }
-
-.th-topbar-left,
-.th-topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
+.th-topbar-left, .th-topbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
 .th-status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 11px;
+    gap: 6px;
+    padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    color: #6ee7b7;
-    font-size: 12px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+    font-size: 11.5px;
     font-weight: 600;
     white-space: nowrap;
 }
-.th-status-pill.is-paused {
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.3);
-    color: #fcd34d;
-}
-.th-status-pill.is-alert {
-    background: rgba(239, 68, 68, 0.15);
-    border-color: rgba(239, 68, 68, 0.35);
-    color: #fca5a5;
-}
-
-.th-village-pill {
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: var(--th-surface-2);
-    border: 1px solid var(--th-border);
-    color: #cbd5e1;
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 240px;
-}
+.th-status-pill.is-paused { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); color: #fbbf24; }
+.th-status-pill.is-alert { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
 
 .th-content {
     flex: 1;
     overflow-y: auto;
-    padding: 18px 20px 24px;
+    padding: 16px 18px 28px;
 }
 .th-content::-webkit-scrollbar { width: 6px; }
 .th-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
 
-/* ── CATEGORY CHIPS ── */
-.th-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-bottom: 14px;
-}
-
-.th-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--th-border);
-    background: var(--th-surface);
-    color: #cbd5e1;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-.th-chip:hover {
-    border-color: var(--th-border-strong);
-    color: #fff;
-}
-.th-chip.is-active {
-    background: var(--th-surface-3);
-    border-color: var(--th-accent);
-    color: #fff;
-}
-.th-chip-count {
-    font-size: 11px;
-    color: var(--th-muted);
-    font-weight: 500;
-}
-
-/* ── ACTION BANNER & KPI CARDS ── */
-.th-banner {
+/* ── MODULE LIVE STATUS BAR (Screenshot Top Bar) ── */
+.th-mod-titlebar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 12px;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.th-mod-title-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.th-mod-title { font-size: 16px; font-weight: 700; color: #fff; }
+.th-mod-sub { font-size: 11.5px; color: var(--th-muted); }
+
+.th-mod-statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    border-radius: 10px;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    margin-bottom: 14px;
-    color: #cbd5e1;
-    font-size: 12.5px;
+    margin-bottom: 10px;
 }
-
-.th-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+.th-mod-status-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 18px;
+    font-size: 12px;
+}
+.th-mod-status-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.th-saved-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: #4ade80;
+    white-space: nowrap;
+}
+.th-saved-label svg { width: 13px; height: 13px; }
+
+.th-info-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--th-border);
+    color: var(--th-muted);
+    font-size: 11.5px;
+    margin-bottom: 14px;
 }
 
-.th-kpi-card {
+/* ── MODULE SUB-TABS LAYOUT (Como enviar | Rodada | Lista | Atividade) ── */
+.th-mod-split {
+    display: grid;
+    grid-template-columns: 158px 1fr;
+    gap: 14px;
+    align-items: start;
+}
+.th-subnav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.th-subnav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--th-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s ease;
+}
+.th-subnav-btn:hover { background: var(--th-surface); color: #fff; }
+.th-subnav-btn.is-active {
+    background: var(--th-surface-2);
+    border-color: var(--th-border-strong);
+    color: #fff;
+}
+.th-subnav-btn.is-active svg { color: var(--th-accent-soft); }
+.th-subnav-badge {
+    margin-left: auto;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+}
+.th-mod-pane { min-width: 0; }
+
+/* ── MODE CARDS & MODEL PILLS (Clandestine Farm Screenshot) ── */
+.th-mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.th-mode-card {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 13px 14px;
-    border-radius: 13px;
+    border-radius: 10px;
+    border: 1px solid var(--th-border);
+    background: var(--th-surface);
+    color: var(--th-text);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+}
+.th-mode-card:hover { border-color: var(--th-border-strong); }
+.th-mode-card.is-selected {
+    border-color: var(--th-accent-soft);
+    background: rgba(37, 99, 235, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+.th-mode-badges { display: inline-flex; gap: 4px; flex-shrink: 0; }
+.th-mode-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.th-mode-text strong { font-size: 13px; color: #fff; }
+.th-mode-text span { font-size: 11.5px; color: var(--th-muted); }
+.th-in-use {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--th-accent-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    white-space: nowrap;
+}
+
+.th-model-pill {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+}
+.th-model-pill.is-a { background: #16a34a; }
+.th-model-pill.is-b { background: #0284c7; }
+.th-model-pill.is-c { background: #ea580c; }
+.th-model-pill.is-s { background: #e11d48; }
+
+.th-unit-input {
+    width: 56px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--th-border-strong);
+    background: var(--th-bg);
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    font-family: "JetBrains Mono", Consolas, monospace;
+}
+.th-unit-input:focus { outline: none; border-color: var(--th-accent-soft); }
+
+.th-divider { height: 1px; background: var(--th-border); margin: 14px 0; }
+
+.th-comp-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+}
+.th-comp-col { display: flex; flex-direction: column; gap: 11px; }
+.th-inline-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.th-inline-field { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #e2e8f0; }
+.th-inline-toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 12.5px; color: #e2e8f0; cursor: pointer; }
+
+.th-c-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 4px;
+}
+.th-unit-toggles { display: inline-flex; gap: 5px; }
+.th-unit-toggle {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--th-border);
+    background: var(--th-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: all 0.14s ease;
+}
+.th-unit-toggle.is-active {
+    opacity: 1;
+    border-color: var(--th-accent-soft);
+    background: rgba(37, 99, 235, 0.18);
+}
+
+.th-feature-row-panel { padding: 13px 15px; }
+.th-feature-head { display: flex; align-items: center; gap: 12px; }
+.th-feature-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--th-surface-2);
+    border: 1px solid var(--th-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--th-muted);
+    flex-shrink: 0;
+}
+.th-feature-body { flex: 1; min-width: 0; }
+.th-feature-title { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.th-feature-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.th-wall-editor { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--th-border); }
+
+.th-quick-abc { display: inline-flex; gap: 4px; }
+.th-abc-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.th-abc-btn.is-a { background: #16a34a; }
+.th-abc-btn.is-b { background: #0284c7; }
+.th-abc-btn.is-c { background: #ea580c; }
+.th-abc-btn.is-del { background: #334155; color: #cbd5e1; }
+.th-row-dim { opacity: 0.5; }
+
+/* ── FIXED TECHNICAL FOOTER (Screenshot Bottom Bar) ── */
+.th-tech-footer {
+    height: 38px;
+    padding: 0 14px;
+    border-top: 1px solid var(--th-border);
+    background: #090d14;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    font-size: 11.5px;
+}
+.th-footer-left { display: flex; align-items: center; gap: 8px; color: var(--th-muted); }
+.th-footer-left strong { color: #e2e8f0; }
+.th-footer-right { display: flex; align-items: center; gap: 14px; }
+.th-browser-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: none;
+    background: #38bdf8;
+    color: #082f49;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.th-browser-btn:hover { filter: brightness(1.08); }
+.th-browser-btn svg { width: 13px; height: 13px; }
+.th-server-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--th-muted);
+}
+.th-server-clock strong {
+    color: #f8fafc;
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+}
+
+/* ── ANALYTICS CHARTS & GRIDS ── */
+.th-analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.th-svg-chart { width: 100%; height: 155px; display: block; }
+.th-chart-empty {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--th-dim);
+    font-size: 12px;
+}
+.th-donut-wrap { display: flex; align-items: center; gap: 18px; }
+.th-donut-svg { width: 120px; height: 120px; flex-shrink: 0; }
+.th-donut-legend { flex: 1; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.th-legend-row { display: flex; align-items: center; gap: 8px; }
+.th-legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.th-legend-name { flex: 1; color: var(--th-muted); }
+
+/* ── STANDARD SHARED COMPONENTS ── */
+.th-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--th-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+.th-icon-btn:hover { background: var(--th-surface-2); color: #fff; border-color: var(--th-border); }
+
+.th-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.th-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--th-border);
+    background: var(--th-surface);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.th-chip:hover { border-color: var(--th-border-strong); color: #fff; }
+.th-chip.is-active { background: var(--th-surface-3); border-color: var(--th-accent-soft); color: #fff; }
+.th-chip-count { font-size: 10.5px; color: var(--th-muted); }
+
+.th-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: var(--th-surface);
+    border: 1px solid var(--th-border);
+    margin-bottom: 12px;
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.th-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.th-kpi-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 13px;
+    border-radius: 11px;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
 }
-
 .th-kpi-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
 }
-.th-kpi-icon svg { width: 18px; height: 18px; }
+.th-kpi-val { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.15; }
+.th-kpi-label { font-size: 11px; color: var(--th-muted); }
 
-.th-kpi-val {
-    font-size: 17px;
-    font-weight: 800;
-    color: #fff;
-    line-height: 1.15;
-}
-.th-kpi-label {
-    font-size: 11.5px;
-    color: var(--th-muted);
-}
-
-/* ── TOOL LIST ROWS (Screenshot 2) ── */
-.th-section-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--th-muted);
-    margin: 14px 0 8px;
-}
-
+.th-section-label { font-size: 11.5px; font-weight: 700; color: var(--th-muted); margin: 12px 0 7px; }
 .th-tool-list {
     display: flex;
     flex-direction: column;
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
 }
-
 .th-tool-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
+    padding: 9px 13px;
     border-bottom: 1px solid var(--th-border);
-    transition: background 0.12s ease;
 }
 .th-tool-row:last-child { border-bottom: none; }
 .th-tool-row:hover { background: rgba(255, 255, 255, 0.025); }
-
 .th-tool-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -730,34 +920,14 @@
     flex-shrink: 0;
     cursor: pointer;
 }
-.th-tool-icon svg { width: 17px; height: 17px; }
-
-.th-tool-info {
-    flex: 1 1 200px;
-    min-width: 0;
-    cursor: pointer;
-}
-.th-tool-name {
-    font-weight: 700;
-    font-size: 13px;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.th-tool-desc {
-    font-size: 11.5px;
-    color: var(--th-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
+.th-tool-info { flex: 1 1 200px; min-width: 0; cursor: pointer; }
+.th-tool-name { font-weight: 700; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-tool-desc { font-size: 11.5px; color: var(--th-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-screen-tag {
     font-size: 11px;
     color: var(--th-muted);
     white-space: nowrap;
-    max-width: 130px;
+    max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 3px 8px;
@@ -765,7 +935,6 @@
     background: rgba(255,255,255,0.04);
     flex-shrink: 0;
 }
-
 .th-run-pill {
     display: inline-flex;
     align-items: center;
@@ -779,478 +948,395 @@
     color: var(--th-muted);
     flex-shrink: 0;
 }
-.th-run-pill.is-running {
-    background: rgba(16, 185, 129, 0.14);
-    color: #34d399;
-}
-.th-run-pill.is-armed {
-    background: rgba(59, 130, 246, 0.16);
-    color: #60a5fa;
-}
+.th-run-pill.is-running { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.th-run-pill.is-armed { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+.th-row-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-.th-row-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-/* ── MODERN SWITCH ── */
-.th-switch {
-    position: relative;
-    display: inline-block;
-    width: 40px;
-    height: 22px;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-.th-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-.th-slider {
-    position: absolute;
-    inset: 0;
-    background: #334155;
-    border-radius: 999px;
-    transition: 0.2s;
-}
+.th-switch { position: relative; display: inline-block; width: 38px; height: 21px; cursor: pointer; flex-shrink: 0; }
+.th-switch input { opacity: 0; width: 0; height: 0; }
+.th-slider { position: absolute; inset: 0; background: #334155; border-radius: 999px; transition: 0.2s; }
 .th-slider::before {
     content: "";
     position: absolute;
-    height: 16px;
-    width: 16px;
+    height: 15px;
+    width: 15px;
     left: 3px;
     bottom: 3px;
     background: #fff;
     border-radius: 50%;
     transition: 0.2s;
 }
-.th-switch input:checked + .th-slider {
-    background: var(--th-green);
-}
-.th-switch input:checked + .th-slider::before {
-    transform: translateX(18px);
-}
-
-/* ── DEDICATED TOOL TAB HEADER & PANELS ── */
-.th-tab-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: var(--th-surface);
-    border: 1px solid var(--th-border);
-    margin-bottom: 14px;
-}
-.th-tab-header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex: 1 1 280px;
-    min-width: 0;
-}
-.th-tab-header-right {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
+.th-switch input:checked + .th-slider { background: var(--th-green); }
+.th-switch input:checked + .th-slider::before { transform: translateX(17px); }
 
 .th-panel {
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-}
-.th-panel-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
     margin-bottom: 12px;
 }
+.th-panel-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 11px; }
 
-.th-kpi-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-}
+.th-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .th-mini-stat {
     background: var(--th-surface);
     border: 1px solid var(--th-border);
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 10px;
+    padding: 11px 13px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 }
-.th-mini-label { font-size: 11.5px; color: var(--th-muted); }
-.th-mini-val { font-size: 18px; font-weight: 800; color: #fff; }
+.th-mini-label { font-size: 11px; color: var(--th-muted); }
+.th-mini-val { font-size: 17px; font-weight: 800; color: #fff; }
 
-/* ── FORMS & BUTTONS ── */
-.th-form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-}
+.th-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
 .th-grid-3 { grid-template-columns: repeat(3, 1fr); }
-
-.th-field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 12px;
-    color: var(--th-muted);
-}
-
-.th-input,
-.th-textarea {
+.th-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--th-muted); }
+.th-input, .th-textarea {
     width: 100%;
-    padding: 8px 10px;
-    border-radius: 9px;
+    padding: 7px 10px;
+    border-radius: 8px;
     border: 1px solid var(--th-border-strong);
     background: var(--th-bg);
     color: var(--th-text);
-    font-size: 12.5px;
+    font-size: 12px;
     outline: none;
-    transition: border-color 0.15s ease;
 }
-.th-input:focus,
-.th-textarea:focus {
-    border-color: var(--th-accent);
-}
-.th-input-sm { width: 72px; padding: 5px 8px; }
+.th-input:focus, .th-textarea:focus { border-color: var(--th-accent-soft); }
+.th-input-sm { width: 70px; padding: 5px 7px; }
 .th-textarea { resize: vertical; font-family: inherit; }
 
-.th-check-row {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 12px;
-}
-.th-check {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    color: #e2e8f0;
-    font-size: 12.5px;
-}
-.th-check input {
-    width: 15px;
-    height: 15px;
-    accent-color: var(--th-accent);
-}
+.th-check-row { display: flex; flex-direction: column; gap: 8px; margin-top: 11px; }
+.th-check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #e2e8f0; font-size: 12px; }
+.th-check input { width: 15px; height: 15px; accent-color: var(--th-green); }
 
-.th-btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px;
-}
+.th-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .th-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 14px;
-    border-radius: 9px;
+    padding: 7px 13px;
+    border-radius: 8px;
     border: 1px solid transparent;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
 }
 .th-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .th-btn-primary { background: var(--th-accent); color: #fff; }
 .th-btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
 .th-btn-danger { background: var(--th-red); color: #fff; }
-.th-btn-ghost {
-    background: var(--th-surface-2);
-    border-color: var(--th-border);
-    color: #e2e8f0;
-}
+.th-btn-ghost { background: var(--th-surface-2); border-color: var(--th-border-strong); color: #e2e8f0; }
 .th-btn-ghost:hover:not(:disabled) { background: var(--th-surface-3); color: #fff; }
-.th-btn-xs { padding: 4px 9px; font-size: 11.5px; }
+.th-btn-xs { padding: 4px 9px; font-size: 11px; }
 
-/* ── TABLES, TAGS, PROGRESS, MISC ── */
-.th-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-}
-.th-table th,
-.th-table td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--th-border);
-    text-align: left;
-}
-.th-table th {
-    color: var(--th-muted);
-    font-weight: 600;
-    font-size: 11.5px;
-}
+.th-table-wrap { overflow-x: auto; }
+.th-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.th-table th, .th-table td { padding: 7px 8px; border-bottom: 1px solid var(--th-border); text-align: left; }
+.th-table th { color: var(--th-muted); font-weight: 600; font-size: 11px; }
+.th-table tr.is-selected { background: rgba(37, 99, 235, 0.14); }
+.th-center { text-align: center !important; }
+.th-num { text-align: right !important; }
 
-.th-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-}
-.th-badge-green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+.th-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+.th-badge-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
 .th-badge-blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
 .th-badge-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
 .th-badge-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
 
 .th-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.th-tag-preview {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 8px;
-    border-radius: 7px;
-    font-size: 11.5px;
-}
-.th-tag-del {
-    border: none;
-    background: rgba(0, 0, 0, 0.25);
-    color: inherit;
-    border-radius: 50%;
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    line-height: 1;
-}
+.th-tag-preview { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 6px; font-size: 11px; }
+.th-tag-del { border: none; background: rgba(0,0,0,0.28); color: inherit; border-radius: 50%; width: 15px; height: 15px; cursor: pointer; line-height: 1; }
 
-.th-res-item { margin-bottom: 12px; }
-.th-res-head, .th-res-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-}
-.th-res-meta { color: var(--th-muted); margin-top: 4px; font-size: 11.5px; }
-.th-progress-track {
-    height: 7px;
-    border-radius: 99px;
-    background: var(--th-bg);
-    overflow: hidden;
-    margin-top: 6px;
-}
-.th-progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+.th-res-item { margin-bottom: 10px; }
+.th-res-head, .th-res-meta { display: flex; justify-content: space-between; font-size: 11.5px; }
+.th-res-meta { color: var(--th-muted); margin-top: 3px; }
+.th-progress-track { height: 6px; border-radius: 99px; background: var(--th-bg); overflow: hidden; margin-top: 5px; }
+.th-progress-fill { height: 100%; border-radius: 99px; }
 
-.th-shortcut-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
-}
+.th-shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
 .th-shortcut-chip {
     display: block;
-    padding: 10px 12px;
-    border-radius: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
     background: var(--th-bg);
     border: 1px solid var(--th-border);
     color: #e2e8f0;
     text-decoration: none;
     font-weight: 600;
-    font-size: 12px;
-    transition: all 0.15s ease;
+    font-size: 11.5px;
 }
-.th-shortcut-chip:hover {
-    border-color: var(--th-accent);
-    color: #fff;
-}
+.th-shortcut-chip:hover { border-color: var(--th-accent-soft); color: #fff; }
 
-.th-note-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--th-border);
-}
-.th-note-row:last-child { border-bottom: none; }
-
-.th-log-row {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 7px 0;
-    border-bottom: 1px solid var(--th-border);
-    font-size: 12px;
-}
-.th-log-time { color: var(--th-dim); font-family: monospace; font-size: 11px; flex-shrink: 0; }
+.th-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--th-border); }
+.th-log-row { display: flex; align-items: baseline; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--th-border); font-size: 11.5px; }
+.th-log-time { color: var(--th-dim); font-family: monospace; font-size: 10.5px; flex-shrink: 0; }
 .th-log-tool { font-weight: 700; color: #cbd5e1; flex-shrink: 0; }
 
-.th-swatches { display: flex; gap: 10px; margin-top: 8px; }
-.th-swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    cursor: pointer;
-}
+.th-swatches { display: flex; gap: 9px; margin-top: 6px; }
+.th-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .th-swatch.is-active { border-color: #fff; transform: scale(1.1); }
 
+/* ── TOASTS ── */
+.th-toast-stack {
+    pointer-events: none;
+    position: fixed;
+    right: 16px;
+    bottom: 54px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 999999;
+}
+.th-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: rgba(17, 24, 36, 0.96);
+    border: 1px solid var(--th-border-strong);
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.th-toast.is-leaving { opacity: 0; transform: translateY(6px); }
+.th-toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--th-accent-soft); }
+.th-toast.is-success .th-toast-dot { background: var(--th-green); }
+.th-toast.is-warn .th-toast-dot { background: var(--th-amber); }
+.th-toast.is-error .th-toast-dot { background: var(--th-red); }
+
 .th-muted { color: var(--th-muted); }
-.th-help { color: var(--th-muted); font-size: 12px; margin: 0 0 10px; }
-.th-status-msg { margin: 10px 0 0; font-size: 12px; color: #93c5fd; }
+.th-help { color: var(--th-muted); font-size: 11.5px; margin: 0 0 8px; }
+.th-status-msg { margin: 9px 0 0; font-size: 12px; color: #93c5fd; }
 .th-link { color: #60a5fa; text-decoration: none; font-weight: 600; }
-.th-link:hover { text-decoration: underline; }
-.th-text-green { color: #34d399; }
+.th-text-green { color: #4ade80; }
 .th-text-blue { color: #60a5fa; }
 .th-text-amber { color: #fbbf24; }
 .th-text-red { color: #f87171; }
 .th-star-active { color: #fbbf24 !important; }
-.th-pin-active { color: #60a5fa !important; }
+.th-pin-active { color: #38bdf8 !important; }
 
-@media (max-width: 820px) {
-    .th-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 920px) {
+    .th-kpi-grid, .th-analytics-grid, .th-mode-grid, .th-comp-grid, .th-mod-split { grid-template-columns: 1fr; }
     .th-form-grid, .th-grid-3 { grid-template-columns: 1fr; }
 }
         `;
       document.head.appendChild(style);
     }
   }
-  class Kernel {
-    static started = false;
-    static boot() {
-      if (this.started) {
-        return;
+  function getPageWindow() {
+    try {
+      if (typeof unsafeWindow !== "undefined" && unsafeWindow) {
+        return unsafeWindow;
       }
-      this.started = true;
-      console.log("🚀 THCore Kernel iniciado.");
+    } catch {
     }
+    return window;
+  }
+  function gd() {
+    return getPageWindow().game_data;
   }
   class GameData {
     static get available() {
-      return typeof game_data !== "undefined" && Boolean(game_data?.player && game_data?.village);
+      const g = gd();
+      return Boolean(g?.player && g?.village);
     }
     static get world() {
-      if (this.available && game_data.world) return game_data.world;
+      const g = gd();
+      if (g?.world) return g.world;
       const host = window.location.hostname;
       return host ? host.split(".")[0] : "local";
     }
+    static get csrf() {
+      return gd()?.csrf ?? "";
+    }
     static get playerName() {
-      return this.available ? game_data.player.name ?? "" : "";
+      return this.available ? gd().player.name ?? "" : "";
     }
     static get playerId() {
-      return this.available ? game_data.player.id ?? 0 : 0;
+      return this.available ? gd().player.id ?? 0 : 0;
+    }
+    static get playerPoints() {
+      if (!this.available) return 0;
+      const n = Number(String(gd().player.points ?? "0").replace(/\D/g, ""));
+      return Number.isFinite(n) ? n : 0;
+    }
+    static get playerVillages() {
+      if (!this.available) return 0;
+      const n = Number(gd().player.villages ?? 1);
+      return Number.isFinite(n) && n > 0 ? n : 1;
     }
     static get incomings() {
-      if (!this.available) return 0;
-      const n = Number(game_data.player.incomings);
-      if (Number.isFinite(n) && n >= 0) return n;
+      const g = gd();
+      if (g?.player) {
+        const n = Number(g.player.incomings);
+        if (Number.isFinite(n) && n >= 0) return n;
+      }
       const dom = document.getElementById("incomings_amount")?.textContent?.trim();
       const parsed = Number(dom);
       return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
     }
     static get villageId() {
-      return this.available ? game_data.village.id ?? 0 : 0;
+      return this.available ? gd().village.id ?? 0 : 0;
     }
     static get villageName() {
-      return this.available ? game_data.village.name ?? "" : "";
+      return this.available ? gd().village.name ?? "" : "";
     }
     static get villageDisplayName() {
-      return this.available ? game_data.village.display_name ?? "" : "";
+      return this.available ? gd().village.display_name ?? "" : "";
+    }
+    static get villagePoints() {
+      if (!this.available) return 0;
+      const n = Number(gd().village.points ?? 0);
+      return Number.isFinite(n) && n > 0 ? n : 0;
     }
     static get villageCoord() {
-      if (this.available && game_data.village.coord) return game_data.village.coord;
+      const g = gd();
+      if (g?.village?.coord) return g.village.coord;
+      if (g?.village && Number.isFinite(g.village.x) && Number.isFinite(g.village.y)) {
+        return `${g.village.x}|${g.village.y}`;
+      }
       const src = `${this.villageDisplayName} ${this.villageName}`;
       const m = src.match(/(?:^|\D)(\d{3})\|(\d{3})(?:\D|$)/);
       return m ? `${m[1]}|${m[2]}` : null;
     }
+    static get hasFarmAssistant() {
+      return Boolean(gd()?.features?.FarmAssistent?.active);
+    }
     static get wood() {
-      return this.available ? game_data.village.wood ?? 0 : 0;
+      return this.available ? gd().village.wood ?? 0 : 0;
     }
     static get stone() {
-      return this.available ? game_data.village.stone ?? 0 : 0;
+      return this.available ? gd().village.stone ?? 0 : 0;
     }
     static get iron() {
-      return this.available ? game_data.village.iron ?? 0 : 0;
+      return this.available ? gd().village.iron ?? 0 : 0;
     }
     static get pop() {
-      return this.available ? Number(game_data.village.pop ?? 0) : 0;
+      return this.available ? Number(gd().village.pop ?? 0) : 0;
     }
     static get popMax() {
-      return this.available ? Number(game_data.village.pop_max ?? 0) : 0;
+      return this.available ? Number(gd().village.pop_max ?? 0) : 0;
     }
     static get storageMax() {
       if (!this.available) return null;
-      const value = Number(game_data.village.storage_max);
+      const value = Number(gd().village.storage_max);
       return Number.isFinite(value) && value > 0 ? value : null;
     }
     static get buildings() {
-      if (!this.available || !game_data.village.buildings) return {};
+      const g = gd();
+      if (!g?.village?.buildings) return {};
       return Object.fromEntries(
-        Object.entries(game_data.village.buildings).map(([name, level]) => [name, Number(level)]).filter(([, level]) => Number.isFinite(level))
+        Object.entries(g.village.buildings).map(([name, level]) => [name, Number(level)]).filter(([, level]) => Number.isFinite(level))
       );
     }
     static get production() {
-      if (!this.available) return { wood: null, stone: null, iron: null };
+      const g = gd();
+      if (!g?.village) return { wood: null, stone: null, iron: null };
       const valuePerSecond = (n) => {
         if (n === void 0 || n === "") return null;
         const parsed = Number(n);
         return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 3600) : null;
       };
       return {
-        wood: valuePerSecond(game_data.village.wood_prod),
-        stone: valuePerSecond(game_data.village.stone_prod),
-        iron: valuePerSecond(game_data.village.iron_prod)
+        wood: valuePerSecond(g.village.wood_prod),
+        stone: valuePerSecond(g.village.stone_prod),
+        iron: valuePerSecond(g.village.iron_prod)
       };
     }
   }
+  class EventBusImpl {
+    listeners = /* @__PURE__ */ new Map();
+    on(event, fn) {
+      let set = this.listeners.get(event);
+      if (!set) {
+        set = /* @__PURE__ */ new Set();
+        this.listeners.set(event, set);
+      }
+      set.add(fn);
+      return () => {
+        set?.delete(fn);
+      };
+    }
+    emit(event, payload) {
+      const set = this.listeners.get(event);
+      if (!set) return;
+      for (const fn of set) {
+        try {
+          fn(payload);
+        } catch (err) {
+          console.error(`[TRIBOS HUB] EventBus listener error (${event}):`, err);
+        }
+      }
+    }
+    clear() {
+      this.listeners.clear();
+    }
+  }
+  const EventBus = new EventBusImpl();
   const DEFAULT_SETTINGS = {
-    dockPosition: "top",
+    dockPosition: "bottom",
     dockCollapsed: false,
     sidebarCollapsed: false,
-    compactMode: false,
-    accentColor: "#3b82f6",
-    favorites: ["auto-farm", "builder", "attack-tagger", "snipe-cancel"],
+    themeMode: "midnight",
+    accentColor: "#2563eb",
+    favorites: ["clandestine-farm", "auto-farm", "builder", "attack-renamer", "cancel-snipe"],
     pinnedDock: [
-      "security-alerts",
-      "auto-farm",
+      "clandestine-farm",
       "builder",
-      "snipe-cancel",
-      "arrival-timer",
-      "attack-tagger",
       "recruit",
-      "mint-coins"
+      "scavenge",
+      "attack-renamer",
+      "cancel-snipe",
+      "precision-scheduler",
+      "security-alerts",
+      "mint-coins",
+      "market-tools"
     ],
     enabledTools: {
       "security-alerts": true,
       "report-notes": true
     },
     toolConfigs: {},
-    globalPaused: false
+    globalPaused: false,
+    lastSavedAt: Date.now()
   };
+  function cloneDefaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  }
   class StoreImpl {
     cache = null;
     listeners = /* @__PURE__ */ new Set();
-    getStorageKey() {
+    getScope() {
       const host = window.location.hostname || "local";
       const player = GameData.playerId || 0;
-      return `tribos-hub:v2:settings:${host}:${player}`;
+      return `${host}:${player}`;
+    }
+    getStorageKey() {
+      return `tribos-hub:v3:settings:${this.getScope()}`;
+    }
+    getLegacyV2Key() {
+      return `tribos-hub:v2:settings:${this.getScope()}`;
     }
     load() {
       if (this.cache) return this.cache;
       try {
-        const raw = localStorage.getItem(this.getStorageKey());
+        const raw = localStorage.getItem(this.getStorageKey()) ?? localStorage.getItem(this.getLegacyV2Key());
         if (!raw) {
-          this.cache = structuredClone(DEFAULT_SETTINGS);
+          this.cache = cloneDefaults();
           return this.cache;
         }
         const parsed = JSON.parse(raw);
         this.cache = {
-          ...structuredClone(DEFAULT_SETTINGS),
+          ...cloneDefaults(),
           ...parsed,
           enabledTools: {
             ...DEFAULT_SETTINGS.enabledTools,
@@ -1262,18 +1348,23 @@
         };
         return this.cache;
       } catch {
-        this.cache = structuredClone(DEFAULT_SETTINGS);
+        this.cache = cloneDefaults();
         return this.cache;
       }
     }
     save() {
       if (!this.cache) return;
+      this.cache.lastSavedAt = Date.now();
       try {
         localStorage.setItem(this.getStorageKey(), JSON.stringify(this.cache));
       } catch (err) {
-        console.error("[TRIBOS HUB] Failed to persist settings:", err);
+        console.error("[TRIBOS HUB] Falha ao gravar definições:", err);
       }
+      EventBus.emit("state:saved", { timestamp: this.cache.lastSavedAt });
       this.emit();
+    }
+    getLastSavedAt() {
+      return this.load().lastSavedAt;
     }
     update(patch) {
       const current = this.load();
@@ -1341,7 +1432,7 @@
           return { ok: false, error: "JSON inválido." };
         }
         this.cache = {
-          ...structuredClone(DEFAULT_SETTINGS),
+          ...cloneDefaults(),
           ...parsed,
           enabledTools: {
             ...DEFAULT_SETTINGS.enabledTools,
@@ -1358,7 +1449,7 @@
       }
     }
     reset() {
-      this.cache = structuredClone(DEFAULT_SETTINGS);
+      this.cache = cloneDefaults();
       this.save();
     }
     subscribe(listener) {
@@ -1409,9 +1500,413 @@
     }
   }
   const ActivityLog = new ActivityLogImpl();
+  const BOT_TEXT_PATTERNS = [
+    "proteção contra robôs",
+    "proteção contra bots",
+    "bot protection",
+    "bot-schutz",
+    "ochrona botowa"
+  ];
+  class CaptchaGuardImpl {
+    detected = false;
+    reason = "";
+    observer = null;
+    start() {
+      this.check();
+      if (this.observer || !document.body) return;
+      this.observer = new MutationObserver(() => {
+        this.check();
+      });
+      this.observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-bot-protect", "class", "id"]
+      });
+    }
+    stop() {
+      this.observer?.disconnect();
+      this.observer = null;
+    }
+    isDetected() {
+      return this.detected;
+    }
+    getReason() {
+      return this.reason;
+    }
+    reset() {
+      const wasDetected = this.detected;
+      this.detected = false;
+      this.reason = "";
+      if (wasDetected) {
+        EventBus.emit("captcha:cleared", { timestamp: Date.now() });
+      }
+    }
+    check() {
+      let foundReason = "";
+      if (document.getElementById("bot_check")) {
+        foundReason = "Elemento #bot_check detetado";
+      } else if (document.querySelector(".botcheck-overlay, .captcha, .h-captcha, .g-recaptcha")) {
+        foundReason = "Overlay de Captcha/hCaptcha detetado";
+      } else if (document.querySelector('iframe[src*="captcha"], iframe[src*="hcaptcha"], iframe[src*="recaptcha"]')) {
+        foundReason = "Iframe de Captcha detetado";
+      } else if (document.body?.dataset?.botProtect !== void 0) {
+        foundReason = "Atributo data-bot-protect ativo";
+      } else {
+        const questEl = document.querySelector("#botprotection_quest, #popup_box_bot_protection");
+        if (questEl) {
+          foundReason = "Popup de proteção anti-bot ativo";
+        } else {
+          const contentText = (document.getElementById("content_value")?.textContent ?? "").toLowerCase();
+          if (contentText && BOT_TEXT_PATTERNS.some((p) => contentText.includes(p))) {
+            foundReason = "Texto de proteção contra bots no conteúdo";
+          }
+        }
+      }
+      if (foundReason) {
+        if (!this.detected) {
+          this.detected = true;
+          this.reason = foundReason;
+          EventBus.emit("captcha:detected", { reason: foundReason, timestamp: Date.now() });
+        }
+        return true;
+      }
+      return false;
+    }
+  }
+  const CaptchaGuard = new CaptchaGuardImpl();
+  function gaussianDelay(minMs, maxMs) {
+    const lo = Math.max(50, Math.min(minMs, maxMs));
+    const hi = Math.max(lo, maxMs);
+    if (lo === hi) return lo;
+    let u = 0;
+    let v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    const normalized = Math.min(1, Math.max(0, 0.5 + z * 0.18));
+    return Math.round(lo + normalized * (hi - lo));
+  }
+  class RequestQueueImpl {
+    queue = [];
+    processing = false;
+    paused = false;
+    lastRunAt = 0;
+    minGapMs = 340;
+    // ~2.9 req/s max para nunca bater no rate-limit do servidor TW
+    timerId = null;
+    completedCount = 0;
+    constructor() {
+      EventBus.on("captcha:detected", () => {
+        this.pause();
+        this.clear("Execução cancelada por deteção de Captcha.");
+      });
+    }
+    setMinGapMs(ms) {
+      this.minGapMs = Math.max(250, Math.min(5e3, ms));
+    }
+    pause() {
+      this.paused = true;
+      if (this.timerId !== null) {
+        window.clearTimeout(this.timerId);
+        this.timerId = null;
+      }
+      this.processing = false;
+    }
+    resume() {
+      if (CaptchaGuard.isDetected()) return;
+      this.paused = false;
+      this.pump();
+    }
+    clear(reason = "Fila limpa") {
+      const pending = this.queue.splice(0, this.queue.length);
+      for (const item of pending) {
+        item.reject(new Error(reason));
+      }
+      if (this.timerId !== null) {
+        window.clearTimeout(this.timerId);
+        this.timerId = null;
+      }
+      this.processing = false;
+    }
+    getPendingCount() {
+      return this.queue.length;
+    }
+    getCompletedCount() {
+      return this.completedCount;
+    }
+    enqueue(label, run, opts = {}) {
+      return new Promise((resolve, reject) => {
+        if (CaptchaGuard.check()) {
+          reject(new Error("Captcha ativo — pedido bloqueado."));
+          return;
+        }
+        const task = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          label,
+          minDelayMs: opts.minDelayMs ?? this.minGapMs,
+          maxDelayMs: opts.maxDelayMs ?? Math.round(this.minGapMs * 1.6),
+          priority: opts.priority ?? 0,
+          run,
+          resolve,
+          reject
+        };
+        this.queue.push(task);
+        this.queue.sort((a, b) => b.priority - a.priority);
+        this.pump();
+      });
+    }
+    pump() {
+      if (this.processing || this.paused || this.queue.length === 0) return;
+      if (CaptchaGuard.check()) {
+        this.pause();
+        this.clear("Captcha detetado.");
+        return;
+      }
+      const next = this.queue[0];
+      const desiredDelay = Math.max(this.minGapMs, gaussianDelay(next.minDelayMs, next.maxDelayMs));
+      const elapsed = Date.now() - this.lastRunAt;
+      const waitMs = Math.max(0, desiredDelay - elapsed);
+      this.processing = true;
+      this.timerId = window.setTimeout(async () => {
+        this.timerId = null;
+        if (this.paused || CaptchaGuard.check()) {
+          this.processing = false;
+          return;
+        }
+        const item = this.queue.shift();
+        if (!item) {
+          this.processing = false;
+          return;
+        }
+        try {
+          this.lastRunAt = Date.now();
+          const res = await item.run();
+          this.completedCount++;
+          item.resolve(res);
+        } catch (err) {
+          item.reject(err);
+        } finally {
+          this.processing = false;
+          if (!this.paused && this.queue.length > 0) {
+            this.pump();
+          }
+        }
+      }, waitMs);
+    }
+  }
+  const RequestQueue = new RequestQueueImpl();
+  function pad2(n) {
+    return String(Math.floor(Math.abs(n))).padStart(2, "0");
+  }
+  function pad3(n) {
+    return String(Math.floor(Math.abs(n))).padStart(3, "0");
+  }
+  class ServerClockImpl {
+    baseServerMs = Date.now();
+    basePerfMs = performance.now();
+    offsetMs = 0;
+    rttMs = 0;
+    source = "local";
+    lastSyncedAt = 0;
+    lastDomSecond = "";
+    init() {
+      this.syncFromGame();
+    }
+    syncFromGame() {
+      const nowLocal = Date.now();
+      const nowPerf = performance.now();
+      try {
+        const twTiming = getPageWindow().Timing;
+        if (twTiming && typeof twTiming.getCurrentServerTime === "function") {
+          const srv = Number(twTiming.getCurrentServerTime());
+          if (Number.isFinite(srv) && srv > 1e12) {
+            this.baseServerMs = srv;
+            this.basePerfMs = nowPerf;
+            this.offsetMs = Math.round(srv - nowLocal);
+            this.source = "timing-api";
+            this.lastSyncedAt = nowLocal;
+            return this.getState();
+          }
+        }
+      } catch {
+      }
+      const domClock = document.getElementById("serverTime")?.textContent?.trim();
+      if (domClock && /^\d{2}:\d{2}:\d{2}$/.test(domClock) && domClock !== this.lastDomSecond) {
+        this.lastDomSecond = domClock;
+        const [h, m, s] = domClock.split(":").map(Number);
+        const d = new Date(nowLocal);
+        const candidate = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, s, 0).getTime();
+        let diff = candidate - nowLocal;
+        if (diff > 432e5) diff -= 864e5;
+        if (diff < -432e5) diff += 864e5;
+        this.baseServerMs = nowLocal + diff;
+        this.basePerfMs = nowPerf;
+        this.offsetMs = Math.round(diff);
+        this.source = "dom-clock";
+        this.lastSyncedAt = nowLocal;
+        return this.getState();
+      }
+      if (this.lastSyncedAt === 0) {
+        this.baseServerMs = nowLocal;
+        this.basePerfMs = nowPerf;
+        this.offsetMs = 0;
+        this.source = "local";
+        this.lastSyncedAt = nowLocal;
+      }
+      return this.getState();
+    }
+    /** Mede RTT real contra a origem atual (3 amostras) para compensação de ping */
+    async calibrateRtt(samples = 3) {
+      const rtts = [];
+      let lastDateHeader = null;
+      let lastEndPerf = performance.now();
+      for (let i = 0; i < samples; i++) {
+        const t0 = performance.now();
+        try {
+          const res = await fetch(window.location.pathname || "/", {
+            method: "HEAD",
+            cache: "no-store",
+            credentials: "same-origin"
+          });
+          const t1 = performance.now();
+          rtts.push(t1 - t0);
+          lastDateHeader = res.headers.get("Date");
+          lastEndPerf = t1;
+        } catch {
+          break;
+        }
+      }
+      if (rtts.length > 0) {
+        rtts.sort((a, b) => a - b);
+        this.rttMs = Math.round(rtts[Math.floor(rtts.length / 2)]);
+      }
+      const twTiming = getPageWindow().Timing;
+      if (twTiming && typeof twTiming.getCurrentServerTime === "function") {
+        this.syncFromGame();
+      } else if (lastDateHeader) {
+        const parsed = Date.parse(lastDateHeader);
+        if (Number.isFinite(parsed)) {
+          const estServer = parsed + Math.round(this.rttMs / 2) + 500;
+          this.baseServerMs = estServer;
+          this.basePerfMs = lastEndPerf;
+          this.offsetMs = Math.round(estServer - Date.now());
+          this.source = "rtt-header";
+          this.lastSyncedAt = Date.now();
+        }
+      }
+      EventBus.emit("clock:calibrated", { offsetMs: this.offsetMs, rttMs: this.rttMs });
+      return this.getState();
+    }
+    /** Timestamp atual do servidor em milissegundos */
+    now() {
+      try {
+        const twTiming = getPageWindow().Timing;
+        if (twTiming && typeof twTiming.getCurrentServerTime === "function") {
+          const srv = Number(twTiming.getCurrentServerTime());
+          if (Number.isFinite(srv) && srv > 1e12) {
+            return srv;
+          }
+        }
+      } catch {
+      }
+      return Math.round(this.baseServerMs + (performance.now() - this.basePerfMs));
+    }
+    getState() {
+      return {
+        offsetMs: this.offsetMs,
+        rttMs: this.rttMs,
+        source: this.source,
+        lastSyncedAt: this.lastSyncedAt
+      };
+    }
+    /** Formata um timestamp (ms) para HH:MM:SS:mmm */
+    formatMs(ts = this.now()) {
+      const d = new Date(ts);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}:${pad3(d.getMilliseconds())}`;
+    }
+    /** Formata HH:MM */
+    formatHm(ts) {
+      const d = new Date(ts);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    /** Formata uma duração em segundos como "6m 41s" ou "1h 12m" */
+    formatCountdown(sec) {
+      const clamped = Math.max(0, Math.floor(sec));
+      const h = Math.floor(clamped / 3600);
+      const m = Math.floor(clamped % 3600 / 60);
+      const s = clamped % 60;
+      if (h > 0) return `${h}h ${pad2(m)}m`;
+      if (m > 0) return `${m}m ${pad2(s)}s`;
+      return `${s}s`;
+    }
+    /**
+     * Converte uma hora "HH:MM:SS" + ms (0..999) + offset (pode ser negativo!) num timestamp exato
+     * do servidor, lidando corretamente com offsets negativos que recuam para o segundo anterior
+     * e com a viragem da meia-noite.
+     */
+    resolveTargetTimestamp(clockHms, targetMs = 0, offsetMs = 0, nowMs = this.now()) {
+      const match = clockHms.trim().match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+      if (!match) return null;
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      const s = Number(match[3]);
+      if (h > 23 || m > 59 || s > 59) return null;
+      const base = new Date(nowMs);
+      let ts = new Date(
+        base.getFullYear(),
+        base.getMonth(),
+        base.getDate(),
+        h,
+        m,
+        s,
+        Math.max(0, Math.min(999, Math.round(targetMs)))
+      ).getTime();
+      if (ts < nowMs - 5e3) {
+        ts += 864e5;
+      }
+      return ts + Math.round(offsetMs);
+    }
+    /**
+     * Agenda uma callback com precisão ao milissegundo usando espera grossa + janela fina rAF/timeout.
+     * Devolve função de cancelamento limpa (zero memory leaks).
+     */
+    scheduleAt(targetServerTs, callback) {
+      let cancelled = false;
+      let timerId = null;
+      let rafId = null;
+      const cleanup = () => {
+        cancelled = true;
+        if (timerId !== null) window.clearTimeout(timerId);
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        timerId = null;
+        rafId = null;
+      };
+      const tick = () => {
+        if (cancelled) return;
+        const remaining = targetServerTs - this.now();
+        if (remaining <= 2) {
+          cleanup();
+          callback();
+          return;
+        }
+        if (remaining > 120) {
+          timerId = window.setTimeout(tick, Math.min(remaining - 60, 500));
+        } else if (remaining > 20) {
+          timerId = window.setTimeout(tick, 4);
+        } else {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+      tick();
+      return cleanup;
+    }
+  }
+  const ServerClock = new ServerClockImpl();
   const ICONS = {
     brand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/><path d="M9 12l2 2 4-4"/></svg>`,
     grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
     activity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
     history: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`,
     castle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l2-2v3h3V5l2-2 2 2v3h3V5l2 2v14"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>`,
@@ -1422,7 +1917,7 @@
     swords: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
     coins: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>`,
     wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
-    hammer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>`,
+    hammer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>`,
     wheat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></svg>`,
     users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
     compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
@@ -1433,6 +1928,12 @@
     scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>`,
     note: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
     zap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+    send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+    list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+    play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
     star: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     starFilled: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     chevronRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
@@ -1451,16 +1952,17 @@
     panelLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>`
   };
   const CATEGORIES = [
-    { id: "inicio", label: "Início do mundo", color: "#10b981", icon: ICONS.sprout },
+    { id: "inicio", label: "Início & Farm", color: "#22c55e", icon: ICONS.sprout },
     { id: "defesa", label: "Defesa", color: "#3b82f6", icon: ICONS.shield },
-    { id: "ataque", label: "Ataque", color: "#ef4444", icon: ICONS.swords },
+    { id: "ataque", label: "Ataque & Tática", color: "#ef4444", icon: ICONS.swords },
     { id: "recursos", label: "Recursos & Gestão", color: "#f59e0b", icon: ICONS.coins },
     { id: "utilidades", label: "Utilidades", color: "#8b5cf6", icon: ICONS.wrench }
   ];
   function getCurrentScreenInfo() {
     const params = new URLSearchParams(window.location.search);
-    const screen = params.get("screen") ?? (typeof game_data !== "undefined" ? game_data.screen ?? "" : "");
-    const mode = params.get("mode") ?? (typeof game_data !== "undefined" ? game_data.mode ?? "" : "");
+    const gd2 = getPageWindow().game_data;
+    const screen = params.get("screen") ?? gd2?.screen ?? "";
+    const mode = params.get("mode") ?? gd2?.mode ?? "";
     return { screen, mode };
   }
   function buildGameUrl(screen, mode, extra = {}) {
@@ -1478,8 +1980,8 @@
     toolMap = /* @__PURE__ */ new Map();
     activeMap = /* @__PURE__ */ new Set();
     tickTimer = null;
-    captchaDetected = false;
     listeners = /* @__PURE__ */ new Set();
+    unsubCaptcha = null;
     register(tool) {
       if (this.toolMap.has(tool.id)) return;
       this.tools.push(tool);
@@ -1498,20 +2000,32 @@
       return Store.isToolEnabled(toolId);
     }
     isCaptchaDetected() {
-      return this.captchaDetected;
+      return CaptchaGuard.isDetected();
     }
     isGlobalPaused() {
       return Store.load().globalPaused;
     }
+    /** Indica se existe alguma ferramenta crítica armada (Snipe / Agendador) que impede reloads automáticos */
+    hasCriticalArmedTool() {
+      for (const id of ["cancel-snipe", "precision-scheduler"]) {
+        const t = this.toolMap.get(id);
+        if (t && t.getRuntimeInfo().running) return true;
+      }
+      return false;
+    }
     setGlobalPaused(paused) {
       Store.update({ globalPaused: paused });
       if (paused) {
+        RequestQueue.pause();
         this.disableAllRunning();
         ActivityLog.add("hub", "Tribos Hub", "Execução global pausada pelo utilizador.", "warn");
+        EventBus.emit("toast:show", { message: "Execução global pausada", level: "warn" });
       } else {
-        this.captchaDetected = false;
+        CaptchaGuard.reset();
+        RequestQueue.resume();
         this.syncEnabledTools();
         ActivityLog.add("hub", "Tribos Hub", "Execução global retomada.", "success");
+        EventBus.emit("toast:show", { message: "Execução global retomada", level: "success" });
       }
       this.emit();
     }
@@ -1521,7 +2035,7 @@
       const next = forceState !== void 0 ? forceState : !Store.isToolEnabled(toolId);
       Store.setToolEnabled(toolId, next);
       const { screen, mode } = getCurrentScreenInfo();
-      if (next && !this.isGlobalPaused() && !this.captchaDetected && tool.matchesScreen(screen, mode)) {
+      if (next && !this.isGlobalPaused() && !CaptchaGuard.isDetected() && tool.matchesScreen(screen, mode)) {
         this.activateTool(tool);
       } else if (!next) {
         this.deactivateTool(tool);
@@ -1532,17 +2046,52 @@
         next ? "Ferramenta ativada." : "Ferramenta desativada.",
         next ? "success" : "info"
       );
+      EventBus.emit("tool:toggled", { toolId: tool.id, enabled: next });
+      EventBus.emit("toast:show", {
+        message: `${tool.name}: ${next ? "ligada" : "desligada"}`,
+        level: next ? "success" : "info"
+      });
       this.emit();
       return next;
     }
     start() {
+      ServerClock.init();
+      CaptchaGuard.start();
+      this.unsubCaptcha?.();
+      this.unsubCaptcha = EventBus.on("captcha:detected", ({ reason }) => {
+        this.disableAllRunning();
+        ActivityLog.add(
+          "security-alerts",
+          "Segurança",
+          `Captcha/Anti-Bot detetado (${reason})! Todas as ferramentas foram pausadas.`,
+          "error"
+        );
+        EventBus.emit("toast:show", {
+          message: "CAPTCHA detetado! Todas as ações pausadas.",
+          level: "error",
+          durationMs: 6e3
+        });
+        this.emit();
+      });
       this.syncEnabledTools();
       if (this.tickTimer !== null) window.clearInterval(this.tickTimer);
       this.tickTimer = window.setInterval(() => this.tick(), 1e3);
     }
+    destroy() {
+      if (this.tickTimer !== null) {
+        window.clearInterval(this.tickTimer);
+        this.tickTimer = null;
+      }
+      this.unsubCaptcha?.();
+      this.unsubCaptcha = null;
+      CaptchaGuard.stop();
+      RequestQueue.clear("Hub desligado.");
+      this.disableAllRunning();
+      this.listeners.clear();
+    }
     syncEnabledTools() {
       const { screen, mode } = getCurrentScreenInfo();
-      const paused = this.isGlobalPaused() || this.captchaDetected;
+      const paused = this.isGlobalPaused() || CaptchaGuard.isDetected();
       for (const tool of this.tools) {
         const shouldRun = !paused && Store.isToolEnabled(tool.id) && tool.matchesScreen(screen, mode);
         if (shouldRun && !this.activeMap.has(tool.id)) {
@@ -1577,27 +2126,11 @@
         }
       }
     }
-    detectCaptcha() {
-      const hasBotCheck = Boolean(
-        document.getElementById("bot_check") || document.querySelector('iframe[src*="captcha"]') || document.querySelector(".botcheck-overlay") || document.body?.dataset?.botProtect !== void 0
-      );
-      if (hasBotCheck && !this.captchaDetected) {
-        this.captchaDetected = true;
-        this.disableAllRunning();
-        ActivityLog.add(
-          "security-alerts",
-          "Segurança",
-          "Proteção anti-bot / Captcha detetado! Todas as ferramentas foram pausadas automaticamente.",
-          "error"
-        );
-        this.emit();
-      }
-      return hasBotCheck;
-    }
     tick() {
-      if (this.detectCaptcha()) return;
+      ServerClock.syncFromGame();
+      if (CaptchaGuard.check()) return;
       if (this.isGlobalPaused()) return;
-      const now = Date.now();
+      const now = ServerClock.now();
       const { screen, mode } = getCurrentScreenInfo();
       for (const tool of this.tools) {
         if (!Store.isToolEnabled(tool.id)) continue;
@@ -1620,7 +2153,7 @@
       for (const tool of this.tools) {
         if (Store.isToolEnabled(tool.id)) {
           enabledCount++;
-          if (!this.isGlobalPaused() && !this.captchaDetected && tool.matchesScreen(screen, mode)) {
+          if (!this.isGlobalPaused() && !CaptchaGuard.isDetected() && tool.matchesScreen(screen, mode)) {
             const info = tool.getRuntimeInfo();
             if (info.running) {
               runningHereCount++;
@@ -1630,8 +2163,8 @@
         }
       }
       let activeActionText = "Nenhuma ação em curso nesta tela";
-      if (this.captchaDetected) {
-        activeActionText = "CAPTCHA detetado — execução pausada por segurança";
+      if (CaptchaGuard.isDetected()) {
+        activeActionText = `CAPTCHA detetado (${CaptchaGuard.getReason()}) — execução pausada`;
       } else if (this.isGlobalPaused()) {
         activeActionText = "Hub em pausa global";
       } else if (runningNames.length > 0) {
@@ -1652,246 +2185,373 @@
       this.emit();
     }
     emit() {
-      this.listeners.forEach((fn) => fn());
+      this.listeners.forEach((fn) => {
+        try {
+          fn();
+        } catch (err) {
+          console.error("[TRIBOS HUB] ToolEngine listener error:", err);
+        }
+      });
     }
   }
   const ToolEngine = new ToolEngineImpl();
-  function escapeHtml(value) {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    };
-    return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
-  }
-  const DEFAULTS$a = {
-    mode: "smart",
-    minIntervalMs: 280,
-    maxIntervalMs: 480,
-    maxWallLevel: 2,
-    skipUnknownWall: false,
-    autoReloadSec: 300,
-    switchVillageWhenEmpty: false
+  const TW_CDN = "https://dspt.innogamescdn.com/asset/d89e00c7/graphic/unit";
+  const UNIT_SPECS = {
+    spear: { id: "spear", name: "Lanceiro", short: "Lan", baseMinPerField: 18, carry: 25, pop: 1, farmable: true, iconUrl: `${TW_CDN}/unit_spear.png` },
+    sword: { id: "sword", name: "Espadachim", short: "Esp", baseMinPerField: 22, carry: 15, pop: 1, farmable: true, iconUrl: `${TW_CDN}/unit_sword.png` },
+    axe: { id: "axe", name: "Bárbaro", short: "Bár", baseMinPerField: 18, carry: 10, pop: 1, farmable: true, iconUrl: `${TW_CDN}/unit_axe.png` },
+    archer: { id: "archer", name: "Arqueiro", short: "Arq", baseMinPerField: 18, carry: 10, pop: 1, farmable: true, iconUrl: `${TW_CDN}/unit_archer.png` },
+    spy: { id: "spy", name: "Batedor", short: "Bat", baseMinPerField: 9, carry: 0, pop: 2, farmable: false, iconUrl: `${TW_CDN}/unit_spy.png` },
+    light: { id: "light", name: "Cav. Leve", short: "CL", baseMinPerField: 10, carry: 80, pop: 4, farmable: true, iconUrl: `${TW_CDN}/unit_light.png` },
+    marcher: { id: "marcher", name: "Arq. a Cavalo", short: "AC", baseMinPerField: 10, carry: 50, pop: 5, farmable: true, iconUrl: `${TW_CDN}/unit_marcher.png` },
+    heavy: { id: "heavy", name: "Cav. Pesada", short: "CP", baseMinPerField: 11, carry: 50, pop: 6, farmable: true, iconUrl: `${TW_CDN}/unit_heavy.png` },
+    ram: { id: "ram", name: "Aríete", short: "Arí", baseMinPerField: 30, carry: 0, pop: 5, farmable: false, iconUrl: `${TW_CDN}/unit_ram.png` },
+    catapult: { id: "catapult", name: "Catapulta", short: "Cat", baseMinPerField: 30, carry: 0, pop: 8, farmable: false, iconUrl: `${TW_CDN}/unit_catapult.png` },
+    knight: { id: "knight", name: "Paladino", short: "Pal", baseMinPerField: 10, carry: 100, pop: 10, farmable: true, iconUrl: `${TW_CDN}/unit_knight.png` },
+    snob: { id: "snob", name: "Nobre", short: "Nob", baseMinPerField: 35, carry: 0, pop: 100, farmable: false, iconUrl: `${TW_CDN}/unit_snob.png` }
   };
-  class AutoFarmTool {
-    id = "auto-farm";
-    name = "Auto Farm";
-    shortDesc = "Envia ataques A/B inteligentes no Assistente de Farm com filtro de muralha.";
-    category = "inicio";
-    screenLabel = "Assistente de Farm";
-    targetScreen = { screen: "am_farm" };
-    accent = "#f59e0b";
-    icon = ICONS.wheat;
-    running = false;
-    attackTimer = null;
-    reloadAt = null;
-    sentCount = 0;
-    skippedCount = 0;
-    statusText = "Pronto";
-    getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$a);
+  const FARM_UNIT_COLUMNS = [
+    "spear",
+    "sword",
+    "axe",
+    "spy",
+    "light",
+    "heavy",
+    "ram",
+    "catapult"
+  ];
+  const SMART_C_UNITS = ["light", "heavy", "spear", "sword", "axe", "marcher", "archer"];
+  const INCOMING_SPEED_ORDER = [
+    "spy",
+    "light",
+    "heavy",
+    "axe",
+    "sword",
+    "ram",
+    "snob"
+  ];
+  function calcCarryAndPop(units) {
+    let carry = 0;
+    let pop = 0;
+    for (const [k, qty] of Object.entries(units)) {
+      const spec = UNIT_SPECS[k];
+      const n = Math.max(0, Math.floor(Number(qty) || 0));
+      if (!spec || n <= 0) continue;
+      carry += spec.carry * n;
+      pop += spec.pop * n;
     }
-    matchesScreen(screen) {
-      return screen === "am_farm";
+    return { carry, pop };
+  }
+  function calcDistance(coordA, coordB) {
+    const a = coordA.split("|").map(Number);
+    const b = coordB.split("|").map(Number);
+    if (a.length !== 2 || b.length !== 2 || a.some(Number.isNaN) || b.some(Number.isNaN)) {
+      return Infinity;
     }
-    onEnable() {
-      if (this.running) return;
-      this.running = true;
-      const cfg = this.getConfig();
-      this.reloadAt = cfg.autoReloadSec > 0 ? Date.now() + cfg.autoReloadSec * 1e3 : null;
-      this.statusText = "A farmar...";
-      ActivityLog.add(this.id, this.name, `Iniciado em modo ${cfg.mode.toUpperCase()} (muralha <= ${cfg.maxWallLevel}).`, "success");
-      this.scheduleNextAttack();
-    }
-    onDisable() {
-      this.running = false;
-      if (this.attackTimer !== null) {
-        window.clearTimeout(this.attackTimer);
-        this.attackTimer = null;
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  }
+  function renderUnitIcon(unit, size = 16) {
+    const spec = UNIT_SPECS[unit];
+    return `<img src="${spec.iconUrl}" alt="${spec.name}" title="${spec.name}" width="${size}" height="${size}" class="th-unit-img" loading="lazy">`;
+  }
+  const DEFAULT_WORLD = {
+    worldSpeed: 1,
+    unitSpeed: 1,
+    fakeLimitPct: 1,
+    hasArchers: false,
+    hasPaladin: true,
+    cancelWindowMin: 10,
+    nightBonusStart: 0,
+    nightBonusEnd: 8
+  };
+  const CONFIG_ID = "__world_config__";
+  class WorldConfigImpl {
+    loadedFromServer = false;
+    get() {
+      const cfg = Store.getToolConfig(CONFIG_ID, DEFAULT_WORLD);
+      const gd2 = getPageWindow().game_data;
+      if (gd2 && Array.isArray(gd2.units)) {
+        cfg.hasArchers = gd2.units.includes("archer");
+        cfg.hasPaladin = gd2.units.includes("knight");
       }
-      this.reloadAt = null;
-      this.statusText = "Parado";
+      return cfg;
     }
-    onTick(now) {
-      if (!this.running || !this.reloadAt) return;
-      if (now >= this.reloadAt) {
-        ActivityLog.add(this.id, this.name, "Recarregando página para novo ciclo de farm.", "info");
-        window.location.reload();
-      }
+    update(patch) {
+      Store.setToolConfig(CONFIG_ID, patch);
     }
-    scheduleNextAttack() {
-      if (!this.running) return;
-      const cfg = this.getConfig();
-      const min = Math.max(200, Number(cfg.minIntervalMs) || 280);
-      const max = Math.max(min, Number(cfg.maxIntervalMs) || 480);
-      const wait = Math.round(min + Math.random() * (max - min));
-      this.attackTimer = window.setTimeout(() => {
-        this.executeOneAttack();
-        if (this.running) this.scheduleNextAttack();
-      }, wait);
-    }
-    hasEnoughUnits(template) {
-      if (!template || typeof Accountmanager === "undefined" || !Accountmanager?.farm?.current_units) {
-        return true;
-      }
-      const current = Accountmanager.farm.current_units;
-      for (const [unit, needed] of Object.entries(template)) {
-        if (needed > 0 && (current[unit] ?? 0) < needed) return false;
-      }
-      return true;
-    }
-    executeOneAttack() {
-      if (!this.running || ToolEngine.isCaptchaDetected()) return;
-      const cfg = this.getConfig();
-      const rows = Array.from(
-        document.querySelectorAll("#plunder_list tr[id^='village_']")
-      ).filter((row2) => row2.style.display !== "none" && row2.dataset.thProcessed !== "1");
-      if (rows.length === 0) {
-        this.statusText = "Sem aldeias na lista";
-        if (cfg.switchVillageWhenEmpty) {
-          const nextBtn = document.querySelector(".arrowRight, .groupRight");
-          if (nextBtn) {
-            ActivityLog.add(this.id, this.name, "Lista concluída — a mudar para próxima aldeia.", "info");
-            nextBtn.click();
-          }
+    /** Tenta carregar interface.php?func=get_config (XML público do mundo TW) uma vez por sessão */
+    async fetchFromServer() {
+      if (this.loadedFromServer) return this.get();
+      this.loadedFromServer = true;
+      try {
+        const res = await fetch("/interface.php?func=get_config", { credentials: "same-origin" });
+        if (!res.ok) return this.get();
+        const xml = await res.text();
+        const doc = new DOMParser().parseFromString(xml, "text/xml");
+        const num = (tag) => {
+          const txt = doc.querySelector(tag)?.textContent?.trim();
+          if (!txt) return null;
+          const v = Number(txt);
+          return Number.isFinite(v) ? v : null;
+        };
+        const patch = {};
+        const speed = num("config > speed");
+        const unitSpeed = num("config > unit_speed");
+        const fakeLimit = num("config > game > fake_limit");
+        const cancelSec = num("config > commands > command_cancel_time");
+        const archers = num("config > game > archer");
+        const nightStart = num("config > night > start_hour");
+        const nightEnd = num("config > night > end_hour");
+        if (speed !== null && speed > 0) patch.worldSpeed = speed;
+        if (unitSpeed !== null && unitSpeed > 0) patch.unitSpeed = unitSpeed;
+        if (fakeLimit !== null && fakeLimit >= 0) patch.fakeLimitPct = fakeLimit;
+        if (cancelSec !== null && cancelSec > 0) patch.cancelWindowMin = Math.round(cancelSec / 60);
+        if (archers !== null) patch.hasArchers = archers > 0;
+        if (nightStart !== null) patch.nightBonusStart = nightStart;
+        if (nightEnd !== null) patch.nightBonusEnd = nightEnd;
+        if (Object.keys(patch).length > 0) {
+          this.update(patch);
         }
-        return;
+      } catch {
       }
-      const row = rows[0];
-      const wallCell = row.querySelectorAll("td")[6]?.textContent?.trim() ?? "?";
-      const wallNum = parseInt(wallCell, 10);
-      if (wallCell === "?" && cfg.skipUnknownWall || !isNaN(wallNum) && wallNum > cfg.maxWallLevel) {
-        row.dataset.thProcessed = "1";
-        this.skippedCount++;
-        this.statusText = `Ignorada (muralha ${wallCell})`;
-        return;
-      }
-      const templatesObj = typeof Accountmanager !== "undefined" ? Accountmanager?.farm?.templates : void 0;
-      const [templateA, templateB] = templatesObj ? Object.values(templatesObj) : [void 0, void 0];
-      const lootImg = row.querySelector("img[src*='max_loot']");
-      const isFullLoot = Boolean(lootImg?.getAttribute("src")?.endsWith("1.png"));
-      let chosen = "a";
-      if (cfg.mode === "b") {
-        chosen = "b";
-      } else if (cfg.mode === "smart" && isFullLoot && this.hasEnoughUnits(templateB)) {
-        chosen = "b";
-      } else {
-        chosen = "a";
-      }
-      const chosenTpl = chosen === "b" ? templateB : templateA;
-      if (!this.hasEnoughUnits(chosenTpl)) {
-        if (chosen === "b" && this.hasEnoughUnits(templateA)) {
-          chosen = "a";
-        } else {
-          this.statusText = "A aguardar tropas...";
-          return;
-        }
-      }
-      const link = row.querySelector(`a.farm_icon.farm_icon_${chosen}`);
-      if (link && !link.classList.contains("farm_icon_disabled")) {
-        row.dataset.thProcessed = "1";
-        link.click();
-        this.sentCount++;
-        this.statusText = `Enviados: ${this.sentCount} (último ${chosen.toUpperCase()})`;
-        ToolEngine.notifyUpdate();
-      } else {
-        row.dataset.thProcessed = "1";
-      }
+      return this.get();
     }
-    getRuntimeInfo() {
-      const remaining = this.reloadAt ? Math.max(0, Math.round((this.reloadAt - Date.now()) / 1e3)) : null;
-      return {
-        running: this.running,
-        statusText: this.running ? this.statusText : "Desligado",
-        badge: this.sentCount > 0 ? this.sentCount : void 0,
-        countdownSec: this.running ? remaining : null
-      };
+    /** Tempo de viagem em segundos de uma unidade para uma distância em campos */
+    travelSeconds(unit, distanceFields) {
+      const cfg = this.get();
+      const factor = Math.max(0.1, Number(cfg.worldSpeed) * Number(cfg.unitSpeed));
+      const minPerField = UNIT_SPECS[unit].baseMinPerField / factor;
+      return Math.round(distanceFields * minPerField * 60);
     }
-    renderTab() {
-      const cfg = this.getConfig();
-      const remaining = this.reloadAt ? Math.max(0, Math.round((this.reloadAt - Date.now()) / 1e3)) : null;
-      const remainingStr = remaining !== null ? `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}` : "—";
-      return `
-            <div class="th-kpi-row">
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Enviados (sessão)</span>
-                    <strong class="th-mini-val">${this.sentCount}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Ignorados (muralha)</span>
-                    <strong class="th-mini-val">${this.skippedCount}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Próximo reload</span>
-                    <strong class="th-mini-val">${escapeHtml(remainingStr)}</strong>
-                </div>
-            </div>
-
-            <div class="th-panel">
-                <div class="th-panel-title">Configuração do Farm</div>
-                <div class="th-form-grid">
-                    <label class="th-field">
-                        <span>Modo de modelo</span>
-                        <select class="th-input" data-cfg="mode">
-                            <option value="smart" ${cfg.mode === "smart" ? "selected" : ""}>Inteligente (B se saque cheio, senão A)</option>
-                            <option value="a" ${cfg.mode === "a" ? "selected" : ""}>Sempre Modelo A</option>
-                            <option value="b" ${cfg.mode === "b" ? "selected" : ""}>Sempre Modelo B</option>
-                        </select>
-                    </label>
-                    <label class="th-field">
-                        <span>Muralha máxima permitida</span>
-                        <input class="th-input" type="number" min="0" max="20" data-cfg="maxWallLevel" value="${cfg.maxWallLevel}">
-                    </label>
-                    <label class="th-field">
-                        <span>Intervalo mínimo (ms)</span>
-                        <input class="th-input" type="number" min="200" max="5000" step="20" data-cfg="minIntervalMs" value="${cfg.minIntervalMs}">
-                    </label>
-                    <label class="th-field">
-                        <span>Intervalo máximo (ms)</span>
-                        <input class="th-input" type="number" min="250" max="10000" step="20" data-cfg="maxIntervalMs" value="${cfg.maxIntervalMs}">
-                    </label>
-                    <label class="th-field">
-                        <span>Auto-reload (segundos, 0 = off)</span>
-                        <input class="th-input" type="number" min="0" max="3600" step="30" data-cfg="autoReloadSec" value="${cfg.autoReloadSec}">
-                    </label>
-                </div>
-
-                <div class="th-check-row">
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="skipUnknownWall" ${cfg.skipUnknownWall ? "checked" : ""}>
-                        <span>Ignorar aldeias com muralha desconhecida (?)</span>
-                    </label>
-                    <label class="th-check">
-                        <input type="checkbox" data-cfg="switchVillageWhenEmpty" ${cfg.switchVillageWhenEmpty ? "checked" : ""}>
-                        <span>Mudar para a próxima aldeia quando a lista terminar</span>
-                    </label>
-                </div>
-
-                <div class="th-btn-row">
-                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="reset-stats">Limpar contadores</button>
-                </div>
-            </div>
-        `;
+    /** População mínima obrigatória pelo limite de fake para uma aldeia de N pontos */
+    minFakePopulation(villagePoints) {
+      const cfg = this.get();
+      if (!cfg.fakeLimitPct || cfg.fakeLimitPct <= 0) return 0;
+      return Math.ceil(Math.max(0, villagePoints) * cfg.fakeLimitPct / 100);
     }
-    onAction(action) {
-      if (action === "reset-stats") {
-        this.sentCount = 0;
-        this.skippedCount = 0;
-        document.querySelectorAll("#plunder_list tr[data-th-processed]").forEach((r) => {
-          delete r.dataset.thProcessed;
-        });
-        ActivityLog.add(this.id, this.name, "Contadores e lista reiniciados.", "info");
+    isNightBonusHour(date = /* @__PURE__ */ new Date()) {
+      const cfg = this.get();
+      const h = date.getHours();
+      if (cfg.nightBonusStart === cfg.nightBonusEnd) return false;
+      if (cfg.nightBonusStart < cfg.nightBonusEnd) {
+        return h >= cfg.nightBonusStart && h < cfg.nightBonusEnd;
       }
-    }
-    onChange(target) {
-      const key = target.dataset.cfg;
-      if (!key) return;
-      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
-      Store.setToolConfig(this.id, { [key]: val });
+      return h >= cfg.nightBonusStart || h < cfg.nightBonusEnd;
     }
   }
+  const WorldConfig = new WorldConfigImpl();
+  const DB_NAME = "tribos-hub-db-v3";
+  const DB_VERSION = 1;
+  class HubDBImpl {
+    dbPromise = null;
+    memFarm = [];
+    memSnapshots = [];
+    memBarbs = /* @__PURE__ */ new Map();
+    memNotes = /* @__PURE__ */ new Map();
+    open() {
+      if (this.dbPromise) return this.dbPromise;
+      if (typeof indexedDB === "undefined") {
+        this.dbPromise = Promise.resolve(null);
+        return this.dbPromise;
+      }
+      this.dbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("farm_events")) {
+              const s = db.createObjectStore("farm_events", { keyPath: "id", autoIncrement: true });
+              s.createIndex("scope_ts", ["scope", "timestamp"]);
+            }
+            if (!db.objectStoreNames.contains("account_snapshots")) {
+              const s = db.createObjectStore("account_snapshots", { keyPath: "id", autoIncrement: true });
+              s.createIndex("scope_ts", ["scope", "timestamp"]);
+            }
+            if (!db.objectStoreNames.contains("barbs")) {
+              const s = db.createObjectStore("barbs", { keyPath: "key" });
+              s.createIndex("scope", "scope");
+            }
+            if (!db.objectStoreNames.contains("report_notes")) {
+              const s = db.createObjectStore("report_notes", { keyPath: "key" });
+              s.createIndex("scope", "scope");
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return this.dbPromise;
+    }
+    async addFarmEvent(ev) {
+      this.memFarm.push(ev);
+      if (this.memFarm.length > 1500) this.memFarm.splice(0, this.memFarm.length - 1500);
+      const db = await this.open();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction("farm_events", "readwrite");
+          tx.objectStore("farm_events").add(ev);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+    async getFarmEvents(scope, sinceTs = 0) {
+      const db = await this.open();
+      if (!db) {
+        return this.memFarm.filter((e) => e.scope === scope && e.timestamp >= sinceTs);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("farm_events", "readonly");
+          const idx = tx.objectStore("farm_events").index("scope_ts");
+          const range = IDBKeyRange.bound([scope, sinceTs], [scope, Number.MAX_SAFE_INTEGER]);
+          const req = idx.getAll(range);
+          req.onsuccess = () => resolve(req.result ?? []);
+          req.onerror = () => resolve(this.memFarm.filter((e) => e.scope === scope && e.timestamp >= sinceTs));
+        } catch {
+          resolve(this.memFarm.filter((e) => e.scope === scope && e.timestamp >= sinceTs));
+        }
+      });
+    }
+    async addSnapshot(snap) {
+      this.memSnapshots.push(snap);
+      if (this.memSnapshots.length > 500) this.memSnapshots.splice(0, this.memSnapshots.length - 500);
+      const db = await this.open();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction("account_snapshots", "readwrite");
+          tx.objectStore("account_snapshots").add(snap);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+    async getSnapshots(scope, sinceTs = 0) {
+      const db = await this.open();
+      if (!db) {
+        return this.memSnapshots.filter((s) => s.scope === scope && s.timestamp >= sinceTs);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("account_snapshots", "readonly");
+          const idx = tx.objectStore("account_snapshots").index("scope_ts");
+          const range = IDBKeyRange.bound([scope, sinceTs], [scope, Number.MAX_SAFE_INTEGER]);
+          const req = idx.getAll(range);
+          req.onsuccess = () => resolve(req.result ?? []);
+          req.onerror = () => resolve(this.memSnapshots.filter((s) => s.scope === scope && s.timestamp >= sinceTs));
+        } catch {
+          resolve(this.memSnapshots.filter((s) => s.scope === scope && s.timestamp >= sinceTs));
+        }
+      });
+    }
+    async putBarb(barb) {
+      this.memBarbs.set(barb.key, barb);
+      const db = await this.open();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction("barbs", "readwrite");
+          tx.objectStore("barbs").put(barb);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+    async deleteBarb(key) {
+      this.memBarbs.delete(key);
+      const db = await this.open();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction("barbs", "readwrite");
+          tx.objectStore("barbs").delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+    async getBarbs(scope) {
+      const db = await this.open();
+      if (!db) {
+        return Array.from(this.memBarbs.values()).filter((b) => b.scope === scope);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("barbs", "readonly");
+          const idx = tx.objectStore("barbs").index("scope");
+          const req = idx.getAll(scope);
+          req.onsuccess = () => {
+            const list = req.result ?? [];
+            list.forEach((b) => this.memBarbs.set(b.key, b));
+            resolve(list);
+          };
+          req.onerror = () => resolve(Array.from(this.memBarbs.values()).filter((b) => b.scope === scope));
+        } catch {
+          resolve(Array.from(this.memBarbs.values()).filter((b) => b.scope === scope));
+        }
+      });
+    }
+    async putReportNote(note) {
+      this.memNotes.set(note.key, note);
+      const db = await this.open();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction("report_notes", "readwrite");
+          tx.objectStore("report_notes").put(note);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+    async deleteReportNote(key) {
+      this.memNotes.delete(key);
+      const db = await this.open();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction("report_notes", "readwrite");
+          tx.objectStore("report_notes").delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+    }
+    async getReportNotes(scope) {
+      const db = await this.open();
+      if (!db) {
+        return Array.from(this.memNotes.values()).filter((n) => n.scope === scope);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("report_notes", "readonly");
+          const idx = tx.objectStore("report_notes").index("scope");
+          const req = idx.getAll(scope);
+          req.onsuccess = () => resolve(req.result ?? []);
+          req.onerror = () => resolve(Array.from(this.memNotes.values()).filter((n) => n.scope === scope));
+        } catch {
+          resolve(Array.from(this.memNotes.values()).filter((n) => n.scope === scope));
+        }
+      });
+    }
+  }
+  const HubDB = new HubDBImpl();
   class ResourcesManager {
     static readDisplayedAmount(id) {
       const text = document.getElementById(id)?.textContent?.trim();
@@ -1935,40 +2595,100 @@
       };
     }
   }
-  class BuildingManager {
-    static getQueue() {
-      return Array.from(document.querySelectorAll("#overview_buildqueue tr.queueRow")).map((row) => {
+  const GameSelectors = {
+    getServerTimeEl() {
+      return document.getElementById("serverTime");
+    },
+    getIncomingsBadgeEl() {
+      return document.getElementById("incomings_amount");
+    },
+    getConfirmSubmitBtn() {
+      return document.getElementById("troop_confirm_submit") ?? document.querySelector("input.troop_confirm_go[type='submit']");
+    },
+    /** Extrai apenas HH:MM:SS da hora de chegada na página de confirmação (ignora sufixo :ms ou texto extra) */
+    readArrivalClockHms() {
+      const el = document.querySelector("#date_arrival .relative_time, .relative_time");
+      const txt = el?.textContent ?? "";
+      const m = txt.match(/(\d{1,2}:\d{2}:\d{2})/);
+      if (!m) return null;
+      const parts = m[1].split(":");
+      return `${parts[0].padStart(2, "0")}:${parts[1]}:${parts[2]}`;
+    },
+    /** Lê a duração exata de marcha em segundos diretamente do atributo do TW */
+    readMarchDurationSec() {
+      const el = document.querySelector("#date_arrival span[data-duration], span[data-duration]");
+      if (!el) return null;
+      const val = Number(el.getAttribute("data-duration"));
+      return Number.isFinite(val) && val > 0 ? val : null;
+    },
+    /** Encontra o índice real da coluna de muralha em #plunder_list sem depender de índice fixo */
+    findPlunderWallColumnIndex() {
+      const headerRow = document.querySelector("#plunder_list tr");
+      if (!headerRow) return 6;
+      const cells = Array.from(headerRow.querySelectorAll("th, td"));
+      const idx = cells.findIndex(
+        (cell) => Boolean(cell.querySelector('img[src*="wall"]')) || /muralha|wall/i.test(cell.textContent ?? "")
+      );
+      return idx >= 0 ? idx : 6;
+    },
+    /** Lê a fila de construção tanto no Edifício Principal (#buildqueue) como na Visão Geral (#overview_buildqueue) */
+    readBuildQueue() {
+      const mainRows = Array.from(
+        document.querySelectorAll("#buildqueue tr.sortable_row, #buildqueue tr.lit, #buildqueue tr[class*='buildorder_']")
+      );
+      if (mainRows.length > 0) {
+        return mainRows.map((row) => {
+          const cells = row.querySelectorAll("td");
+          const rawName = cells[0]?.textContent?.trim().replace(/\s+/g, " ") ?? "Edifício";
+          const time = row.querySelector("span.timer, .small")?.textContent?.trim() ?? cells[1]?.textContent?.trim() ?? "-";
+          return { name: rawName, remainingTime: time };
+        }).filter((i) => i.name.length > 0);
+      }
+      const overviewRows = Array.from(
+        document.querySelectorAll("#overview_buildqueue tr.queueRow")
+      );
+      return overviewRows.map((row) => {
         const cells = row.querySelectorAll("td");
         return {
           name: cells[1]?.textContent?.split("\n")[0]?.trim() ?? "Edifício",
-          remainingTime: row.querySelector(".small")?.textContent?.trim() ?? "-"
+          remainingTime: row.querySelector(".small, span.timer")?.textContent?.trim() ?? "-"
         };
       }).filter((item) => item.name !== "Edifício" || item.remainingTime !== "-");
+    },
+    getTrainSubmitBtn() {
+      return document.querySelector(
+        "#train_form input.btn-recruit[type='submit'], #train_form input[type='submit']"
+      );
+    },
+    getMintCoinsBtn() {
+      return document.querySelector(
+        "#coin_mint_btn, form[action*='action=coin'] input[type='submit'], input[value*='Cunhar'], input[value*='Mint']"
+      );
+    },
+    getTargetInputOnPlace() {
+      return document.querySelector(
+        "input.target-input-field, #place_target input[name='input'], input[name='input']"
+      );
+    },
+    getIncomingRows() {
+      return Array.from(
+        document.querySelectorAll(
+          "#incomings_table tr.nowrap, #commands_incomings tr.command-row"
+        )
+      );
+    }
+  };
+  class BuildingManager {
+    static getQueue() {
+      return GameSelectors.readBuildQueue();
     }
     static getCurrentBuilding() {
-      const row = document.querySelector(
-        "#overview_buildqueue tr.queueRow"
-      );
-      if (!row) {
-        return "Nenhuma";
-      }
-      const cells = row.querySelectorAll("td");
-      if (cells.length < 2) {
-        return "Nenhuma";
-      }
-      return cells[1].textContent?.split("\n")[0]?.trim() ?? "Nenhuma";
+      const q = this.getQueue();
+      return q.length > 0 ? q[0].name : "Nenhuma";
     }
     static getRemainingTime() {
-      const row = document.querySelector(
-        "#overview_buildqueue tr.queueRow"
-      );
-      if (!row) {
-        return "-";
-      }
-      const time = row.querySelector(
-        ".small"
-      );
-      return time?.textContent?.trim() ?? "-";
+      const q = this.getQueue();
+      return q.length > 0 ? q[0].remainingTime : "-";
     }
   }
   class ArmyManager {
@@ -1992,6 +2712,1617 @@
     }
     static getHeavy() {
       return this.getUnit("heavy");
+    }
+  }
+  class PlaceDispatcher {
+    static cachedHomeUnits = {};
+    /** Lê tropas disponíveis em casa (da Praça de Reuniões atual ou do último snapshot) */
+    static readHomeUnitsFromDom(doc = document) {
+      const result = {};
+      let foundAny = false;
+      for (const unit of Object.keys(UNIT_SPECS)) {
+        const allLink = doc.querySelector(
+          `#units_entry_all_${unit}, a.units-entry-all[data-unit='${unit}'], [data-count='${unit}']`
+        );
+        if (!allLink) continue;
+        const digits = (allLink.textContent ?? "").replace(/\D/g, "");
+        if (digits) {
+          result[unit] = Number(digits);
+          foundAny = true;
+        }
+      }
+      if (foundAny) {
+        this.cachedHomeUnits = result;
+        return { ...result };
+      }
+      return { ...this.cachedHomeUnits };
+    }
+    /** Obtém tropas em casa fazendo fetch leve a `screen=place` quando fora da Praça */
+    static async fetchHomeUnits() {
+      const fromDom = this.readHomeUnitsFromDom(document);
+      if (Object.keys(fromDom).length > 0 && new URLSearchParams(window.location.search).get("screen") === "place") {
+        return fromDom;
+      }
+      try {
+        const villageId = GameData.villageId;
+        const url = villageId ? `/game.php?village=${villageId}&screen=place` : `/game.php?screen=place`;
+        const res = await RequestQueue.enqueue(
+          "Ler tropas na Praça",
+          () => fetch(url, { credentials: "same-origin" })
+        );
+        if (!res.ok) return this.cachedHomeUnits;
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        return this.readHomeUnitsFromDom(doc);
+      } catch {
+        return this.cachedHomeUnits;
+      }
+    }
+    /**
+     * Envia um ataque normal via Praça de Reuniões em 2 passos (try=confirm -> action=command),
+     * sem depender da API do Assistente de Saque.
+     */
+    static async sendAttack(targetCoord, units, opts = {}) {
+      const cleanUnits = {};
+      let total = 0;
+      for (const [u, qty] of Object.entries(units)) {
+        const n = Math.max(0, Math.floor(Number(qty) || 0));
+        if (n > 0) {
+          cleanUnits[u] = n;
+          total += n;
+        }
+      }
+      if (total <= 0) {
+        return { ok: false, error: "Nenhuma tropa configurada para envio.", targetCoord, unitsSent: {} };
+      }
+      const [xStr, yStr] = targetCoord.split("|");
+      if (!xStr || !yStr) {
+        return { ok: false, error: "Coordenada inválida.", targetCoord, unitsSent: {} };
+      }
+      if (CaptchaGuard.check()) {
+        return { ok: false, error: "Captcha detetado — envio bloqueado.", targetCoord, unitsSent: {} };
+      }
+      const villageId = GameData.villageId;
+      const basePlaceUrl = villageId ? `/game.php?village=${villageId}&screen=place` : `/game.php?screen=place`;
+      try {
+        const placeHtml = await RequestQueue.enqueue(
+          `Praça -> ${targetCoord} (prep)`,
+          async () => {
+            const r = await fetch(basePlaceUrl, { credentials: "same-origin" });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.text();
+          },
+          opts
+        );
+        const placeDoc = new DOMParser().parseFromString(placeHtml, "text/html");
+        this.readHomeUnitsFromDom(placeDoc);
+        const form = placeDoc.querySelector("#command-data-form");
+        if (!form) {
+          return { ok: false, error: "Formulário da Praça de Reuniões indisponível.", targetCoord, unitsSent: {} };
+        }
+        const step1Body = new URLSearchParams();
+        form.querySelectorAll("input[type='hidden']").forEach((inp) => {
+          if (inp.name) step1Body.set(inp.name, inp.value);
+        });
+        step1Body.set("x", xStr);
+        step1Body.set("y", yStr);
+        step1Body.set("input", targetCoord);
+        step1Body.set("attack", "l");
+        for (const [u, qty] of Object.entries(cleanUnits)) {
+          step1Body.set(u, String(qty));
+        }
+        const confirmUrl = `${basePlaceUrl}&try=confirm`;
+        const confirmHtml = await RequestQueue.enqueue(
+          `Confirmar -> ${targetCoord}`,
+          async () => {
+            const r = await fetch(confirmUrl, {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+              body: step1Body.toString()
+            });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.text();
+          },
+          opts
+        );
+        const confirmDoc = new DOMParser().parseFromString(confirmHtml, "text/html");
+        const errorBox = confirmDoc.querySelector(".error_box")?.textContent?.trim();
+        if (errorBox) {
+          return { ok: false, error: errorBox, targetCoord, unitsSent: {} };
+        }
+        const confirmForm = confirmDoc.querySelector("#command-data-form");
+        const chInput = confirmForm?.querySelector("input[name='ch']");
+        if (!confirmForm || !chInput) {
+          return { ok: false, error: "Página de confirmação não devolveu token de comando.", targetCoord, unitsSent: {} };
+        }
+        const step2Body = new URLSearchParams();
+        confirmForm.querySelectorAll("input[name]").forEach((inp) => {
+          if (inp.type === "submit" || inp.type === "button") return;
+          step2Body.set(inp.name, inp.value);
+        });
+        const actionUrl = confirmForm.getAttribute("action") || `${basePlaceUrl}&action=command&h=${GameData.csrf}`;
+        await RequestQueue.enqueue(
+          `Enviar ataque -> ${targetCoord}`,
+          async () => {
+            const r = await fetch(actionUrl, {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+              body: step2Body.toString()
+            });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.text();
+          },
+          opts
+        );
+        for (const [u, qty] of Object.entries(cleanUnits)) {
+          const uid = u;
+          const prev = this.cachedHomeUnits[uid] ?? 0;
+          this.cachedHomeUnits[uid] = Math.max(0, prev - (qty ?? 0));
+        }
+        return { ok: true, targetCoord, unitsSent: cleanUnits };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : String(err),
+          targetCoord,
+          unitsSent: {}
+        };
+      }
+    }
+  }
+  class MetricsCollectorImpl {
+    timerId = null;
+    start() {
+      void this.captureSnapshot();
+      if (this.timerId !== null) window.clearInterval(this.timerId);
+      this.timerId = window.setInterval(() => {
+        void this.captureSnapshot();
+      }, 5 * 6e4);
+    }
+    stop() {
+      if (this.timerId !== null) {
+        window.clearInterval(this.timerId);
+        this.timerId = null;
+      }
+    }
+    async captureSnapshot() {
+      const res = ResourcesManager.getAll();
+      const prod = GameData.production;
+      const prodTotal = (prod.wood ?? 0) + (prod.stone ?? 0) + (prod.iron ?? 0);
+      const homeUnits = PlaceDispatcher.readHomeUnitsFromDom();
+      const troopsHome = Object.values(homeUnits).reduce((a, b) => a + (b ?? 0), 0);
+      await HubDB.addSnapshot({
+        scope: Store.getScope(),
+        timestamp: Date.now(),
+        points: GameData.playerPoints || GameData.villagePoints,
+        villages: GameData.playerVillages,
+        wood: res.wood,
+        stone: res.stone,
+        iron: res.iron,
+        prodTotalPerHour: prodTotal,
+        pop: GameData.pop,
+        popMax: GameData.popMax,
+        troopsHome,
+        incomings: GameData.incomings
+      });
+    }
+    async getSummary(timeframe) {
+      const hours = timeframe === "24h" ? 24 : timeframe === "7d" ? 168 : 720;
+      const sinceTs = Date.now() - hours * 36e5;
+      const scope = Store.getScope();
+      const [events, snapshots, barbs] = await Promise.all([
+        HubDB.getFarmEvents(scope, sinceTs),
+        HubDB.getSnapshots(scope, sinceTs),
+        HubDB.getBarbs(scope)
+      ]);
+      let totalLooted = 0;
+      let fullCount = 0;
+      let partialCount = 0;
+      let emptyCount = 0;
+      let lossCount = 0;
+      let totalUnitsLost = 0;
+      let capUsedSum = 0;
+      let capTotalSum = 0;
+      const villageMap = /* @__PURE__ */ new Map();
+      for (const ev of events) {
+        const loot = ev.wood + ev.stone + ev.iron;
+        totalLooted += loot;
+        totalUnitsLost += ev.unitsLost || 0;
+        if (ev.haulStatus === "full") fullCount++;
+        else if (ev.haulStatus === "partial") partialCount++;
+        else if (ev.haulStatus === "empty") emptyCount++;
+        else if (ev.haulStatus === "loss") lossCount++;
+        if (ev.capacityTotal > 0) {
+          capUsedSum += ev.capacityUsed;
+          capTotalSum += ev.capacityTotal;
+        }
+        const vKey = String(ev.villageId || ev.villageName);
+        const cur = villageMap.get(vKey) ?? { name: ev.villageName || "Aldeia", attacks: 0, looted: 0 };
+        cur.attacks++;
+        cur.looted += loot;
+        villageMap.set(vKey, cur);
+      }
+      const bucketCount = timeframe === "24h" ? 8 : timeframe === "7d" ? 7 : 10;
+      const bucketMs = hours * 36e5 / bucketCount;
+      const lootByBucket = [];
+      for (let i = 0; i < bucketCount; i++) {
+        const start = sinceTs + i * bucketMs;
+        const end = start + bucketMs;
+        const sum = events.filter((e) => e.timestamp >= start && e.timestamp < end).reduce((acc, e) => acc + e.wood + e.stone + e.iron, 0);
+        const d = new Date(start);
+        const label = timeframe === "24h" ? `${String(d.getHours()).padStart(2, "0")}h` : `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+        lootByBucket.push({ label, value: sum });
+      }
+      const sampledSnaps = snapshots.length > 14 ? snapshots.filter((_, idx) => idx % Math.ceil(snapshots.length / 14) === 0 || idx === snapshots.length - 1) : snapshots;
+      const pointsSeries = sampledSnaps.map((s) => {
+        const d = new Date(s.timestamp);
+        return {
+          label: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+          value: s.points
+        };
+      });
+      const prodSeries = sampledSnaps.map((s) => {
+        const d = new Date(s.timestamp);
+        return {
+          label: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+          value: s.prodTotalPerHour
+        };
+      });
+      const villageEfficiency = Array.from(villageMap.values()).sort((a, b) => b.looted - a.looted || b.attacks - a.attacks).slice(0, 6);
+      const topBarbs = [...barbs].sort((a, b) => b.totalLooted - a.totalLooted || b.totalAttacks - a.totalAttacks).slice(0, 8);
+      return {
+        timeframe,
+        totalLooted,
+        lootPerHour: Math.round(totalLooted / Math.max(1, hours)),
+        totalAttacks: events.length,
+        fullCount,
+        partialCount,
+        emptyCount,
+        lossCount,
+        totalUnitsLost,
+        avgCapacityUsagePct: capTotalSum > 0 ? Math.min(100, Math.round(capUsedSum / capTotalSum * 100)) : 0,
+        lootByBucket,
+        pointsSeries,
+        prodSeries,
+        villageEfficiency,
+        topBarbs,
+        latestSnapshot: snapshots[snapshots.length - 1] ?? null
+      };
+    }
+    async getRecentEvents(limit = 30) {
+      const all = await HubDB.getFarmEvents(Store.getScope(), 0);
+      return all.slice(-limit).reverse();
+    }
+  }
+  const MetricsCollector = new MetricsCollectorImpl();
+  function parseIntSafe(text) {
+    if (!text) return 0;
+    const digits = text.replace(/[^\d]/g, "");
+    const n = Number(digits);
+    return Number.isFinite(n) ? n : 0;
+  }
+  class ReportParser {
+    static parseDocument(doc, reportId) {
+      const defenderLink = doc.querySelector(
+        "#attack_info_def .village_anchor a, #attack_info_def td a[href*='screen=info_village']"
+      );
+      const defText = defenderLink?.textContent ?? doc.querySelector("#attack_info_def")?.textContent ?? "";
+      const coordMatch = defText.match(/(\d{3})\|(\d{3})/);
+      if (!coordMatch) return null;
+      const coord = `${coordMatch[1]}|${coordMatch[2]}`;
+      const dotImg = doc.querySelector(
+        "img[src*='dots/green'], img[src*='dots/yellow'], img[src*='dots/red'], img[src*='dots/blue']"
+      );
+      const dotSrc = dotImg?.getAttribute("src") ?? "";
+      let dot = "unknown";
+      if (dotSrc.includes("green")) dot = "green";
+      else if (dotSrc.includes("yellow")) dot = "yellow";
+      else if (dotSrc.includes("red")) dot = "red";
+      else if (dotSrc.includes("blue")) dot = "blue";
+      const resultsRow = doc.querySelector("#attack_results");
+      let lootWood = 0;
+      let lootStone = 0;
+      let lootIron = 0;
+      let lootTotal = 0;
+      let lootCapacity = 0;
+      if (resultsRow) {
+        const resSpans = resultsRow.querySelectorAll("span.res, td span.nowrap");
+        resSpans.forEach((span) => {
+          const html = span.innerHTML;
+          const val = parseIntSafe(span.textContent);
+          if (html.includes("wood")) lootWood = val;
+          else if (html.includes("stone") || html.includes("clay")) lootStone = val;
+          else if (html.includes("iron")) lootIron = val;
+        });
+        const capMatch = (resultsRow.textContent ?? "").match(/([\d.]+)\s*\/\s*([\d.]+)/);
+        if (capMatch) {
+          lootTotal = parseIntSafe(capMatch[1]);
+          lootCapacity = parseIntSafe(capMatch[2]);
+        } else {
+          lootTotal = lootWood + lootStone + lootIron;
+        }
+      }
+      let scoutWood = 0;
+      let scoutStone = 0;
+      let scoutIron = 0;
+      const spyRes = doc.querySelector("#attack_spy_resources");
+      if (spyRes) {
+        spyRes.querySelectorAll("span.nowrap, span.res").forEach((span) => {
+          const html = span.innerHTML;
+          const val = parseIntSafe(span.textContent);
+          if (html.includes("wood")) scoutWood = val;
+          else if (html.includes("stone") || html.includes("clay")) scoutStone = val;
+          else if (html.includes("iron")) scoutIron = val;
+        });
+      }
+      let wallLevel = null;
+      const spyTables = doc.querySelectorAll("#attack_spy_buildings_left tr, #attack_spy_buildings_right tr");
+      spyTables.forEach((tr) => {
+        const txt = (tr.textContent ?? "").toLowerCase();
+        if (txt.includes("muralha") || txt.includes("wall")) {
+          const cells = tr.querySelectorAll("td");
+          const lv = parseIntSafe(cells[cells.length - 1]?.textContent);
+          wallLevel = lv;
+        }
+      });
+      if (wallLevel === null) {
+        const dmgText = doc.body?.textContent ?? "";
+        const dmgMatch = dmgText.match(/(?:muralha|wall).*?(\d+)\s*(?:para|to|->)\s*(\d+)/i);
+        if (dmgMatch) {
+          wallLevel = Number(dmgMatch[2]);
+        }
+      }
+      let unitsLost = 0;
+      const lossRow = doc.querySelector("#attack_info_att_units tr:nth-child(3)");
+      if (lossRow) {
+        lossRow.querySelectorAll("td.unit-item").forEach((td) => {
+          unitsLost += parseIntSafe(td.textContent);
+        });
+      }
+      let haulStatus = "partial";
+      if (dot === "red") {
+        haulStatus = "loss";
+      } else if (lootCapacity > 0 && lootTotal >= lootCapacity * 0.96) {
+        haulStatus = "full";
+      } else if (lootTotal === 0 && scoutWood + scoutStone + scoutIron === 0) {
+        haulStatus = "empty";
+      }
+      return {
+        reportId,
+        coord,
+        dot,
+        lootWood,
+        lootStone,
+        lootIron,
+        lootTotal,
+        lootCapacity,
+        haulStatus,
+        scoutWood,
+        scoutStone,
+        scoutIron,
+        wallLevel,
+        unitsLost,
+        timestamp: Date.now()
+      };
+    }
+    /** Faz fetch aos últimos N relatórios de ataque e atualiza a base IndexedDB de bárbaras */
+    static async scanRecentAttackReports(maxReports = 10, skipEmptyHours = 1) {
+      const parsed = [];
+      try {
+        const listRes = await fetch("/game.php?screen=report&mode=attack", { credentials: "same-origin" });
+        if (!listRes.ok) return parsed;
+        const listHtml = await listRes.text();
+        const listDoc = new DOMParser().parseFromString(listHtml, "text/html");
+        const links = Array.from(
+          listDoc.querySelectorAll("#report_list a.report-link, #report_list a[href*='view=']")
+        ).slice(0, maxReports);
+        const scope = Store.getScope();
+        const existingBarbs = new Map((await HubDB.getBarbs(scope)).map((b) => [b.coord, b]));
+        for (const link of links) {
+          const href = link.getAttribute("href");
+          if (!href) continue;
+          const viewMatch = href.match(/view=(\d+)/);
+          const reportId = viewMatch?.[1];
+          const repRes = await fetch(href, { credentials: "same-origin" });
+          if (!repRes.ok) continue;
+          const repHtml = await repRes.text();
+          const repDoc = new DOMParser().parseFromString(repHtml, "text/html");
+          const rep = this.parseDocument(repDoc, reportId);
+          if (!rep) continue;
+          parsed.push(rep);
+          await this.applyReportToBarb(rep, existingBarbs, scope, skipEmptyHours);
+        }
+      } catch {
+      }
+      return parsed;
+    }
+    static async applyReportToBarb(rep, existingMap, scope, skipEmptyHours) {
+      const [x, y] = rep.coord.split("|").map(Number);
+      const key = `${scope}:${rep.coord}`;
+      const prev = existingMap.get(rep.coord);
+      const skipUntil = rep.haulStatus === "empty" && skipEmptyHours > 0 ? Date.now() + skipEmptyHours * 36e5 : prev?.skipUntil ?? null;
+      const updated = {
+        key,
+        scope,
+        coord: rep.coord,
+        x,
+        y,
+        name: prev?.name ?? `Bárbara (${rep.coord})`,
+        points: prev?.points,
+        wallLevel: rep.wallLevel !== null ? rep.wallLevel : prev?.wallLevel ?? null,
+        lastWood: rep.scoutWood || rep.lootWood,
+        lastStone: rep.scoutStone || rep.lootStone,
+        lastIron: rep.scoutIron || rep.lootIron,
+        lastHaulStatus: rep.haulStatus,
+        lastReportAt: rep.timestamp,
+        lastAttackAt: prev?.lastAttackAt ?? rep.timestamp,
+        skipUntil,
+        totalAttacks: (prev?.totalAttacks ?? 0) + 1,
+        totalLooted: (prev?.totalLooted ?? 0) + rep.lootTotal,
+        totalLosses: (prev?.totalLosses ?? 0) + rep.unitsLost
+      };
+      existingMap.set(rep.coord, updated);
+      await HubDB.putBarb(updated);
+      await HubDB.addFarmEvent({
+        scope,
+        timestamp: rep.timestamp,
+        villageId: GameData.villageId,
+        villageName: GameData.villageName || "Aldeia",
+        targetCoord: rep.coord,
+        mode: "A",
+        wood: rep.lootWood,
+        stone: rep.lootStone,
+        iron: rep.lootIron,
+        haulStatus: rep.haulStatus,
+        capacityUsed: rep.lootTotal,
+        capacityTotal: rep.lootCapacity,
+        unitsLost: rep.unitsLost
+      });
+      EventBus.emit("report:parsed", {
+        coord: rep.coord,
+        wood: rep.scoutWood || rep.lootWood,
+        stone: rep.scoutStone || rep.lootStone,
+        iron: rep.scoutIron || rep.lootIron,
+        haulStatus: rep.haulStatus,
+        wallLevel: rep.wallLevel,
+        timestamp: rep.timestamp
+      });
+    }
+  }
+  function hasEnoughHomeUnits(home, needed) {
+    let any = false;
+    for (const [u, qty] of Object.entries(needed)) {
+      const n = Math.max(0, Math.floor(Number(qty) || 0));
+      if (n <= 0) continue;
+      any = true;
+      if ((home[u] ?? 0) < n) return false;
+    }
+    return any;
+  }
+  function calculateSmartModelC(params) {
+    const totalRes = Math.max(0, params.scoutedWood + params.scoutedStone + params.scoutedIron);
+    const targetCarry = Math.ceil(totalRes * (1 + Math.max(0, params.marginPct) / 100));
+    if (targetCarry <= 0) return {};
+    const priorityOrder = ["light", "marcher", "heavy", "spear", "sword", "axe", "archer"];
+    const ordered = priorityOrder.filter((u) => params.allowedUnits.includes(u));
+    let remaining = targetCarry;
+    const plan = {};
+    for (const unit of ordered) {
+      if (remaining <= 0) break;
+      const spec = UNIT_SPECS[unit];
+      const avail = Math.max(0, Math.floor(params.homeUnits[unit] ?? 0));
+      if (!spec || spec.carry <= 0 || avail <= 0) continue;
+      const needed = Math.ceil(remaining / spec.carry);
+      const take = Math.min(avail, needed);
+      if (take > 0) {
+        plan[unit] = take;
+        remaining -= take * spec.carry;
+      }
+    }
+    return plan;
+  }
+  function calculateSpeedAttack(homeUnits, caps) {
+    const plan = {};
+    for (const [u, cap] of Object.entries(caps)) {
+      const uid = u;
+      const limit = Math.max(0, Math.floor(Number(cap) || 0));
+      const avail = Math.max(0, Math.floor(homeUnits[uid] ?? 0));
+      const take = limit > 0 ? Math.min(avail, limit) : 0;
+      if (take > 0) plan[uid] = take;
+    }
+    return plan;
+  }
+  function applyFakeLimitAdjustment(planned, homeUnits, villagePoints, fakeLimitOverridePct) {
+    const requiredPop = fakeLimitOverridePct !== void 0 ? Math.ceil(Math.max(0, villagePoints) * Math.max(0, fakeLimitOverridePct) / 100) : WorldConfig.minFakePopulation(villagePoints);
+    const units = { ...planned };
+    let { pop } = calcCarryAndPop(units);
+    if (requiredPop <= 0 || pop >= requiredPop) {
+      return { units, adjusted: false, requiredPop, finalPop: pop };
+    }
+    const fillOrder = ["light", "spear", "axe", "sword", "heavy", "spy"];
+    let adjusted = false;
+    for (const uid of fillOrder) {
+      if (pop >= requiredPop) break;
+      const spec = UNIT_SPECS[uid];
+      const current = Math.max(0, Math.floor(units[uid] ?? 0));
+      const extraAvail = Math.max(0, Math.floor(homeUnits[uid] ?? 0) - current);
+      if (extraAvail <= 0 || spec.pop <= 0) continue;
+      const neededUnits = Math.ceil((requiredPop - pop) / spec.pop);
+      const add = Math.min(extraAvail, neededUnits);
+      if (add > 0) {
+        units[uid] = current + add;
+        pop += add * spec.pop;
+        adjusted = true;
+      }
+    }
+    return { units, adjusted, requiredPop, finalPop: pop };
+  }
+  const DEFAULT_WALL_PRESETS = [
+    { level: 1, axe: 25, ram: 2, light: 0, spy: 1 },
+    { level: 2, axe: 50, ram: 4, light: 0, spy: 1 },
+    { level: 3, axe: 80, ram: 7, light: 0, spy: 1 },
+    { level: 4, axe: 120, ram: 10, light: 0, spy: 1 },
+    { level: 5, axe: 180, ram: 15, light: 0, spy: 1 },
+    { level: 6, axe: 250, ram: 22, light: 0, spy: 1 },
+    { level: 7, axe: 320, ram: 30, light: 0, spy: 1 },
+    { level: 8, axe: 400, ram: 40, light: 0, spy: 1 }
+  ];
+  const DEFAULT_WALL_BREAKER_CONFIG = {
+    enabled: false,
+    minLevel: 1,
+    includeScout: true,
+    presets: DEFAULT_WALL_PRESETS
+  };
+  function getWallBreakerUnits(wallLevel, cfg) {
+    if (!cfg.enabled || wallLevel === null || wallLevel < cfg.minLevel || wallLevel <= 0) {
+      return null;
+    }
+    const sorted = [...cfg.presets].sort((a, b) => a.level - b.level);
+    let chosen = sorted.find((p) => p.level === wallLevel);
+    if (!chosen) {
+      chosen = sorted[sorted.length - 1];
+    }
+    if (!chosen) return null;
+    const units = {};
+    if (chosen.axe > 0) units.axe = chosen.axe;
+    if (chosen.ram > 0) units.ram = chosen.ram;
+    if (chosen.light > 0) units.light = chosen.light;
+    if (cfg.includeScout && chosen.spy > 0) units.spy = chosen.spy;
+    return units;
+  }
+  function formatWallBreakerSummary(cfg) {
+    const lv3 = cfg.presets.find((p) => p.level === 3) ?? cfg.presets[0];
+    if (!lv3) return `a partir do nível ${cfg.minLevel}`;
+    const parts = [];
+    if (lv3.axe > 0) parts.push(`${lv3.axe} Bárbaro`);
+    if (lv3.ram > 0) parts.push(`${lv3.ram} Aríete`);
+    if (lv3.light > 0) parts.push(`${lv3.light} CL`);
+    const scoutPart = cfg.includeScout && lv3.spy > 0 ? ` · ${lv3.spy} explorador junto` : "";
+    return `a partir do nível ${cfg.minLevel} · nível ${lv3.level} leva ${parts.join(", ")}${scoutPart}`;
+  }
+  function escapeHtml(value) {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+    return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
+  }
+  const DEFAULTS$b = {
+    sendMode: "models",
+    modelA: { spear: 0, sword: 0, axe: 0, spy: 0, light: 2, heavy: 0, ram: 0, catapult: 0 },
+    modelB: { spear: 5, sword: 5, axe: 0, spy: 0, light: 3, heavy: 0, ram: 0, catapult: 0 },
+    speedCaps: { spear: 25, sword: 25, axe: 50, spy: 1, light: 20, heavy: 10, ram: 0, catapult: 0 },
+    radiusFields: 15,
+    attacksPerTarget: 1,
+    skipEmptyEnabled: true,
+    skipEmptyHours: 1,
+    modelCEnabled: false,
+    modelCUnits: ["light", "spear", "sword", "axe"],
+    modelCMarginPct: 10,
+    readReportsEachRound: true,
+    fullLootSendB: true,
+    includeTotalLosses: false,
+    wallBreaker: DEFAULT_WALL_BREAKER_CONFIG,
+    autoFakeLimit: true,
+    roundIntervalMin: 10,
+    minDelayMs: 360,
+    maxDelayMs: 720,
+    maxAttacksPerRound: 25
+  };
+  class ClandestineFarmTool {
+    id = "clandestine-farm";
+    name = "Assistente de saque clandestino";
+    shortDesc = "Farm completo via Praça de Reuniões para mundos sem Assistente de Saque (Clássico).";
+    infoBanner = "O assistente de saque do jogo para mundos que não têm o dele (Clássico PTC1, por exemplo): modelos A, B e C, modo Speed, derrubar muralha e ajuste pelo limite de fake. Na aba Lista podes usar as teclas A, B e C para envio manual rápido.";
+    category = "inicio";
+    screenLabel = "Toda tela (via Praça)";
+    targetScreen = { screen: "place" };
+    accent = "#e11d48";
+    icon = ICONS.wheat;
+    running = false;
+    roundBusy = false;
+    nextRunAt = null;
+    lastRunAt = null;
+    lastRoundSent = 0;
+    totalSentSession = 0;
+    statusText = "Pronto";
+    barbsCache = [];
+    selectedBarbCoord = "";
+    editingWalls = false;
+    importMsg = "";
+    loadedBarbs = false;
+    getConfig() {
+      const raw = Store.getToolConfig(this.id, DEFAULTS$b);
+      return {
+        ...DEFAULTS$b,
+        ...raw,
+        modelA: { ...DEFAULTS$b.modelA, ...raw.modelA ?? {} },
+        modelB: { ...DEFAULTS$b.modelB, ...raw.modelB ?? {} },
+        speedCaps: { ...DEFAULTS$b.speedCaps, ...raw.speedCaps ?? {} },
+        modelCUnits: Array.isArray(raw.modelCUnits) ? raw.modelCUnits : DEFAULTS$b.modelCUnits,
+        wallBreaker: {
+          ...DEFAULT_WALL_BREAKER_CONFIG,
+          ...raw.wallBreaker ?? {},
+          presets: Array.isArray(raw.wallBreaker?.presets) ? raw.wallBreaker.presets : DEFAULT_WALL_BREAKER_CONFIG.presets
+        }
+      };
+    }
+    async ensureBarbsLoaded() {
+      if (this.loadedBarbs) return;
+      this.loadedBarbs = true;
+      this.barbsCache = await HubDB.getBarbs(Store.getScope());
+      this.sortBarbsByDistance();
+      ToolEngine.notifyUpdate();
+    }
+    sortBarbsByDistance() {
+      const origin = GameData.villageCoord;
+      if (!origin) return;
+      this.barbsCache.sort((a, b) => calcDistance(origin, a.coord) - calcDistance(origin, b.coord));
+    }
+    matchesScreen() {
+      return true;
+    }
+    getSubTabs() {
+      const logCount = ActivityLog.getAll(this.id).length;
+      return [
+        { id: "como-enviar", label: "Como enviar", icon: ICONS.send },
+        { id: "rodada", label: "Rodada", icon: ICONS.clock },
+        { id: "lista", label: "Lista", icon: ICONS.list, badge: this.barbsCache.length || void 0 },
+        { id: "atividade", label: "Atividade", icon: ICONS.activity, badge: logCount || void 0 }
+      ];
+    }
+    onEnable() {
+      this.running = true;
+      void this.ensureBarbsLoaded();
+      const cfg = this.getConfig();
+      this.nextRunAt = ServerClock.now() + Math.max(1, cfg.roundIntervalMin) * 6e4;
+      this.statusText = "Esperando a próxima rodada";
+    }
+    onDisable() {
+      this.running = false;
+      this.nextRunAt = null;
+      this.statusText = "Desligado";
+    }
+    onTick(now) {
+      if (!this.running || this.roundBusy) return;
+      if (this.nextRunAt !== null && now >= this.nextRunAt) {
+        void this.runRound();
+      }
+    }
+    async executeNow() {
+      await this.runRound();
+    }
+    getEligibleBarbs(cfg) {
+      const origin = GameData.villageCoord;
+      const now = Date.now();
+      return this.barbsCache.filter((b) => {
+        if (origin && calcDistance(origin, b.coord) > cfg.radiusFields) return false;
+        if (cfg.skipEmptyEnabled && b.skipUntil && b.skipUntil > now) return false;
+        if (!cfg.includeTotalLosses && b.lastHaulStatus === "loss") return false;
+        return true;
+      });
+    }
+    async runRound() {
+      if (this.roundBusy) return;
+      this.roundBusy = true;
+      const cfg = this.getConfig();
+      this.statusText = "A executar rodada...";
+      ToolEngine.notifyUpdate();
+      try {
+        await this.ensureBarbsLoaded();
+        if (cfg.readReportsEachRound) {
+          const parsed = await ReportParser.scanRecentAttackReports(12, cfg.skipEmptyEnabled ? cfg.skipEmptyHours : 0);
+          if (parsed.length > 0) {
+            this.barbsCache = await HubDB.getBarbs(Store.getScope());
+            this.sortBarbsByDistance();
+            ActivityLog.add(this.id, this.name, `${parsed.length} relatório(s) lido(s) antes da rodada.`, "info");
+          }
+        }
+        const homeUnits = await PlaceDispatcher.fetchHomeUnits();
+        const eligible = this.getEligibleBarbs(cfg);
+        if (eligible.length === 0) {
+          this.statusText = "Sem bárbaras elegíveis no raio";
+          ActivityLog.add(this.id, this.name, "Rodada sem alvos elegíveis (adiciona bárbaras na aba Lista).", "warn");
+          this.finishRound(cfg, 0);
+          return;
+        }
+        let sentThisRound = 0;
+        const maxSent = Math.max(1, Number(cfg.maxAttacksPerRound) || 25);
+        for (const barb of eligible) {
+          if (sentThisRound >= maxSent || ToolEngine.isCaptchaDetected()) break;
+          for (let wave = 0; wave < Math.max(1, cfg.attacksPerTarget); wave++) {
+            if (sentThisRound >= maxSent) break;
+            const plan = this.chooseUnitsForBarb(barb, cfg, homeUnits);
+            if (!plan) continue;
+            const res = await this.dispatchOne(barb, plan.units, plan.mode, cfg);
+            if (res) {
+              sentThisRound++;
+              for (const [u, qty] of Object.entries(plan.units)) {
+                const uid = u;
+                homeUnits[uid] = Math.max(0, (homeUnits[uid] ?? 0) - (qty ?? 0));
+              }
+            } else {
+              break;
+            }
+          }
+        }
+        this.finishRound(cfg, sentThisRound);
+      } finally {
+        this.roundBusy = false;
+        ToolEngine.notifyUpdate();
+      }
+    }
+    finishRound(cfg, sentCount) {
+      this.lastRunAt = ServerClock.now();
+      this.lastRoundSent = sentCount;
+      this.totalSentSession += sentCount;
+      this.nextRunAt = this.running ? ServerClock.now() + Math.max(1, Number(cfg.roundIntervalMin) || 10) * 6e4 : null;
+      this.statusText = this.running ? "Esperando a próxima rodada" : "Rodada concluída";
+      ActivityLog.add(
+        this.id,
+        this.name,
+        `Rodada terminada: ${sentCount} ataque(s) enviado(s).`,
+        sentCount > 0 ? "success" : "info"
+      );
+      EventBus.emit("toast:show", {
+        message: `Saque Clandestino: ${sentCount} ataque(s) enviado(s)`,
+        level: sentCount > 0 ? "success" : "info"
+      });
+    }
+    chooseUnitsForBarb(barb, cfg, homeUnits) {
+      const wallUnits = getWallBreakerUnits(barb.wallLevel, cfg.wallBreaker);
+      if (wallUnits && hasEnoughHomeUnits(homeUnits, wallUnits)) {
+        return { mode: "WALL", units: wallUnits };
+      }
+      if (cfg.sendMode === "speed") {
+        const speedUnits = calculateSpeedAttack(homeUnits, cfg.speedCaps);
+        if (!hasEnoughHomeUnits(homeUnits, speedUnits)) return null;
+        return { mode: "S", units: this.maybeApplyFakeLimit(speedUnits, homeUnits, cfg) };
+      }
+      if (cfg.modelCEnabled && barb.lastWood + barb.lastStone + barb.lastIron > 0) {
+        const cUnits = calculateSmartModelC({
+          scoutedWood: barb.lastWood,
+          scoutedStone: barb.lastStone,
+          scoutedIron: barb.lastIron,
+          marginPct: cfg.modelCMarginPct,
+          allowedUnits: cfg.modelCUnits,
+          homeUnits
+        });
+        if (hasEnoughHomeUnits(homeUnits, cUnits)) {
+          return { mode: "C", units: this.maybeApplyFakeLimit(cUnits, homeUnits, cfg) };
+        }
+      }
+      if (cfg.fullLootSendB && barb.lastHaulStatus === "full" && hasEnoughHomeUnits(homeUnits, cfg.modelB)) {
+        return { mode: "B", units: this.maybeApplyFakeLimit(cfg.modelB, homeUnits, cfg) };
+      }
+      if (hasEnoughHomeUnits(homeUnits, cfg.modelA)) {
+        return { mode: "A", units: this.maybeApplyFakeLimit(cfg.modelA, homeUnits, cfg) };
+      }
+      if (hasEnoughHomeUnits(homeUnits, cfg.modelB)) {
+        return { mode: "B", units: this.maybeApplyFakeLimit(cfg.modelB, homeUnits, cfg) };
+      }
+      return null;
+    }
+    maybeApplyFakeLimit(units, home, cfg) {
+      if (!cfg.autoFakeLimit) return units;
+      return applyFakeLimitAdjustment(units, home, GameData.villagePoints).units;
+    }
+    async dispatchOne(barb, units, mode, cfg) {
+      const res = await PlaceDispatcher.sendAttack(barb.coord, units, {
+        minDelayMs: cfg.minDelayMs,
+        maxDelayMs: cfg.maxDelayMs
+      });
+      if (!res.ok) {
+        ActivityLog.add(this.id, this.name, `Falha em ${barb.coord} (${mode}): ${res.error}`, "warn");
+        return false;
+      }
+      barb.lastAttackAt = Date.now();
+      barb.totalAttacks = (barb.totalAttacks ?? 0) + 1;
+      await HubDB.putBarb(barb);
+      const { carry } = calcCarryAndPop(units);
+      await HubDB.addFarmEvent({
+        scope: Store.getScope(),
+        timestamp: Date.now(),
+        villageId: GameData.villageId,
+        villageName: GameData.villageName || "Aldeia",
+        targetCoord: barb.coord,
+        mode,
+        wood: 0,
+        stone: 0,
+        iron: 0,
+        haulStatus: "sent",
+        capacityUsed: 0,
+        capacityTotal: carry,
+        unitsLost: 0
+      });
+      EventBus.emit("farm:sent", {
+        toolId: this.id,
+        targetCoord: barb.coord,
+        mode,
+        units,
+        timestamp: Date.now()
+      });
+      ActivityLog.add(this.id, this.name, `Enviado [${mode}] para ${barb.coord} (carga ${carry}).`, "success");
+      return true;
+    }
+    onKeyDown(e, activeSubTab) {
+      if (activeSubTab !== "lista") return false;
+      const key = e.key.toUpperCase();
+      if (key !== "A" && key !== "B" && key !== "C") return false;
+      const cfg = this.getConfig();
+      const eligible = this.getEligibleBarbs(cfg);
+      const target = eligible.find((b) => b.coord === this.selectedBarbCoord) ?? eligible[0];
+      if (!target) return false;
+      e.preventDefault();
+      void this.manualSend(target.coord, key);
+      return true;
+    }
+    async manualSend(coord, mode) {
+      const barb = this.barbsCache.find((b) => b.coord === coord);
+      if (!barb) return;
+      const cfg = this.getConfig();
+      const homeUnits = await PlaceDispatcher.fetchHomeUnits();
+      let units = null;
+      if (mode === "A") units = cfg.modelA;
+      else if (mode === "B") units = cfg.modelB;
+      else if (mode === "C") {
+        units = calculateSmartModelC({
+          scoutedWood: barb.lastWood,
+          scoutedStone: barb.lastStone,
+          scoutedIron: barb.lastIron,
+          marginPct: cfg.modelCMarginPct,
+          allowedUnits: cfg.modelCUnits,
+          homeUnits
+        });
+      } else if (mode === "WALL") {
+        units = getWallBreakerUnits(barb.wallLevel ?? 1, { ...cfg.wallBreaker, enabled: true });
+      }
+      if (!units || Object.values(units).every((v) => !v)) {
+        EventBus.emit("toast:show", { message: `Sem tropas configuradas/espiadas para [${mode}] em ${coord}.`, level: "warn" });
+        return;
+      }
+      units = this.maybeApplyFakeLimit(units, homeUnits, cfg);
+      const ok = await this.dispatchOne(barb, units, mode, cfg);
+      if (ok) {
+        EventBus.emit("toast:show", { message: `Ataque [${mode}] enviado para ${coord}!`, level: "success" });
+      }
+      ToolEngine.notifyUpdate();
+    }
+    getRuntimeInfo() {
+      const countdownSec = this.running && this.nextRunAt !== null ? Math.max(0, Math.round((this.nextRunAt - ServerClock.now()) / 1e3)) : null;
+      return {
+        running: this.running,
+        statusText: this.running ? this.statusText : "Desligado",
+        badge: this.totalSentSession > 0 ? this.totalSentSession : void 0,
+        countdownSec,
+        nextRunAt: this.nextRunAt,
+        lastRunAt: this.lastRunAt,
+        lastSummary: this.lastRunAt ? `${this.lastRoundSent} enviados na última rodada` : void 0,
+        canExecuteNow: true
+      };
+    }
+    renderTab(activeSubTab = "como-enviar") {
+      void this.ensureBarbsLoaded();
+      if (activeSubTab === "rodada") return this.renderRoundTab();
+      if (activeSubTab === "lista") return this.renderListTab();
+      if (activeSubTab === "atividade") return this.renderActivityTab();
+      return this.renderHowToSendTab();
+    }
+    renderHowToSendTab() {
+      const cfg = this.getConfig();
+      const statsA = calcCarryAndPop(cfg.modelA);
+      const statsB = calcCarryAndPop(cfg.modelB);
+      const statsS = calcCarryAndPop(cfg.speedCaps);
+      const fakeMinPop = WorldConfig.minFakePopulation(GameData.villagePoints);
+      const unitHeaders = FARM_UNIT_COLUMNS.map((u) => `<th class="th-center">${renderUnitIcon(u, 18)}</th>`).join("");
+      const renderModelRow = (badge, badgeCls, mapKey, counts, stats) => `
+            <tr>
+                <td><span class="th-model-pill ${badgeCls}">${badge}</span></td>
+                ${FARM_UNIT_COLUMNS.map((u) => `
+                    <td class="th-center">
+                        <input class="th-unit-input" type="number" min="0" max="99999"
+                            data-cf-unit="${mapKey}:${u}" value="${counts[u] ?? 0}">
+                    </td>
+                `).join("")}
+                <td class="th-num"><strong>${stats.carry}</strong></td>
+                <td class="th-num"><strong>${stats.pop}</strong></td>
+            </tr>
+        `;
+      const cUnitBtns = SMART_C_UNITS.filter((u) => u !== "archer" && u !== "marcher" || WorldConfig.get().hasArchers).map((u) => {
+        const active = cfg.modelCUnits.includes(u);
+        return `
+                <button type="button" class="th-unit-toggle ${active ? "is-active" : ""}"
+                    data-tool-action="toggle-c-unit" data-unit="${u}" title="${u}">
+                    ${renderUnitIcon(u, 16)}
+                </button>
+            `;
+      }).join("");
+      const wallPresetsHtml = this.editingWalls ? `
+            <div class="th-wall-editor">
+                <table class="th-table">
+                    <thead>
+                        <tr>
+                            <th>Muralha</th>
+                            <th>${renderUnitIcon("axe", 16)} Bárbaro</th>
+                            <th>${renderUnitIcon("ram", 16)} Aríete</th>
+                            <th>${renderUnitIcon("light", 16)} CL</th>
+                            <th>${renderUnitIcon("spy", 16)} Batedor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${cfg.wallBreaker.presets.map((p, idx) => `
+                            <tr>
+                                <td><strong>Nível ${p.level}</strong></td>
+                                <td><input class="th-unit-input" type="number" min="0" data-wall-preset="${idx}:axe" value="${p.axe}"></td>
+                                <td><input class="th-unit-input" type="number" min="0" data-wall-preset="${idx}:ram" value="${p.ram}"></td>
+                                <td><input class="th-unit-input" type="number" min="0" data-wall-preset="${idx}:light" value="${p.light}"></td>
+                                <td><input class="th-unit-input" type="number" min="0" data-wall-preset="${idx}:spy" value="${p.spy}"></td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        ` : "";
+      return `
+            <div class="th-mode-grid">
+                <button type="button" class="th-mode-card ${cfg.sendMode === "models" ? "is-selected" : ""}"
+                    data-tool-action="set-mode" data-mode="models">
+                    <div class="th-mode-badges">
+                        <span class="th-model-pill is-a">A</span>
+                        <span class="th-model-pill is-b">B</span>
+                        <span class="th-model-pill is-c">C</span>
+                    </div>
+                    <div class="th-mode-text">
+                        <strong>Modelos A, B e C</strong>
+                        <span>Tropas fixas por ataque, como no assistente do jogo.</span>
+                    </div>
+                    ${cfg.sendMode === "models" ? `<span class="th-in-use">em uso</span>` : ""}
+                </button>
+
+                <button type="button" class="th-mode-card ${cfg.sendMode === "speed" ? "is-selected" : ""}"
+                    data-tool-action="set-mode" data-mode="speed">
+                    <div class="th-mode-badges">
+                        <span class="th-model-pill is-s">S</span>
+                    </div>
+                    <div class="th-mode-text">
+                        <strong>Speed (tudo)</strong>
+                        <span>Cada ataque leva tudo o que está em casa, até ao teto de cada unidade.</span>
+                    </div>
+                    ${cfg.sendMode === "speed" ? `<span class="th-in-use">em uso</span>` : ""}
+                </button>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">${cfg.sendMode === "models" ? "Tropas dos modelos" : "Teto máximo por unidade (Modo Speed)"}</div>
+                <div class="th-table-wrap">
+                    <table class="th-table th-troops-table">
+                        <thead>
+                            <tr>
+                                <th style="width:42px"></th>
+                                ${unitHeaders}
+                                <th class="th-num">Carga</th>
+                                <th class="th-num">Pop.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${cfg.sendMode === "models" ? renderModelRow("A", "is-a", "modelA", cfg.modelA, statsA) + renderModelRow("B", "is-b", "modelB", cfg.modelB, statsB) : renderModelRow("S", "is-s", "speedCaps", cfg.speedCaps, statsS)}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="th-help" style="margin:10px 0 0">As tropas de cada ataque. O B é o maior: vai quando o último saque voltou cheio.</p>
+
+                <div class="th-divider"></div>
+                <div class="th-panel-title">Complementos</div>
+
+                <div class="th-comp-grid">
+                    <div class="th-comp-col">
+                        <div class="th-inline-controls">
+                            <label class="th-inline-field">
+                                <span>Raio</span>
+                                <input class="th-unit-input" type="number" min="1" max="100" data-cfg="radiusFields" value="${cfg.radiusFields}">
+                                <span class="th-muted">campos</span>
+                            </label>
+                            <label class="th-inline-field">
+                                <span>Ataques por alvo</span>
+                                <input class="th-unit-input" type="number" min="1" max="10" data-cfg="attacksPerTarget" value="${cfg.attacksPerTarget}">
+                            </label>
+                        </div>
+
+                        <div class="th-inline-toggle">
+                            <label class="th-switch">
+                                <input type="checkbox" data-cfg="skipEmptyEnabled" ${cfg.skipEmptyEnabled ? "checked" : ""}>
+                                <span class="th-slider"></span>
+                            </label>
+                            <span>Pular aldeia vazia por</span>
+                            <input class="th-unit-input" type="number" min="1" max="48" data-cfg="skipEmptyHours" value="${cfg.skipEmptyHours}">
+                            <span class="th-muted">h</span>
+                        </div>
+
+                        <div class="th-inline-toggle">
+                            <label class="th-switch">
+                                <input type="checkbox" data-cfg="modelCEnabled" ${cfg.modelCEnabled ? "checked" : ""}>
+                                <span class="th-slider"></span>
+                            </label>
+                            <span>Botão C com</span>
+                            <span class="th-model-pill is-c">C</span>
+                        </div>
+
+                        <div class="th-c-bar">
+                            <div class="th-unit-toggles">${cUnitBtns}</div>
+                            <label class="th-inline-field">
+                                <span class="th-muted">Folga do C</span>
+                                <input class="th-unit-input" type="number" min="0" max="100" data-cfg="modelCMarginPct" value="${cfg.modelCMarginPct}">
+                                <span class="th-muted">%</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="th-comp-col">
+                        <label class="th-inline-toggle">
+                            <span class="th-switch">
+                                <input type="checkbox" data-cfg="readReportsEachRound" ${cfg.readReportsEachRound ? "checked" : ""}>
+                                <span class="th-slider"></span>
+                            </span>
+                            <span>Ler os relatórios a cada rodada</span>
+                        </label>
+                        <label class="th-inline-toggle">
+                            <span class="th-switch">
+                                <input type="checkbox" data-cfg="fullLootSendB" ${cfg.fullLootSendB ? "checked" : ""}>
+                                <span class="th-slider"></span>
+                            </span>
+                            <span>Saque cheio: mandar o B</span>
+                        </label>
+                        <label class="th-inline-toggle">
+                            <span class="th-switch">
+                                <input type="checkbox" data-cfg="includeTotalLosses" ${cfg.includeTotalLosses ? "checked" : ""}>
+                                <span class="th-slider"></span>
+                            </span>
+                            <span>Incluir perdas totais (relatórios vermelhos)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="th-panel th-feature-row-panel">
+                <div class="th-feature-head">
+                    <div class="th-feature-icon">${ICONS.hammer}</div>
+                    <div class="th-feature-body">
+                        <div class="th-feature-title">
+                            <strong>Derrubar muralha</strong>
+                            <span class="th-muted">${cfg.wallBreaker.enabled ? "ligado" : "desligado"}</span>
+                        </div>
+                        <p class="th-help" style="margin:3px 0 2px">A bárbara com muralha no último relatório recebe as tropas do nível em vez de saque. Com a muralha no chão, o saque volta sozinho.</p>
+                        <div class="th-help" style="margin:0;color:#cbd5e1">${escapeHtml(formatWallBreakerSummary(cfg.wallBreaker))}</div>
+                    </div>
+                    <div class="th-feature-actions">
+                        <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-tool-action="toggle-wall-editor">
+                            ${this.editingWalls ? "Fechar níveis" : "Editar tropas por nível"}
+                        </button>
+                        <label class="th-switch">
+                            <input type="checkbox" data-wall-cfg="enabled" ${cfg.wallBreaker.enabled ? "checked" : ""}>
+                            <span class="th-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                ${wallPresetsHtml}
+            </div>
+
+            <div class="th-panel th-feature-row-panel">
+                <div class="th-feature-head">
+                    <div class="th-feature-icon">${ICONS.shield}</div>
+                    <div class="th-feature-body">
+                        <div class="th-feature-title">
+                            <strong>Ajuste automático de tropas (Limite de Fake)</strong>
+                            <span class="th-muted">${cfg.autoFakeLimit ? "ligado" : "desligado"}</span>
+                        </div>
+                        <p class="th-help" style="margin:3px 0 0">
+                            Se o modelo ficar abaixo do limite mínimo de população do mundo (${WorldConfig.get().fakeLimitPct}% · mín. ${fakeMinPop} pop. nesta aldeia), completa automaticamente com tropas disponíveis em casa.
+                        </p>
+                    </div>
+                    <div class="th-feature-actions">
+                        <label class="th-switch">
+                            <input type="checkbox" data-cfg="autoFakeLimit" ${cfg.autoFakeLimit ? "checked" : ""}>
+                            <span class="th-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    renderRoundTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Controlo de Rodadas & Cadência Humana</div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Intervalo entre rodadas (minutos)</span>
+                        <input class="th-input" type="number" min="1" max="240" data-cfg="roundIntervalMin" value="${cfg.roundIntervalMin}">
+                    </label>
+                    <label class="th-field">
+                        <span>Máximo de ataques por rodada</span>
+                        <input class="th-input" type="number" min="1" max="200" data-cfg="maxAttacksPerRound" value="${cfg.maxAttacksPerRound}">
+                    </label>
+                    <label class="th-field">
+                        <span>Delay humano mínimo (ms — Gaussiano)</span>
+                        <input class="th-input" type="number" min="300" max="5000" step="20" data-cfg="minDelayMs" value="${cfg.minDelayMs}">
+                    </label>
+                    <label class="th-field">
+                        <span>Delay humano máximo (ms — Gaussiano)</span>
+                        <input class="th-input" type="number" min="350" max="10000" step="20" data-cfg="maxDelayMs" value="${cfg.maxDelayMs}">
+                    </label>
+                </div>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="run-now">Executar rodada agora</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="scan-reports">Ler relatórios agora</button>
+                </div>
+            </div>
+        `;
+    }
+    renderListTab() {
+      const cfg = this.getConfig();
+      const origin = GameData.villageCoord;
+      const now = Date.now();
+      const rows = this.barbsCache.map((b) => {
+        const dist = origin ? calcDistance(origin, b.coord) : null;
+        const outOfRadius = dist !== null && dist > cfg.radiusFields;
+        const isSkipped = Boolean(cfg.skipEmptyEnabled && b.skipUntil && b.skipUntil > now);
+        const selected = this.selectedBarbCoord === b.coord;
+        const haulBadge = b.lastHaulStatus === "full" ? `<span class="th-badge th-badge-green">Cheio</span>` : b.lastHaulStatus === "empty" ? `<span class="th-badge th-badge-amber">Vazio</span>` : b.lastHaulStatus === "loss" ? `<span class="th-badge th-badge-red">Perda</span>` : `<span class="th-badge th-badge-blue">Parcial</span>`;
+        return `
+                <tr class="${selected ? "is-selected" : ""} ${outOfRadius ? "th-row-dim" : ""}"
+                    data-tool-action="select-barb" data-coord="${escapeHtml(b.coord)}">
+                    <td><strong>${escapeHtml(b.coord)}</strong></td>
+                    <td class="th-num">${dist !== null ? dist.toFixed(1) : "—"}</td>
+                    <td class="th-center">${b.wallLevel !== null ? `<span class="th-badge ${b.wallLevel > 0 ? "th-badge-red" : "th-badge-green"}">Nv ${b.wallLevel}</span>` : "—"}</td>
+                    <td>${haulBadge}</td>
+                    <td class="th-muted">${isSkipped ? `Pula até ${ServerClock.formatHm(b.skipUntil)}` : outOfRadius ? "Fora raio" : "Pronta"}</td>
+                    <td>
+                        <div class="th-quick-abc">
+                            <button type="button" class="th-abc-btn is-a" data-tool-action="send-a" data-coord="${escapeHtml(b.coord)}" title="Atalho: tecla A">A</button>
+                            <button type="button" class="th-abc-btn is-b" data-tool-action="send-b" data-coord="${escapeHtml(b.coord)}" title="Atalho: tecla B">B</button>
+                            <button type="button" class="th-abc-btn is-c" data-tool-action="send-c" data-coord="${escapeHtml(b.coord)}" title="Atalho: tecla C">C</button>
+                            <button type="button" class="th-abc-btn is-del" data-tool-action="del-barb" data-coord="${escapeHtml(b.coord)}" title="Remover">×</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+      }).join("");
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Importar Aldeias Bárbaras (${this.barbsCache.length} guardadas)</div>
+                <p class="th-help">Cola coordenadas (ex.: <code>510|485 512|490</code>) ou clica em <strong>Ler relatórios</strong> para preencher automaticamente.</p>
+                <textarea class="th-textarea" rows="3" data-cf-import placeholder="Cola coordenadas de bárbaras aqui..."></textarea>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="import-barbs">Adicionar coordenadas</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="scan-reports">Importar dos relatórios</button>
+                </div>
+                ${this.importMsg ? `<p class="th-status-msg">${escapeHtml(this.importMsg)}</p>` : ""}
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Lista Interativa (Atalhos de teclado: A, B, C)</div>
+                ${this.barbsCache.length === 0 ? `<p class="th-muted">Nenhuma bárbara na lista ainda. Adiciona coordenadas acima.</p>` : `<div class="th-table-wrap">
+                        <table class="th-table">
+                            <thead>
+                                <tr><th>Coord</th><th class="th-num">Dist.</th><th class="th-center">Muralha</th><th>Último saque</th><th>Estado</th><th>Enviar</th></tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                       </div>`}
+            </div>
+        `;
+    }
+    renderActivityTab() {
+      const logs = ActivityLog.getAll(this.id);
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Atividade do Assistente Clandestino (${logs.length})</div>
+                ${logs.length === 0 ? `<p class="th-muted">Sem atividade registada ainda nesta sessão.</p>` : logs.slice(0, 60).map((l) => `
+                        <div class="th-log-row">
+                            <span class="th-log-time">${ServerClock.formatMs(l.timestamp).slice(0, 8)}</span>
+                            <span class="th-badge th-badge-${l.level === "error" ? "red" : l.level === "warn" ? "amber" : l.level === "success" ? "green" : "blue"}">${escapeHtml(l.level)}</span>
+                            <span>${escapeHtml(l.message)}</span>
+                        </div>
+                    `).join("")}
+            </div>
+        `;
+    }
+    async onAction(action, target, container) {
+      const cfg = this.getConfig();
+      if (action === "set-mode") {
+        const mode = target.dataset.mode === "speed" ? "speed" : "models";
+        Store.setToolConfig(this.id, { sendMode: mode });
+      } else if (action === "toggle-c-unit") {
+        const u = target.dataset.unit;
+        if (!u) return;
+        const list = cfg.modelCUnits.includes(u) ? cfg.modelCUnits.filter((x) => x !== u) : [...cfg.modelCUnits, u];
+        Store.setToolConfig(this.id, { modelCUnits: list });
+      } else if (action === "toggle-wall-editor") {
+        this.editingWalls = !this.editingWalls;
+      } else if (action === "run-now") {
+        await this.runRound();
+      } else if (action === "scan-reports") {
+        const parsed = await ReportParser.scanRecentAttackReports(15, cfg.skipEmptyEnabled ? cfg.skipEmptyHours : 0);
+        this.barbsCache = await HubDB.getBarbs(Store.getScope());
+        this.sortBarbsByDistance();
+        this.importMsg = `Lidos ${parsed.length} relatório(s). Total de bárbaras: ${this.barbsCache.length}.`;
+      } else if (action === "import-barbs") {
+        const text = container.querySelector("[data-cf-import]")?.value ?? "";
+        const matches = Array.from(new Set(text.match(/\b\d{3}\|\d{3}\b/g) ?? []));
+        if (!matches.length) {
+          this.importMsg = "Nenhuma coordenada válida encontrada (formato XXX|YYY).";
+          return;
+        }
+        const scope = Store.getScope();
+        const existing = new Set(this.barbsCache.map((b) => b.coord));
+        let added = 0;
+        for (const coord of matches) {
+          if (existing.has(coord)) continue;
+          const [x, y] = coord.split("|").map(Number);
+          const rec = {
+            key: `${scope}:${coord}`,
+            scope,
+            coord,
+            x,
+            y,
+            wallLevel: null,
+            lastWood: 0,
+            lastStone: 0,
+            lastIron: 0,
+            lastHaulStatus: "unknown",
+            lastReportAt: null,
+            lastAttackAt: null,
+            skipUntil: null,
+            totalAttacks: 0,
+            totalLooted: 0,
+            totalLosses: 0
+          };
+          await HubDB.putBarb(rec);
+          this.barbsCache.push(rec);
+          added++;
+        }
+        this.sortBarbsByDistance();
+        this.importMsg = `${added} bárbara(s) nova(s) adicionada(s).`;
+      } else if (action === "select-barb") {
+        this.selectedBarbCoord = target.dataset.coord ?? "";
+      } else if (action === "send-a" && target.dataset.coord) {
+        await this.manualSend(target.dataset.coord, "A");
+      } else if (action === "send-b" && target.dataset.coord) {
+        await this.manualSend(target.dataset.coord, "B");
+      } else if (action === "send-c" && target.dataset.coord) {
+        await this.manualSend(target.dataset.coord, "C");
+      } else if (action === "del-barb" && target.dataset.coord) {
+        const coord = target.dataset.coord;
+        await HubDB.deleteBarb(`${Store.getScope()}:${coord}`);
+        this.barbsCache = this.barbsCache.filter((b) => b.coord !== coord);
+      }
+    }
+    onChange(target) {
+      const cfg = this.getConfig();
+      if (target.dataset.cfUnit) {
+        const [mapKey, unit] = target.dataset.cfUnit.split(":");
+        const updated = { ...cfg[mapKey], [unit]: Math.max(0, Math.floor(Number(target.value) || 0)) };
+        Store.setToolConfig(this.id, { [mapKey]: updated });
+        return;
+      }
+      if (target.dataset.wallCfg === "enabled" && target instanceof HTMLInputElement) {
+        Store.setToolConfig(this.id, {
+          wallBreaker: { ...cfg.wallBreaker, enabled: target.checked }
+        });
+        return;
+      }
+      if (target.dataset.wallPreset) {
+        const [idxStr, field] = target.dataset.wallPreset.split(":");
+        const idx = Number(idxStr);
+        const presets = cfg.wallBreaker.presets.map(
+          (p, i) => i === idx ? { ...p, [field]: Math.max(0, Math.floor(Number(target.value) || 0)) } : p
+        );
+        Store.setToolConfig(this.id, {
+          wallBreaker: { ...cfg.wallBreaker, presets }
+        });
+        return;
+      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
+    }
+  }
+  const DEFAULTS$a = {
+    mode: "smart",
+    minIntervalMs: 320,
+    maxIntervalMs: 620,
+    maxWallLevel: 2,
+    skipUnknownWall: false,
+    stopOnLosses: true,
+    autoReloadSec: 300,
+    switchVillageWhenEmpty: false
+  };
+  class AutoFarmTool {
+    id = "auto-farm";
+    name = "Auto Farm (AS)";
+    shortDesc = "Envia ataques A/B inteligentes no Assistente de Farm oficial com atraso gaussiano.";
+    category = "inicio";
+    screenLabel = "Assistente de Farm";
+    targetScreen = { screen: "am_farm" };
+    accent = "#f59e0b";
+    icon = ICONS.wheat;
+    running = false;
+    attackTimer = null;
+    reloadAt = null;
+    sentCount = 0;
+    skippedCount = 0;
+    lastRunAt = null;
+    statusText = "Pronto";
+    getConfig() {
+      return Store.getToolConfig(this.id, DEFAULTS$a);
+    }
+    matchesScreen(screen) {
+      return screen === "am_farm";
+    }
+    onEnable() {
+      if (this.running) return;
+      this.running = true;
+      const cfg = this.getConfig();
+      this.reloadAt = cfg.autoReloadSec > 0 ? Date.now() + cfg.autoReloadSec * 1e3 : null;
+      this.statusText = "A farmar...";
+      ActivityLog.add(this.id, this.name, `Iniciado em modo ${cfg.mode.toUpperCase()} (muralha <= ${cfg.maxWallLevel}).`, "success");
+      this.scheduleNextAttack();
+    }
+    onDisable() {
+      this.running = false;
+      if (this.attackTimer !== null) {
+        window.clearTimeout(this.attackTimer);
+        this.attackTimer = null;
+      }
+      this.reloadAt = null;
+      this.statusText = "Desligado";
+    }
+    onTick(now) {
+      if (!this.running || !this.reloadAt) return;
+      if (now >= this.reloadAt) {
+        if (ToolEngine.hasCriticalArmedTool()) {
+          this.reloadAt = now + 6e4;
+          return;
+        }
+        ActivityLog.add(this.id, this.name, "Recarregando página para novo ciclo de farm.", "info");
+        window.location.reload();
+      }
+    }
+    scheduleNextAttack() {
+      if (!this.running) return;
+      const cfg = this.getConfig();
+      const wait = gaussianDelay(Math.max(250, Number(cfg.minIntervalMs) || 320), Math.max(350, Number(cfg.maxIntervalMs) || 620));
+      this.attackTimer = window.setTimeout(() => {
+        this.attackTimer = null;
+        this.executeOneAttack();
+        if (this.running) this.scheduleNextAttack();
+      }, wait);
+    }
+    /** Mapeia corretamente template A e template B pelo atributo onclick/data-id do DOM do AS */
+    resolveTemplates() {
+      const templates = getPageWindow().Accountmanager?.farm?.templates;
+      if (!templates) return {};
+      const entries = Object.entries(templates);
+      const btnA = document.querySelector("#plunder_list a.farm_icon_a");
+      const btnB = document.querySelector("#plunder_list a.farm_icon_b");
+      const idA = btnA?.getAttribute("onclick")?.match(/,\s*(\d+)\s*\)/)?.[1];
+      const idB = btnB?.getAttribute("onclick")?.match(/,\s*(\d+)\s*\)/)?.[1];
+      const findById = (id) => id ? templates[`t_${id}`] ?? templates[id] : void 0;
+      return {
+        a: findById(idA) ?? entries[0]?.[1],
+        b: findById(idB) ?? entries[1]?.[1]
+      };
+    }
+    hasEnoughUnits(template) {
+      const current = getPageWindow().Accountmanager?.farm?.current_units;
+      if (!template || !current) {
+        return true;
+      }
+      for (const [unit, needed] of Object.entries(template)) {
+        if (needed > 0 && (current[unit] ?? 0) < needed) return false;
+      }
+      return true;
+    }
+    executeOneAttack() {
+      if (!this.running || CaptchaGuard.check()) return;
+      const cfg = this.getConfig();
+      const wallColIdx = GameSelectors.findPlunderWallColumnIndex();
+      const rows = Array.from(
+        document.querySelectorAll("#plunder_list tr[id^='village_']")
+      ).filter((row2) => row2.style.display !== "none" && row2.dataset.thProcessed !== "1");
+      if (rows.length === 0) {
+        this.statusText = "Sem aldeias na lista";
+        if (cfg.switchVillageWhenEmpty && !ToolEngine.hasCriticalArmedTool()) {
+          const nextBtn = document.querySelector(".arrowRight, .groupRight");
+          nextBtn?.click();
+        }
+        return;
+      }
+      const row = rows[0];
+      const cells = row.querySelectorAll("td");
+      if (cfg.stopOnLosses) {
+        const dotSrc = row.querySelector("img[src*='dots/']")?.getAttribute("src") ?? "";
+        if (dotSrc.includes("red") || dotSrc.includes("yellow")) {
+          row.dataset.thProcessed = "1";
+          this.skippedCount++;
+          this.statusText = "Ignorada (perdas no relatório)";
+          return;
+        }
+      }
+      const wallCell = cells[wallColIdx]?.textContent?.trim() ?? "?";
+      const wallNum = parseInt(wallCell, 10);
+      if (wallCell === "?" && cfg.skipUnknownWall || !isNaN(wallNum) && wallNum > cfg.maxWallLevel) {
+        row.dataset.thProcessed = "1";
+        this.skippedCount++;
+        this.statusText = `Ignorada (muralha ${wallCell})`;
+        return;
+      }
+      const { a: templateA, b: templateB } = this.resolveTemplates();
+      const lootImg = row.querySelector("img[src*='max_loot']");
+      const isFullLoot = Boolean(lootImg?.getAttribute("src")?.endsWith("1.png"));
+      let chosen = "a";
+      if (cfg.mode === "b") chosen = "b";
+      else if (cfg.mode === "smart" && isFullLoot && this.hasEnoughUnits(templateB)) chosen = "b";
+      const chosenTpl = chosen === "b" ? templateB : templateA;
+      if (!this.hasEnoughUnits(chosenTpl)) {
+        if (chosen === "b" && this.hasEnoughUnits(templateA)) {
+          chosen = "a";
+        } else {
+          this.statusText = "A aguardar tropas...";
+          return;
+        }
+      }
+      const link = row.querySelector(`a.farm_icon.farm_icon_${chosen}`);
+      if (link && !link.classList.contains("farm_icon_disabled")) {
+        row.dataset.thProcessed = "1";
+        link.click();
+        this.sentCount++;
+        this.lastRunAt = Date.now();
+        this.statusText = `Enviados: ${this.sentCount} (último ${chosen.toUpperCase()})`;
+        const coord = row.textContent?.match(/\b\d{3}\|\d{3}\b/)?.[0] ?? "000|000";
+        void HubDB.addFarmEvent({
+          scope: Store.getScope(),
+          timestamp: Date.now(),
+          villageId: GameData.villageId,
+          villageName: GameData.villageName || "Aldeia",
+          targetCoord: coord,
+          mode: chosen === "b" ? "B" : "A",
+          wood: 0,
+          stone: 0,
+          iron: 0,
+          haulStatus: isFullLoot ? "full" : "sent",
+          capacityUsed: 0,
+          capacityTotal: 0,
+          unitsLost: 0
+        });
+        EventBus.emit("farm:sent", {
+          toolId: this.id,
+          targetCoord: coord,
+          mode: chosen === "b" ? "B" : "A",
+          units: {},
+          timestamp: Date.now()
+        });
+        ToolEngine.notifyUpdate();
+      }
+    }
+    getRuntimeInfo() {
+      const remaining = this.reloadAt ? Math.max(0, Math.round((this.reloadAt - Date.now()) / 1e3)) : null;
+      return {
+        running: this.running,
+        statusText: this.running ? this.statusText : "Desligado",
+        badge: this.sentCount > 0 ? this.sentCount : void 0,
+        countdownSec: this.running ? remaining : null,
+        nextRunAt: this.reloadAt,
+        lastRunAt: this.lastRunAt,
+        lastSummary: this.sentCount > 0 ? `${this.sentCount} enviados · ${this.skippedCount} ignorados` : void 0
+      };
+    }
+    renderTab() {
+      const cfg = this.getConfig();
+      return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Enviados (sessão)</span>
+                    <strong class="th-mini-val">${this.sentCount}</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Ignorados (muralha/perdas)</span>
+                    <strong class="th-mini-val">${this.skippedCount}</strong>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Configuração do Auto Farm (AS Oficial)</div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Modo de modelo</span>
+                        <select class="th-input" data-cfg="mode">
+                            <option value="smart" ${cfg.mode === "smart" ? "selected" : ""}>Inteligente (B se saque cheio, senão A)</option>
+                            <option value="a" ${cfg.mode === "a" ? "selected" : ""}>Sempre Modelo A</option>
+                            <option value="b" ${cfg.mode === "b" ? "selected" : ""}>Sempre Modelo B</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Muralha máxima permitida</span>
+                        <input class="th-input" type="number" min="0" max="20" data-cfg="maxWallLevel" value="${cfg.maxWallLevel}">
+                    </label>
+                    <label class="th-field">
+                        <span>Delay mínimo (ms — Gaussiano)</span>
+                        <input class="th-input" type="number" min="250" max="5000" step="20" data-cfg="minIntervalMs" value="${cfg.minIntervalMs}">
+                    </label>
+                    <label class="th-field">
+                        <span>Delay máximo (ms — Gaussiano)</span>
+                        <input class="th-input" type="number" min="300" max="10000" step="20" data-cfg="maxIntervalMs" value="${cfg.maxIntervalMs}">
+                    </label>
+                    <label class="th-field">
+                        <span>Auto-reload (segundos, 0 = off)</span>
+                        <input class="th-input" type="number" min="0" max="3600" step="30" data-cfg="autoReloadSec" value="${cfg.autoReloadSec}">
+                    </label>
+                </div>
+
+                <div class="th-check-row">
+                    <label class="th-check">
+                        <input type="checkbox" data-cfg="stopOnLosses" ${cfg.stopOnLosses ? "checked" : ""}>
+                        <span>Ignorar aldeias com perdas (relatório amarelo/vermelho)</span>
+                    </label>
+                    <label class="th-check">
+                        <input type="checkbox" data-cfg="skipUnknownWall" ${cfg.skipUnknownWall ? "checked" : ""}>
+                        <span>Ignorar aldeias com muralha desconhecida (?)</span>
+                    </label>
+                    <label class="th-check">
+                        <input type="checkbox" data-cfg="switchVillageWhenEmpty" ${cfg.switchVillageWhenEmpty ? "checked" : ""}>
+                        <span>Mudar para a próxima aldeia quando a lista terminar</span>
+                    </label>
+                </div>
+
+                <div class="th-btn-row">
+                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="reset-stats">Limpar contadores</button>
+                </div>
+            </div>
+        `;
+    }
+    onAction(action) {
+      if (action === "reset-stats") {
+        this.sentCount = 0;
+        this.skippedCount = 0;
+        document.querySelectorAll("#plunder_list tr[data-th-processed]").forEach((r) => {
+          delete r.dataset.thProcessed;
+        });
+        ActivityLog.add(this.id, this.name, "Contadores e lista reiniciados.", "info");
+      }
+    }
+    onChange(target) {
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      Store.setToolConfig(this.id, { [key]: val });
     }
   }
   const BUILDING_LABELS = {
@@ -2039,16 +4370,12 @@
   const DEFAULTS$9 = {
     autoBuild: false,
     autoInstantFree: true,
-    maxQueueLength: 2
+    maxQueueLength: 2,
+    targetsByVillage: {},
+    plansByVillage: {}
   };
   function normalizeName(value) {
     return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
-  }
-  function modelKey() {
-    return `tribos-hub:build-model:${window.location.hostname}:${GameData.playerId}:${GameData.villageId}`;
-  }
-  function planKey() {
-    return `tribos-hub:build-plan:${window.location.hostname}:${GameData.playerId}:${GameData.villageId}`;
   }
   function parseBuildPlan(text) {
     const orders = [];
@@ -2068,7 +4395,7 @@
   class BuilderTool {
     id = "builder";
     name = "Construtor";
-    shortDesc = "Modelo de construção por aldeia, importação de fila e auto-construção no Ed. Principal.";
+    shortDesc = "Modelo de construção por aldeia (incluído no Backup), importação de fila e auto-construção.";
     category = "inicio";
     screenLabel = "Edifício Principal";
     targetScreen = { screen: "main" };
@@ -2079,32 +4406,34 @@
     importMessage = "";
     statusText = "Pronto";
     getConfig() {
-      return Store.getToolConfig(this.id, DEFAULTS$9);
+      const raw = Store.getToolConfig(this.id, DEFAULTS$9);
+      return {
+        ...DEFAULTS$9,
+        ...raw,
+        targetsByVillage: raw.targetsByVillage ?? {},
+        plansByVillage: raw.plansByVillage ?? {}
+      };
+    }
+    vKey() {
+      return String(GameData.villageId || 0);
     }
     getTargets() {
-      try {
-        const raw = localStorage.getItem(modelKey());
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return Object.fromEntries(
-          Object.entries(parsed).map(([k, v]) => [k, Number(v)]).filter(([k, v]) => k in BUILDING_LABELS && Number.isInteger(v) && v > 0 && v <= 99)
-        );
-      } catch {
-        return {};
-      }
+      return this.getConfig().targetsByVillage[this.vKey()] ?? {};
     }
     saveTargets(targets) {
-      localStorage.setItem(modelKey(), JSON.stringify(targets));
+      const cfg = this.getConfig();
+      Store.setToolConfig(this.id, {
+        targetsByVillage: { ...cfg.targetsByVillage, [this.vKey()]: targets }
+      });
     }
     getPlan() {
-      try {
-        const raw = localStorage.getItem(planKey());
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+      return this.getConfig().plansByVillage[this.vKey()] ?? [];
+    }
+    savePlan(orders) {
+      const cfg = this.getConfig();
+      Store.setToolConfig(this.id, {
+        plansByVillage: { ...cfg.plansByVillage, [this.vKey()]: orders }
+      });
     }
     matchesScreen(screen) {
       return screen === "main";
@@ -2115,10 +4444,16 @@
     }
     onDisable() {
       this.running = false;
-      this.statusText = "Parado";
+      this.statusText = "Desligado";
     }
     onTick(now) {
-      if (!this.running || now - this.lastActionAt < 2500) return;
+      if (!this.running || now - this.lastActionAt < 2500 || CaptchaGuard.check()) return;
+      this.tryStep(now);
+    }
+    executeNow() {
+      this.tryStep(Date.now());
+    }
+    tryStep(now) {
       const cfg = this.getConfig();
       if (cfg.autoInstantFree) {
         const freeBtn = document.querySelector(".btn-instant-free");
@@ -2131,8 +4466,7 @@
         }
       }
       if (!cfg.autoBuild) return;
-      const queueRows = document.querySelectorAll("#buildqueue tr.sortable_row, #buildqueue tr.lit, #buildqueue tr[class*='buildorder_']");
-      const currentQueueLen = queueRows.length;
+      const currentQueueLen = GameSelectors.readBuildQueue().length;
       const maxQueue = Math.max(1, Number(cfg.maxQueueLength) || 2);
       if (currentQueueLen >= maxQueue) {
         this.statusText = `Fila cheia (${currentQueueLen}/${maxQueue})`;
@@ -2159,8 +4493,7 @@
         for (const order of plan) {
           const current = buildings[order.building] ?? 0;
           if (current < order.targetLevel) {
-            if (this.canAffordInMain(order.building)) return order.building;
-            return null;
+            return this.canAffordInMain(order.building) ? order.building : null;
           }
         }
       }
@@ -2186,7 +4519,9 @@
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
-        badge: queue.length > 0 ? queue.length : void 0
+        badge: queue.length > 0 ? queue.length : void 0,
+        lastRunAt: this.lastActionAt || null,
+        canExecuteNow: true
       };
     }
     renderTab() {
@@ -2211,7 +4546,7 @@
                     </tr>
                 `;
       }).join("");
-      const queueHtml = queue.length ? queue.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.remainingTime)}</td></tr>`).join("") : `<tr><td colspan="3" class="th-muted">Sem fila visível nesta tela.</td></tr>`;
+      const queueHtml = queue.length ? queue.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name)}</td><td class="th-mono">${escapeHtml(item.remainingTime)}</td></tr>`).join("") : `<tr><td colspan="3" class="th-muted">Sem fila ativa nesta tela.</td></tr>`;
       return `
             <div class="th-panel">
                 <div class="th-panel-title">Automação no Edifício Principal</div>
@@ -2234,7 +4569,7 @@
             </div>
 
             <div class="th-panel">
-                <div class="th-panel-title">Fila de Construção Atual</div>
+                <div class="th-panel-title">Fila de Construção Atual (${queue.length})</div>
                 <table class="th-table">
                     <thead><tr><th>#</th><th>Edifício</th><th>Restante</th></tr></thead>
                     <tbody>${queueHtml}</tbody>
@@ -2243,7 +4578,7 @@
 
             <div class="th-panel">
                 <div class="th-panel-title">Importar Plano de Construção (${plan.length} ordens guardadas)</div>
-                <p class="th-help">Cola linhas no formato <code>Edifício principal +1 (Nível 5)</code>. O plano fica guardado para esta aldeia.</p>
+                <p class="th-help">Cola linhas no formato <code>Edifício principal +1 (Nível 5)</code>. Guardado no Store (incluído no Backup JSON).</p>
                 <textarea class="th-textarea" rows="4" data-build-plan-input placeholder="Edifício principal +1 (Nível 2)&#10;Bosque +1 (Nível 3)"></textarea>
                 <div class="th-btn-row">
                     <button class="th-btn th-btn-primary" type="button" data-tool-action="import-plan">Importar plano</button>
@@ -2264,17 +4599,17 @@
         if (!textarea) return;
         const orders = parseBuildPlan(textarea.value);
         if (!orders.length) {
-          this.importMessage = "Nenhuma ordem válida encontrada. Usa o formato: Edifício +1 (Nível 2).";
+          this.importMessage = "Nenhuma ordem válida encontrada. Usa: Edifício +1 (Nível 2).";
           return;
         }
         const targets = {};
         for (const o of orders) targets[o.building] = Math.max(targets[o.building] ?? 0, o.targetLevel);
         this.saveTargets(targets);
-        localStorage.setItem(planKey(), JSON.stringify(orders));
+        this.savePlan(orders);
         this.importMessage = `Importado: ${orders.length} ordens em ${Object.keys(targets).length} edifícios.`;
         ActivityLog.add(this.id, this.name, this.importMessage, "success");
       } else if (action === "clear-plan") {
-        localStorage.removeItem(planKey());
+        this.savePlan([]);
         this.importMessage = "Plano limpo para esta aldeia.";
       }
     }
@@ -2283,7 +4618,7 @@
       if (building && building in BUILDING_LABELS) {
         const level = Number(target.value);
         if (!Number.isInteger(level) || level < 0 || level > 99) return;
-        const targets = this.getTargets();
+        const targets = { ...this.getTargets() };
         if (level === 0) delete targets[building];
         else targets[building] = level;
         this.saveTargets(targets);
@@ -2298,7 +4633,7 @@
   const UNITS = [
     ["spear", "Lanceiro"],
     ["sword", "Espadachim"],
-    ["axe", "Viking"],
+    ["axe", "Bárbaro"],
     ["archer", "Arqueiro"],
     ["spy", "Batedor"],
     ["light", "Cav. Leve"],
@@ -2309,6 +4644,7 @@
   ];
   const DEFAULTS$8 = {
     intervalSec: 45,
+    reservePop: 100,
     units: {
       spear: 5,
       sword: 5,
@@ -2325,7 +4661,7 @@
   class RecruitTool {
     id = "recruit";
     name = "Recrutamento";
-    shortDesc = "Recruta lotes de tropas automaticamente no Quartel/Estábulo/Recrutamento.";
+    shortDesc = "Recruta lotes automaticamente no #train_form com reserva inteligente de população.";
     category = "inicio";
     screenLabel = "Recrutar";
     targetScreen = { screen: "train" };
@@ -2333,12 +4669,15 @@
     icon = ICONS.users;
     running = false;
     nextRunAt = 0;
+    lastRunAt = null;
+    submitTimer = null;
     cycles = 0;
     statusText = "Pronto";
     getConfig() {
       const cfg = Store.getToolConfig(this.id, DEFAULTS$8);
       return {
         intervalSec: Number(cfg.intervalSec) || 45,
+        reservePop: Math.max(0, Number(cfg.reservePop) || 0),
         units: { ...DEFAULTS$8.units, ...cfg.units ?? {} }
       };
     }
@@ -2353,7 +4692,11 @@
     onDisable() {
       this.running = false;
       this.nextRunAt = 0;
-      this.statusText = "Parado";
+      if (this.submitTimer !== null) {
+        window.clearTimeout(this.submitTimer);
+        this.submitTimer = null;
+      }
+      this.statusText = "Desligado";
     }
     onTick(now) {
       if (!this.running || now < this.nextRunAt) return;
@@ -2361,11 +4704,20 @@
       this.executeRecruit(cfg);
       this.nextRunAt = now + Math.max(15, cfg.intervalSec) * 1e3;
     }
+    executeNow() {
+      this.executeRecruit(this.getConfig());
+    }
     executeRecruit(cfg) {
+      if (CaptchaGuard.check()) return;
+      if (GameData.popMax > 0 && GameData.popMax - GameData.pop <= cfg.reservePop) {
+        this.statusText = `Pausado (reserva de ${cfg.reservePop} pop.)`;
+        return;
+      }
+      const form = document.getElementById("train_form") ?? document;
       let filled = 0;
       for (const [unit, qty] of Object.entries(cfg.units)) {
         if (!qty || qty <= 0) continue;
-        const input = document.querySelector(`input[name='${unit}']`);
+        const input = form.querySelector(`input[name='${unit}']`);
         if (input && !input.disabled) {
           input.value = String(qty);
           input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -2377,27 +4729,34 @@
         this.statusText = "Sem campos disponíveis";
         return;
       }
-      window.setTimeout(() => {
-        if (!this.running) return;
-        const submit = document.querySelector("input.btn-recruit[type='submit'], input[type='submit'][value]");
+      if (this.submitTimer !== null) window.clearTimeout(this.submitTimer);
+      this.submitTimer = window.setTimeout(() => {
+        this.submitTimer = null;
+        if (!this.running || CaptchaGuard.check()) return;
+        const submit = GameSelectors.getTrainSubmitBtn();
         if (submit) {
           submit.click();
           this.cycles++;
+          this.lastRunAt = Date.now();
           this.statusText = `Ciclo #${this.cycles} enviado`;
           ActivityLog.add(this.id, this.name, `Recrutamento submetido (${filled} tipos de unidade).`, "success");
         }
-      }, 900);
+      }, 850);
     }
     getRuntimeInfo() {
       const sec = this.running && this.nextRunAt > 0 ? Math.max(0, Math.round((this.nextRunAt - Date.now()) / 1e3)) : null;
       return {
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
-        countdownSec: sec
+        countdownSec: sec,
+        nextRunAt: this.running ? this.nextRunAt : null,
+        lastRunAt: this.lastRunAt,
+        canExecuteNow: true
       };
     }
     renderTab() {
       const cfg = this.getConfig();
+      const freePop = Math.max(0, GameData.popMax - GameData.pop);
       const unitFields = UNITS.map(([key, label]) => `
             <label class="th-field">
                 <span>${label}</span>
@@ -2406,14 +4765,18 @@
         `).join("");
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Configuração de Recrutamento por Lote</div>
+                <div class="th-panel-title">Configuração de Recrutamento (Pop. livre atual: ${freePop})</div>
                 <div class="th-form-grid">
                     <label class="th-field">
                         <span>Intervalo entre ciclos (segundos)</span>
                         <input class="th-input" type="number" min="15" max="3600" data-cfg="intervalSec" value="${cfg.intervalSec}">
                     </label>
+                    <label class="th-field">
+                        <span>Reservar população livre (parar abaixo de)</span>
+                        <input class="th-input" type="number" min="0" max="10000" data-cfg="reservePop" value="${cfg.reservePop}">
+                    </label>
                 </div>
-                <div class="th-form-grid th-grid-3">${unitFields}</div>
+                <div class="th-form-grid th-grid-3" style="margin-top:12px">${unitFields}</div>
                 <div class="th-btn-row">
                     <button class="th-btn th-btn-primary" type="button" data-tool-action="run-now">Recrutar agora</button>
                     <button class="th-btn th-btn-ghost" type="button" data-tool-action="clear-units">Zerar unidades</button>
@@ -2422,16 +4785,18 @@
         `;
     }
     onAction(action) {
-      if (action === "run-now") {
-        this.executeRecruit(this.getConfig());
-      } else if (action === "clear-units") {
-        const zeroed = Object.fromEntries(UNITS.map(([k]) => [k, 0]));
-        Store.setToolConfig(this.id, { units: zeroed });
+      if (action === "run-now") this.executeRecruit(this.getConfig());
+      else if (action === "clear-units") {
+        Store.setToolConfig(this.id, { units: Object.fromEntries(UNITS.map(([k]) => [k, 0])) });
       }
     }
     onChange(target) {
       if (target.dataset.cfg === "intervalSec") {
         Store.setToolConfig(this.id, { intervalSec: Math.max(15, Number(target.value) || 45) });
+        return;
+      }
+      if (target.dataset.cfg === "reservePop") {
+        Store.setToolConfig(this.id, { reservePop: Math.max(0, Number(target.value) || 0) });
         return;
       }
       const unit = target.dataset.unit;
@@ -2441,17 +4806,36 @@
       Store.setToolConfig(this.id, { units: cfg.units });
     }
   }
+  const OPTIMAL_WEIGHTS = [15, 6, 3, 2];
   const DEFAULTS$7 = {
+    strategy: "optimal",
     reserveSpear: 0,
     reserveSword: 0,
+    useAxe: false,
     useLight: false,
     preferredOption: 4,
     intervalSec: 120
   };
+  function splitUnitsOptimal(available, activeTierIndices) {
+    const map = /* @__PURE__ */ new Map();
+    if (available <= 0 || activeTierIndices.length === 0) return map;
+    const totalWeight = activeTierIndices.reduce((acc, idx) => acc + (OPTIMAL_WEIGHTS[idx] ?? 1), 0);
+    let remaining = available;
+    activeTierIndices.forEach((tierIdx, pos) => {
+      if (pos === activeTierIndices.length - 1) {
+        map.set(tierIdx, Math.max(0, remaining));
+      } else {
+        const share = Math.floor(available * (OPTIMAL_WEIGHTS[tierIdx] ?? 1) / totalWeight);
+        map.set(tierIdx, share);
+        remaining -= share;
+      }
+    });
+    return map;
+  }
   class ScavengeTool {
     id = "scavenge";
-    name = "Coleta Individual";
-    shortDesc = "Preenche e despacha buscas de coleta automaticamente respeitando reservas.";
+    name = "Coleta Ótima";
+    shortDesc = "Distribui tropas automaticamente pelos 4 níveis de coleta no rácio ideal (15:6:3:2).";
     category = "inicio";
     screenLabel = "Praça > Coleta";
     targetScreen = { screen: "place", mode: "scavenge" };
@@ -2459,6 +4843,8 @@
     icon = ICONS.compass;
     running = false;
     nextCheckAt = 0;
+    lastRunAt = null;
+    timers = [];
     dispatches = 0;
     statusText = "Pronto";
     getConfig() {
@@ -2475,49 +4861,86 @@
     onDisable() {
       this.running = false;
       this.nextCheckAt = 0;
-      this.statusText = "Parado";
+      this.timers.forEach((t) => window.clearTimeout(t));
+      this.timers = [];
+      this.statusText = "Desligado";
     }
     onTick(now) {
       if (!this.running || now < this.nextCheckAt) return;
-      const cfg = this.getConfig();
-      this.tryDispatch(cfg);
-      this.nextCheckAt = now + Math.max(30, Number(cfg.intervalSec) || 120) * 1e3;
+      this.tryDispatch(this.getConfig());
+      this.nextCheckAt = now + Math.max(30, Number(this.getConfig().intervalSec) || 120) * 1e3;
+    }
+    executeNow() {
+      this.tryDispatch(this.getConfig());
+    }
+    readFreeUnit(name, reserve) {
+      const availEl = document.querySelector(`a.units-entry-all[data-unit='${name}']`);
+      if (!availEl) return 0;
+      const total = parseInt(availEl.textContent?.replace(/\D/g, "") ?? "0", 10);
+      return Math.max(0, total - reserve);
+    }
+    setUnitInput(name, qty) {
+      const input = document.querySelector(`input.unitsInput[name='${name}']`);
+      if (!input) return;
+      input.value = qty > 0 ? String(qty) : "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
     }
     tryDispatch(cfg) {
-      const sendBtns = Array.from(document.querySelectorAll(".free_send_button:not(.btn-disabled)"));
-      if (sendBtns.length === 0) {
-        this.statusText = "Nenhuma coleta livre";
+      if (CaptchaGuard.check()) return;
+      const optionContainers = Array.from(document.querySelectorAll(".scavenge-option"));
+      const freeButtons = optionContainers.map((el, idx) => ({ idx, btn: el.querySelector(".free_send_button:not(.btn-disabled)") })).filter((x) => Boolean(x.btn));
+      if (freeButtons.length === 0) {
+        this.statusText = "Todas as coletas em curso";
         return;
       }
-      const fillUnit = (name, reserve) => {
-        const availEl = document.querySelector(`a.units-entry-all[data-unit='${name}']`);
-        const input = document.querySelector(`input.unitsInput[name='${name}']`);
-        if (!availEl || !input) return 0;
-        const total = parseInt(availEl.textContent?.replace(/\D/g, "") ?? "0", 10);
-        const send = Math.max(0, total - reserve);
-        if (send > 0) {
-          input.value = String(send);
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-          input.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        return send;
+      const avail = {
+        spear: this.readFreeUnit("spear", Number(cfg.reserveSpear) || 0),
+        sword: this.readFreeUnit("sword", Number(cfg.reserveSword) || 0),
+        axe: cfg.useAxe ? this.readFreeUnit("axe", 0) : 0,
+        light: cfg.useLight ? this.readFreeUnit("light", 0) : 0
       };
-      let totalFilled = 0;
-      totalFilled += fillUnit("spear", Number(cfg.reserveSpear) || 0);
-      totalFilled += fillUnit("sword", Number(cfg.reserveSword) || 0);
-      if (cfg.useLight) totalFilled += fillUnit("light", 0);
-      if (totalFilled <= 0) {
+      if (avail.spear + avail.sword + avail.axe + avail.light <= 0) {
         this.statusText = "Sem tropas livres para coleta";
         return;
       }
-      const idx = Math.min(sendBtns.length - 1, Math.max(0, (Number(cfg.preferredOption) || 4) - 1));
-      const targetBtn = sendBtns[idx] ?? sendBtns[sendBtns.length - 1];
-      window.setTimeout(() => {
-        targetBtn.click();
-        this.dispatches++;
-        this.statusText = `Coleta #${this.dispatches} enviada`;
-        ActivityLog.add(this.id, this.name, `Coleta enviada com ${totalFilled} tropas.`, "success");
-      }, 700);
+      if (cfg.strategy === "single") {
+        const target = freeButtons.find((b) => b.idx + 1 === cfg.preferredOption) ?? freeButtons[freeButtons.length - 1];
+        this.setUnitInput("spear", avail.spear);
+        this.setUnitInput("sword", avail.sword);
+        this.setUnitInput("axe", avail.axe);
+        this.setUnitInput("light", avail.light);
+        const tid = window.setTimeout(() => {
+          if (CaptchaGuard.check()) return;
+          target.btn.click();
+          this.dispatches++;
+          this.lastRunAt = Date.now();
+          this.statusText = `Coleta #${target.idx + 1} enviada`;
+          ActivityLog.add(this.id, this.name, `Coleta nível ${target.idx + 1} despachada.`, "success");
+        }, 600);
+        this.timers.push(tid);
+        return;
+      }
+      const indices = freeButtons.map((b) => b.idx);
+      const splitSpear = splitUnitsOptimal(avail.spear, indices);
+      const splitSword = splitUnitsOptimal(avail.sword, indices);
+      const splitAxe = splitUnitsOptimal(avail.axe, indices);
+      const splitLight = splitUnitsOptimal(avail.light, indices);
+      freeButtons.forEach((slot, step) => {
+        const tid = window.setTimeout(() => {
+          if (CaptchaGuard.check()) return;
+          this.setUnitInput("spear", splitSpear.get(slot.idx) ?? 0);
+          this.setUnitInput("sword", splitSword.get(slot.idx) ?? 0);
+          this.setUnitInput("axe", splitAxe.get(slot.idx) ?? 0);
+          this.setUnitInput("light", splitLight.get(slot.idx) ?? 0);
+          slot.btn.click();
+          this.dispatches++;
+          this.lastRunAt = Date.now();
+          this.statusText = `Ótimo: coleta ${slot.idx + 1} enviada`;
+          ActivityLog.add(this.id, this.name, `Coleta ótima nível ${slot.idx + 1} enviada.`, "success");
+        }, step * 950 + 350);
+        this.timers.push(tid);
+      });
     }
     getRuntimeInfo() {
       const sec = this.running && this.nextCheckAt > 0 ? Math.max(0, Math.round((this.nextCheckAt - Date.now()) / 1e3)) : null;
@@ -2525,22 +4948,23 @@
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         badge: this.dispatches > 0 ? this.dispatches : void 0,
-        countdownSec: sec
+        countdownSec: sec,
+        nextRunAt: this.running ? this.nextCheckAt : null,
+        lastRunAt: this.lastRunAt,
+        canExecuteNow: true
       };
     }
     renderTab() {
       const cfg = this.getConfig();
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Configuração da Coleta</div>
+                <div class="th-panel-title">Configuração de Coleta</div>
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Nível preferencial (1 a 4)</span>
-                        <select class="th-input" data-cfg="preferredOption">
-                            <option value="1" ${cfg.preferredOption === 1 ? "selected" : ""}>1 — Pequena Coleta</option>
-                            <option value="2" ${cfg.preferredOption === 2 ? "selected" : ""}>2 — Média Coleta</option>
-                            <option value="3" ${cfg.preferredOption === 3 ? "selected" : ""}>3 — Grande Coleta</option>
-                            <option value="4" ${cfg.preferredOption === 4 ? "selected" : ""}>4 — Extrema Coleta (máx. disponível)</option>
+                        <span>Estratégia</span>
+                        <select class="th-input" data-cfg="strategy">
+                            <option value="optimal" ${cfg.strategy === "optimal" ? "selected" : ""}>Matemática Ótima (divide pelos 4 níveis — 15:6:3:2)</option>
+                            <option value="single" ${cfg.strategy === "single" ? "selected" : ""}>Nível único preferencial</option>
                         </select>
                     </label>
                     <label class="th-field">
@@ -2558,8 +4982,12 @@
                 </div>
                 <div class="th-check-row">
                     <label class="th-check">
+                        <input type="checkbox" data-cfg="useAxe" ${cfg.useAxe ? "checked" : ""}>
+                        <span>Incluir Bárbaros</span>
+                    </label>
+                    <label class="th-check">
                         <input type="checkbox" data-cfg="useLight" ${cfg.useLight ? "checked" : ""}>
-                        <span>Incluir Cavalaria Leve na coleta</span>
+                        <span>Incluir Cavalaria Leve</span>
                     </label>
                 </div>
                 <div class="th-btn-row">
@@ -2569,133 +4997,288 @@
         `;
     }
     onAction(action) {
-      if (action === "dispatch-now") {
-        this.tryDispatch(this.getConfig());
-      }
+      if (action === "dispatch-now") this.tryDispatch(this.getConfig());
     }
     onChange(target) {
       const key = target.dataset.cfg;
       if (!key) return;
-      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : Number(target.value);
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
   const DEFAULT_TAGS = [
-    { short: "FA", label: "[Fake]", bg: "#ec4899", fg: "#ffffff" },
-    { short: "D", label: "[Desviar]", bg: "#f97316", fg: "#ffffff" },
-    { short: "D!", label: "[Desviado]", bg: "#ea580c", fg: "#ffffff" },
-    { short: "S", label: "[Snipar]", bg: "#3b82f6", fg: "#ffffff" },
-    { short: "S!", label: "[Snipado]", bg: "#06b6d4", fg: "#ffffff" },
-    { short: "SC", label: "[Snipe Cancel]", bg: "#ef4444", fg: "#ffffff" },
-    { short: "M", label: "[Morto]", bg: "#10b981", fg: "#ffffff" },
-    { short: "R", label: "[Reconquistar]", bg: "#64748b", fg: "#ffffff" },
-    { short: "RF", label: "[Reforçar]", bg: "#1e293b", fg: "#f8fafc" },
-    { short: "PV", label: "[Possível Full]", bg: "#1d4ed8", fg: "#ffffff" },
-    { short: "✓", label: " | ✓", bg: "#22c55e", fg: "#052e16", append: true }
+    { short: "NOB", label: "[NOBRE]", bg: "#dc2626", fg: "#ffffff", threat: "noble" },
+    { short: "ARI", label: "[ARÍETE/FULL]", bg: "#ea580c", fg: "#ffffff", threat: "ram" },
+    { short: "FA", label: "[FAKE]", bg: "#2563eb", fg: "#ffffff", threat: "fast" },
+    { short: "D", label: "[Desviar]", bg: "#f59e0b", fg: "#0b0f17", threat: "infantry" },
+    { short: "D!", label: "[Desviado]", bg: "#16a34a", fg: "#ffffff", threat: "safe" },
+    { short: "S", label: "[Snipar]", bg: "#0284c7", fg: "#ffffff", threat: "noble" },
+    { short: "S!", label: "[Snipado]", bg: "#10b981", fg: "#ffffff", threat: "safe" },
+    { short: "SC", label: "[Snipe Cancel]", bg: "#9333ea", fg: "#ffffff", threat: "noble" },
+    { short: "M", label: "[Morto]", bg: "#22c55e", fg: "#052e16", threat: "safe" },
+    { short: "✓", label: " | ✓", bg: "#15803d", fg: "#ffffff", threat: "safe", append: true }
   ];
   const DEFAULTS$6 = {
     fontSize: 10,
+    autoTagUntagged: false,
+    preserveOriginalText: false,
     tags: DEFAULT_TAGS
   };
-  class AttackTaggerTool {
-    id = "attack-tagger";
-    name = "Etiquetador & Cores";
-    shortDesc = "Botões rápidos coloridos para renomear ataques recebidos com 1 clique.";
+  function classifyUnitThreat(unit) {
+    if (unit === "snob") return { threat: "noble", label: "[NOBRE]", color: "#ef4444" };
+    if (unit === "ram" || unit === "catapult") return { threat: "ram", label: "[ARÍETE]", color: "#f97316" };
+    if (unit === "sword" || unit === "axe") return { threat: "infantry", label: `[${UNIT_SPECS[unit].short.toUpperCase()}]`, color: "#eab308" };
+    return { threat: "fast", label: `[${UNIT_SPECS[unit].short.toUpperCase()}/FAKE]`, color: "#3b82f6" };
+  }
+  function estimateSlowestUnit(distanceFields, remainingSec) {
+    if (!Number.isFinite(distanceFields) || distanceFields <= 0 || remainingSec <= 0) {
+      return "ram";
+    }
+    for (const unit of INCOMING_SPEED_ORDER) {
+      const totalTravel = WorldConfig.travelSeconds(unit, distanceFields);
+      if (remainingSec <= totalTravel + 30) {
+        return unit;
+      }
+    }
+    return "snob";
+  }
+  function parseHmsToSec(text) {
+    const m = text.trim().match(/(\d+):(\d{2}):(\d{2})/);
+    if (!m) return 0;
+    return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  }
+  class AttackRenamerTool {
+    id = "attack-renamer";
+    name = "Renomeador de Ataques";
+    shortDesc = "Identifica unidade mais lenta, aplica tags com cores por ameaça e renomeia em massa.";
+    infoBanner = "Calcula automaticamente a unidade mais lenta (Nobre, Aríete, Espada, Bárbaro, CL, Batedor) pela distância e tempo restante, destacando ameaças por cor em Ataques a Chegar.";
     category = "defesa";
-    screenLabel = "Ataques chegando / Visão geral";
+    screenLabel = "Ataques chegando";
     targetScreen = { screen: "overview_villages", mode: "incomings" };
     accent = "#3b82f6";
     icon = ICONS.tag;
     running = false;
-    injectedCount = 0;
+    detected = [];
+    threatFilter = "all";
+    lastRunAt = null;
+    lastRenamedCount = 0;
     getConfig() {
       const cfg = Store.getToolConfig(this.id, DEFAULTS$6);
       return {
-        fontSize: Number(cfg.fontSize) || 10,
+        ...DEFAULTS$6,
+        ...cfg,
         tags: Array.isArray(cfg.tags) && cfg.tags.length > 0 ? cfg.tags : DEFAULT_TAGS
       };
     }
     matchesScreen(screen, mode) {
       return screen === "overview_villages" && mode === "incomings" || screen === "overview" || screen === "info_village" || screen === "place";
     }
+    getSubTabs() {
+      return [
+        { id: "ataques", label: "Ataques", icon: ICONS.shield, badge: this.detected.length || void 0 },
+        { id: "etiquetas", label: "Etiquetas & Cores", icon: ICONS.tag }
+      ];
+    }
     onEnable() {
       this.running = true;
-      this.injectButtons();
+      this.scanAndInject();
     }
     onDisable() {
       this.running = false;
-      document.querySelectorAll(".th-tagger-bar").forEach((el) => el.remove());
-      this.injectedCount = 0;
+      document.querySelectorAll(".th-tagger-bar, .th-threat-chip").forEach((el) => el.remove());
     }
     onTick() {
       if (!this.running) return;
-      this.injectButtons();
+      this.scanAndInject();
     }
-    injectButtons() {
+    async executeNow() {
+      await this.bulkRenameUntagged();
+    }
+    scanAndInject() {
       const cfg = this.getConfig();
-      const rows = document.querySelectorAll(
-        "#incomings_table tr.nowrap, #commands_incomings .command-row"
-      );
-      let count = 0;
+      const rows = GameSelectors.getIncomingRows();
+      const nextDetected = [];
       rows.forEach((row) => {
+        const cells = Array.from(row.querySelectorAll("td"));
+        const labelEl = row.querySelector(".quickedit-label");
+        const currentLabel = labelEl?.textContent?.trim() ?? "Ataque";
+        const id = row.getAttribute("data-command-id") || row.querySelector("input[id^='select_']")?.id.replace("select_", "") || "";
+        const coords = cells.map((c) => c.textContent?.match(/\b\d{3}\|\d{3}\b/)?.[0] ?? null).filter((c) => Boolean(c));
+        const targetCoord = coords[0] ?? "";
+        const originCoord = coords[1] ?? "";
+        const remainingCell = cells.find((c) => /\d+:\d{2}:\d{2}/.test(c.textContent ?? "") && !c.textContent?.includes("às"));
+        const remainingSec = remainingCell ? parseHmsToSec(remainingCell.textContent ?? "") : 0;
+        const distance = originCoord && targetCoord ? calcDistance(originCoord, targetCoord) : 0;
+        const guessedUnit = estimateSlowestUnit(distance, remainingSec);
+        const info = classifyUnitThreat(guessedUnit);
+        const isSafe = /desviado|snipado|morto|✓/i.test(currentLabel);
+        const threat = isSafe ? "safe" : info.threat;
+        const suggestedTag = `${info.label} ${originCoord ? `(${originCoord})` : ""}`.trim();
+        if (id) {
+          nextDetected.push({
+            id,
+            currentLabel,
+            originCoord,
+            targetCoord,
+            remainingSec,
+            distance,
+            guessedUnit,
+            threat,
+            suggestedTag
+          });
+        }
         const container = row.querySelector(".quickedit-content");
         if (!container) return;
-        if (container.querySelector(".th-tagger-bar")) {
-          count++;
-          return;
-        }
-        const bar = document.createElement("span");
-        bar.className = "th-tagger-bar";
-        bar.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:8px;vertical-align:middle;";
-        cfg.tags.forEach((tag) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.textContent = tag.short;
-          btn.title = tag.label;
-          btn.style.cssText = `
-                    border:none;border-radius:4px;padding:2px 5px;cursor:pointer;
-                    font-weight:700;line-height:1.2;font-size:${cfg.fontSize}px;
-                    background:${tag.bg};color:${tag.fg};
+        row.style.borderLeft = `3px solid ${isSafe ? "#22c55e" : info.color}`;
+        if (!container.querySelector(".th-threat-chip") && distance > 0) {
+          const chip = document.createElement("span");
+          chip.className = "th-threat-chip";
+          chip.textContent = info.label;
+          chip.style.cssText = `
+                    display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;
+                    font-size:10px;font-weight:700;background:${isSafe ? "#16a34a" : info.color};color:#fff;
                 `;
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const renameBtn = row.querySelector(".rename-icon");
-            renameBtn?.click();
-            const input = row.querySelector("input[type='text']");
-            const saveBtn = row.querySelector("input[type='button']");
-            if (input && saveBtn) {
-              const base = tag.append ? input.value.trim() : input.value.trim().split(" ")[0];
-              input.value = tag.append ? `${base}${tag.label}` : `${base} ${tag.label}`;
-              saveBtn.click();
-              ActivityLog.add(this.id, this.name, `Ataque etiquetado como ${tag.label}.`, "info");
-            }
+          container.appendChild(chip);
+        }
+        if (!container.querySelector(".th-tagger-bar")) {
+          const bar = document.createElement("span");
+          bar.className = "th-tagger-bar";
+          bar.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:8px;vertical-align:middle;";
+          cfg.tags.forEach((tag) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = tag.short;
+            btn.title = tag.label;
+            btn.style.cssText = `
+                        border:none;border-radius:4px;padding:2px 5px;cursor:pointer;
+                        font-weight:700;line-height:1.2;font-size:${cfg.fontSize}px;
+                        background:${tag.bg};color:${tag.fg};
+                    `;
+            btn.addEventListener("click", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              void this.applyRenameToRow(row, tag.label, Boolean(tag.append));
+            });
+            bar.appendChild(btn);
           });
-          bar.appendChild(btn);
-        });
-        container.appendChild(bar);
-        count++;
+          container.appendChild(bar);
+        }
       });
-      this.injectedCount = count;
+      this.detected = nextDetected;
+    }
+    /** Renomeia de forma assíncrona aguardando o input QuickEdit montar no DOM (corrige bug síncrono da v2) */
+    async applyRenameToRow(row, tagText, append) {
+      const renameBtn = row.querySelector(".rename-icon");
+      if (!renameBtn) return false;
+      renameBtn.click();
+      const input = await new Promise((resolve) => {
+        let tries = 0;
+        const poll = () => {
+          const el = row.querySelector(".quickedit-edit input[type='text'], input[type='text']");
+          if (el) return resolve(el);
+          if (++tries >= 10) return resolve(null);
+          window.setTimeout(poll, 35);
+        };
+        poll();
+      });
+      const saveBtn = row.querySelector(".quickedit-edit input[type='button'], input[type='button']");
+      if (!input || !saveBtn) return false;
+      const cfg = this.getConfig();
+      const prev = input.value.trim();
+      if (append) {
+        input.value = prev.includes(tagText.trim()) ? prev : `${prev}${tagText}`;
+      } else if (cfg.preserveOriginalText && prev && prev !== "Ataque" && prev !== "Attack") {
+        input.value = `${tagText} ${prev}`;
+      } else {
+        input.value = tagText;
+      }
+      saveBtn.click();
+      ActivityLog.add(this.id, this.name, `Ataque renomeado para ${input.value}.`, "info");
+      return true;
+    }
+    async bulkRenameUntagged() {
+      const rows = GameSelectors.getIncomingRows();
+      let renamed = 0;
+      for (const row of rows) {
+        const label = row.querySelector(".quickedit-label")?.textContent?.trim() ?? "";
+        if (label && label !== "Ataque" && label !== "Attack") continue;
+        const id = row.getAttribute("data-command-id") || row.querySelector("input[id^='select_']")?.id.replace("select_", "");
+        const meta = this.detected.find((d) => d.id === id);
+        if (!meta) continue;
+        const ok = await RequestQueue.enqueue(
+          `Renomear ${meta.id}`,
+          () => this.applyRenameToRow(row, meta.suggestedTag, false)
+        );
+        if (ok) renamed++;
+      }
+      this.lastRunAt = Date.now();
+      this.lastRenamedCount = renamed;
+      EventBus.emit("toast:show", {
+        message: renamed > 0 ? `${renamed} ataque(s) etiquetado(s) em massa!` : "Nenhum ataque por etiquetar nesta tela.",
+        level: renamed > 0 ? "success" : "info"
+      });
     }
     getRuntimeInfo() {
+      const nobles = this.detected.filter((d) => d.threat === "noble").length;
       return {
         running: this.running,
-        statusText: this.running ? `${this.injectedCount} linhas etiquetáveis` : "Desligado",
-        badge: this.injectedCount > 0 ? this.injectedCount : void 0
+        statusText: this.running ? `${this.detected.length} ataque(s) · ${nobles} nobre(s)` : "Desligado",
+        badge: this.detected.length || void 0,
+        lastRunAt: this.lastRunAt,
+        lastSummary: this.lastRunAt ? `${this.lastRenamedCount} renomeados em massa` : void 0,
+        alert: nobles > 0,
+        canExecuteNow: true
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "ataques") {
+      if (activeSubTab === "etiquetas") return this.renderTagsTab();
+      const filtered = this.threatFilter === "all" ? this.detected : this.detected.filter((d) => d.threat === this.threatFilter);
+      const rowsHtml = filtered.map((d) => {
+        const c = classifyUnitThreat(d.guessedUnit);
+        return `
+                <tr>
+                    <td><strong>${escapeHtml(d.currentLabel)}</strong></td>
+                    <td>${escapeHtml(d.originCoord || "—")} → ${escapeHtml(d.targetCoord || "—")}</td>
+                    <td class="th-num">${d.distance ? d.distance.toFixed(1) : "—"}</td>
+                    <td><span class="th-badge" style="background:${d.threat === "safe" ? "#16a34a" : c.color};color:#fff">${escapeHtml(UNIT_SPECS[d.guessedUnit].name)}</span></td>
+                    <td><code>${escapeHtml(d.suggestedTag)}</code></td>
+                </tr>
+            `;
+      }).join("");
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Filtro de Ameaça & Edição em Massa</div>
+                <div class="th-chips" style="margin-bottom:12px">
+                    ${["all", "noble", "ram", "infantry", "fast", "safe"].map((f) => `
+                        <button type="button" class="th-chip ${this.threatFilter === f ? "is-active" : ""}"
+                            data-tool-action="filter-threat" data-threat="${f}">
+                            ${{ all: "Todos", noble: "Nobre", ram: "Aríete/Full", infantry: "Infantaria", fast: "Fake/Rápido", safe: "Verificados" }[f]}
+                        </button>
+                    `).join("")}
+                </div>
+                <div class="th-btn-row" style="margin-top:0;margin-bottom:12px">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="bulk-rename">Renomear não etiquetados em massa</button>
+                </div>
+                ${filtered.length === 0 ? `<p class="th-muted">Abre <strong>Visão Geral &gt; Ataques a Chegar</strong> para analisar e etiquetar comandos.</p>` : `<div class="th-table-wrap">
+                        <table class="th-table">
+                            <thead><tr><th>Atual</th><th>Rota</th><th class="th-num">Campos</th><th>Unidade provável</th><th>Etiqueta sugerida</th></tr></thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                       </div>`}
+            </div>
+        `;
+    }
+    renderTagsTab() {
       const cfg = this.getConfig();
       const chips = cfg.tags.map((tag, i) => `
             <span class="th-tag-preview" style="background:${escapeHtml(tag.bg)};color:${escapeHtml(tag.fg)}">
                 <strong>${escapeHtml(tag.short)}</strong> ${escapeHtml(tag.label)}
-                <button type="button" class="th-tag-del" data-tool-action="remove-tag" data-index="${i}" title="Remover">×</button>
+                <button type="button" class="th-tag-del" data-tool-action="remove-tag" data-index="${i}">×</button>
             </span>
         `).join("");
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Etiquetas Ativas (${cfg.tags.length})</div>
+                <div class="th-panel-title">Etiquetas Rápidas (${cfg.tags.length})</div>
                 <div class="th-tag-list">${chips}</div>
                 <div class="th-form-grid" style="margin-top:14px">
                     <label class="th-field">
@@ -2703,223 +5286,357 @@
                         <input class="th-input" type="number" min="8" max="14" data-cfg="fontSize" value="${cfg.fontSize}">
                     </label>
                 </div>
+                <div class="th-check-row">
+                    <label class="th-check">
+                        <input type="checkbox" data-cfg="preserveOriginalText" ${cfg.preserveOriginalText ? "checked" : ""}>
+                        <span>Preservar texto anterior ao aplicar nova etiqueta</span>
+                    </label>
+                </div>
             </div>
 
             <div class="th-panel">
-                <div class="th-panel-title">Adicionar Nova Etiqueta</div>
+                <div class="th-panel-title">Criar Nova Etiqueta</div>
                 <div class="th-form-grid th-grid-3">
                     <label class="th-field">
-                        <span>Sigla (ex: NT)</span>
+                        <span>Sigla</span>
                         <input class="th-input" type="text" maxlength="6" data-new-tag-short placeholder="NT">
                     </label>
                     <label class="th-field">
-                        <span>Texto (ex: [Nobre Train])</span>
-                        <input class="th-input" type="text" maxlength="30" data-new-tag-label placeholder="[Nobre Train]">
+                        <span>Texto da etiqueta</span>
+                        <input class="th-input" type="text" maxlength="32" data-new-tag-label placeholder="[Noble Train]">
                     </label>
                     <label class="th-field">
                         <span>Cor</span>
-                        <input class="th-input" type="color" data-new-tag-color value="#8b5cf6">
+                        <input class="th-input" type="color" data-new-tag-color value="#ef4444">
                     </label>
                 </div>
                 <div class="th-btn-row">
-                    <button class="th-btn th-btn-primary" type="button" data-tool-action="add-tag">Adicionar etiqueta</button>
-                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="reset-tags">Repor predefinições</button>
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="add-tag">Adicionar</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="reset-tags">Repor predefinições</button>
                 </div>
             </div>
         `;
     }
-    onAction(action, target, container) {
+    async onAction(action, target, container) {
       const cfg = this.getConfig();
-      if (action === "remove-tag") {
+      if (action === "filter-threat") {
+        this.threatFilter = target.dataset.threat ?? "all";
+      } else if (action === "bulk-rename") {
+        await this.bulkRenameUntagged();
+      } else if (action === "remove-tag") {
         const idx = Number(target.dataset.index);
         if (!Number.isInteger(idx)) return;
-        const next = cfg.tags.filter((_, i) => i !== idx);
-        Store.setToolConfig(this.id, { tags: next });
+        Store.setToolConfig(this.id, { tags: cfg.tags.filter((_, i) => i !== idx) });
       } else if (action === "add-tag") {
         const short = container.querySelector("[data-new-tag-short]")?.value.trim() ?? "";
         const label = container.querySelector("[data-new-tag-label]")?.value.trim() ?? "";
-        const bg = container.querySelector("[data-new-tag-color]")?.value ?? "#8b5cf6";
+        const bg = container.querySelector("[data-new-tag-color]")?.value ?? "#ef4444";
         if (!short || !label) return;
-        const next = [...cfg.tags, { short, label, bg, fg: "#ffffff" }];
-        Store.setToolConfig(this.id, { tags: next });
-        ActivityLog.add(this.id, this.name, `Etiqueta ${label} adicionada.`, "success");
+        Store.setToolConfig(this.id, {
+          tags: [...cfg.tags, { short, label, bg, fg: "#ffffff", threat: "noble" }]
+        });
       } else if (action === "reset-tags") {
         Store.setToolConfig(this.id, { tags: DEFAULT_TAGS });
       }
       if (this.running) {
         document.querySelectorAll(".th-tagger-bar").forEach((el) => el.remove());
-        this.injectButtons();
+        this.scanAndInject();
       }
     }
     onChange(target) {
-      if (target.dataset.cfg === "fontSize") {
-        Store.setToolConfig(this.id, { fontSize: Math.min(14, Math.max(8, Number(target.value) || 10)) });
-      }
+      const key = target.dataset.cfg;
+      if (!key) return;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : Number(target.value) || 10;
+      Store.setToolConfig(this.id, { [key]: val });
     }
   }
   const DEFAULTS$5 = {
+    mode: "cancel-snipe",
     targetTime: "12:00:00",
     targetMs: 500,
-    cancelWindowMin: 10,
-    offsetMs: 0
+    roundTripMin: 10,
+    offsetMs: 0,
+    autoCancelAfterSend: false
   };
-  function pad2(n) {
-    return String(Math.floor(Math.abs(n))).padStart(2, "0");
+  function computeCancelSnipePlan(targetHms, targetMs, roundTripMin, offsetMs, maxCancelWindowMin, nowMs = ServerClock.now()) {
+    const targetTs = ServerClock.resolveTargetTimestamp(targetHms, targetMs, 0, nowMs);
+    if (targetTs === null) return null;
+    const halfMs = Math.max(1, Math.floor(roundTripMin * 6e4 / 2));
+    const totalMs = halfMs * 2;
+    const cancelTs = targetTs - halfMs + Math.round(offsetMs);
+    const sendTs = targetTs - totalMs + Math.round(offsetMs);
+    const maxAllowedTotalMin = maxCancelWindowMin * 2;
+    let warning;
+    if (roundTripMin > maxAllowedTotalMin) {
+      warning = `O tempo ida+volta (${roundTripMin}m) excede o dobro da janela de cancelamento do mundo (${maxCancelWindowMin}m).`;
+    } else if (sendTs <= nowMs) {
+      warning = "A hora de envio já passou! Reduz os minutos ida+volta (ex.: 8m, 6m, 4m, 2m).";
+    }
+    return {
+      targetTs,
+      sendTs,
+      cancelTs,
+      sendFormatted: ServerClock.formatMs(sendTs),
+      cancelFormatted: ServerClock.formatMs(cancelTs),
+      valid: !warning,
+      warning
+    };
   }
-  function pad3(n) {
-    return String(Math.floor(Math.abs(n))).padStart(3, "0");
-  }
-  function msToClock(ms) {
-    const norm = (ms % 864e5 + 864e5) % 864e5;
-    const h = Math.floor(norm / 36e5);
-    const m = Math.floor(norm % 36e5 / 6e4);
-    const s = Math.floor(norm % 6e4 / 1e3);
-    const rem = norm % 1e3;
-    return `${pad2(h)}:${pad2(m)}:${pad2(s)}.${pad3(rem)}`;
-  }
-  function parseClockToMs(clock, ms) {
-    const parts = clock.trim().split(":").map(Number);
-    if (parts.length !== 3 || parts.some((p) => !Number.isFinite(p))) return null;
-    const [h, m, s] = parts;
-    return (h * 3600 + m * 60 + s) * 1e3 + Math.max(0, Math.min(999, ms));
-  }
-  class SnipeCancelTool {
-    id = "snipe-cancel";
-    name = "Snipe por Cancelamento";
-    shortDesc = "Calcula hora exata de envio e cancelamento ao milissegundo na Praça de Reunião.";
+  class CancelSnipeTool {
+    id = "cancel-snipe";
+    name = "Cancel-Snipe & Anti-Snipe";
+    shortDesc = "Calcula e executa envio + cancelamento ao milissegundo com compensação de ping.";
+    infoBanner = "Usa o relógio sincronizado com o servidor do jogo ao milissegundo. Suporta compensação de latência negativa (recuando para o segundo anterior corretamente), teste de sincronização e cancelamento assistido ou automático.";
     category = "defesa";
     screenLabel = "Praça de Reunião";
     targetScreen = { screen: "place" };
     accent = "#0ea5e9";
     icon = ICONS.scissors;
-    armed = false;
-    timerId = null;
-    sendTargetClock = "";
-    statusText = "Pronto";
+    armedPhase = "idle";
+    cancelTimerFn = null;
+    armedTargetTs = null;
+    statusText = "Em espera";
+    syncTestResult = "";
     getConfig() {
       return Store.getToolConfig(this.id, DEFAULTS$5);
     }
     matchesScreen(screen) {
       return screen === "place";
     }
+    getSubTabs() {
+      return [
+        { id: "calc", label: "Calculadora & Disparo", icon: ICONS.scissors },
+        { id: "sync", label: "Calibração & Teste", icon: ICONS.clock }
+      ];
+    }
     onDisable() {
       this.disarm();
     }
     disarm() {
-      this.armed = false;
-      if (this.timerId !== null) {
-        window.clearInterval(this.timerId);
-        this.timerId = null;
-      }
+      this.cancelTimerFn?.();
+      this.cancelTimerFn = null;
+      this.armedPhase = "idle";
+      this.armedTargetTs = null;
       this.statusText = "Desarmado";
       ToolEngine.notifyUpdate();
     }
     armSend() {
-      const confirmBtn = document.getElementById("troop_confirm_submit");
-      if (!confirmBtn) {
-        this.statusText = "Abre a página de confirmação (Enviar ataque/apoio) primeiro.";
-        ActivityLog.add(this.id, this.name, this.statusText, "warn");
+      const submitBtn = GameSelectors.getConfirmSubmitBtn();
+      if (!submitBtn) {
+        this.statusText = "Abre a página de confirmação da Praça de Reunião primeiro.";
+        EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
         return;
       }
       const cfg = this.getConfig();
-      const calc = this.compute(cfg);
-      if (!calc) return;
+      const plan = computeCancelSnipePlan(
+        cfg.targetTime,
+        cfg.targetMs,
+        cfg.roundTripMin,
+        cfg.offsetMs,
+        WorldConfig.get().cancelWindowMin
+      );
+      if (!plan || !plan.valid) {
+        this.statusText = plan?.warning ?? "Hora alvo inválida (usa HH:MM:SS).";
+        EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
+        return;
+      }
       this.disarm();
-      this.armed = true;
-      this.sendTargetClock = calc.sendStr.slice(0, 8);
-      const targetDelay = Math.max(0, calc.sendMs % 1e3 + Number(cfg.offsetMs || 0));
-      this.statusText = `Armado para enviar às ${calc.sendStr}`;
-      ActivityLog.add(this.id, this.name, `Snipe Cancel armado: enviar às ${calc.sendStr}, cancelar às ${calc.cancelStr}.`, "success");
-      this.timerId = window.setInterval(() => {
-        const serverTime = document.getElementById("serverTime")?.textContent?.trim();
-        if (!serverTime) return;
-        if (serverTime === this.sendTargetClock) {
-          if (this.timerId !== null) window.clearInterval(this.timerId);
-          this.timerId = null;
-          window.setTimeout(() => {
-            document.getElementById("troop_confirm_submit")?.click();
-            this.armed = false;
-            this.statusText = `Enviado! Cancelar às ${calc.cancelStr}`;
-            ActivityLog.add(this.id, this.name, `Comando enviado! Lembra-te de cancelar às ${calc.cancelStr}.`, "success");
-            ToolEngine.notifyUpdate();
-          }, targetDelay);
-        }
-      }, 10);
+      this.armedPhase = "send";
+      this.armedTargetTs = plan.sendTs;
+      this.statusText = `Armado para ENVIAR às ${plan.sendFormatted}`;
+      ActivityLog.add(this.id, this.name, `Envio armado: ${plan.sendFormatted} | Cancelar: ${plan.cancelFormatted}.`, "success");
+      sessionStorage.setItem("th_pending_cancel_ts", String(plan.cancelTs));
+      this.cancelTimerFn = ServerClock.scheduleAt(plan.sendTs, () => {
+        GameSelectors.getConfirmSubmitBtn()?.click();
+        this.armedPhase = "idle";
+        this.armedTargetTs = null;
+        this.statusText = `Enviado! Cancelar às ${plan.cancelFormatted}`;
+        ActivityLog.add(this.id, this.name, `Comando enviado! Cancelar às ${plan.cancelFormatted}.`, "success");
+        ToolEngine.notifyUpdate();
+      });
       ToolEngine.notifyUpdate();
     }
-    compute(cfg) {
-      const attackMs = parseClockToMs(cfg.targetTime, Number(cfg.targetMs) || 0);
-      if (attackMs === null) return null;
-      const halfWindowMs = Math.max(1, Number(cfg.cancelWindowMin) || 10) * 60 * 1e3;
-      const cancelMs = attackMs - Math.floor(halfWindowMs / 2);
-      const sendMs = attackMs - halfWindowMs;
-      return {
-        sendMs,
-        cancelMs,
-        sendStr: msToClock(sendMs),
-        cancelStr: msToClock(cancelMs)
-      };
+    armCancelCommand() {
+      const cancelLink = document.querySelector("#commands_outgoings a.command-cancel, a.command-cancel");
+      if (!cancelLink) {
+        this.statusText = "Nenhum botão de cancelar comando visível na Praça de Reunião.";
+        EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
+        return;
+      }
+      const storedTs = Number(sessionStorage.getItem("th_pending_cancel_ts"));
+      const cfg = this.getConfig();
+      const plan = computeCancelSnipePlan(
+        cfg.targetTime,
+        cfg.targetMs,
+        cfg.roundTripMin,
+        cfg.offsetMs,
+        WorldConfig.get().cancelWindowMin
+      );
+      const cancelTs = Number.isFinite(storedTs) && storedTs > ServerClock.now() ? storedTs : plan?.cancelTs ?? 0;
+      if (!cancelTs || cancelTs <= ServerClock.now()) {
+        this.statusText = "Hora de cancelamento inválida ou já ultrapassada.";
+        return;
+      }
+      this.disarm();
+      this.armedPhase = "cancel";
+      this.armedTargetTs = cancelTs;
+      this.statusText = `Armado para CANCELAR às ${ServerClock.formatMs(cancelTs)}`;
+      this.cancelTimerFn = ServerClock.scheduleAt(cancelTs, () => {
+        const link = document.querySelector("#commands_outgoings a.command-cancel, a.command-cancel");
+        link?.click();
+        sessionStorage.removeItem("th_pending_cancel_ts");
+        this.armedPhase = "idle";
+        this.armedTargetTs = null;
+        this.statusText = `Cancelado às ${ServerClock.formatMs()}`;
+        ActivityLog.add(this.id, this.name, this.statusText, "success");
+        ToolEngine.notifyUpdate();
+      });
+      ToolEngine.notifyUpdate();
+    }
+    runSyncDriftTest() {
+      const targetTs = ServerClock.now() + 2e3;
+      this.syncTestResult = "A medir precisão (2s)...";
+      ToolEngine.notifyUpdate();
+      ServerClock.scheduleAt(targetTs, () => {
+        const actual = ServerClock.now();
+        const drift = actual - targetTs;
+        this.syncTestResult = `Alvo: ${ServerClock.formatMs(targetTs)} · Disparado: ${ServerClock.formatMs(actual)} · Desvio: ${drift >= 0 ? "+" : ""}${drift}ms`;
+        ActivityLog.add(this.id, this.name, `Teste de sincronização: ${this.syncTestResult}`, "info");
+        ToolEngine.notifyUpdate();
+      });
     }
     getRuntimeInfo() {
+      const countdownSec = this.armedPhase !== "idle" && this.armedTargetTs ? Math.max(0, Math.round((this.armedTargetTs - ServerClock.now()) / 1e3)) : null;
       return {
-        running: this.armed,
-        statusText: this.armed ? this.statusText : "Em espera"
+        running: this.armedPhase !== "idle",
+        statusText: this.statusText,
+        countdownSec,
+        nextRunAt: this.armedTargetTs,
+        alert: this.armedPhase !== "idle"
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "calc") {
+      if (activeSubTab === "sync") return this.renderSyncTab();
       const cfg = this.getConfig();
-      const calc = this.compute(cfg);
-      const onConfirm = Boolean(document.getElementById("troop_confirm_submit"));
+      const worldCancel = WorldConfig.get().cancelWindowMin;
+      const plan = computeCancelSnipePlan(cfg.targetTime, cfg.targetMs, cfg.roundTripMin, cfg.offsetMs, worldCancel);
+      const onConfirm = Boolean(GameSelectors.getConfirmSubmitBtn());
+      const hasCancelBtn = Boolean(document.querySelector("#commands_outgoings a.command-cancel, a.command-cancel"));
+      const marchSec = GameSelectors.readMarchDurationSec();
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Calculadora de Snipe por Cancelamento</div>
+                <div class="th-panel-title">Configuração de Cancel-Snipe / Anti-Snipe</div>
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Hora do ataque inimigo (HH:MM:SS)</span>
+                        <span>Modo</span>
+                        <select class="th-input" data-cfg="mode">
+                            <option value="cancel-snipe" ${cfg.mode === "cancel-snipe" ? "selected" : ""}>Cancel-Snipe Defensivo (cortar NT)</option>
+                            <option value="anti-snipe" ${cfg.mode === "anti-snipe" ? "selected" : ""}>Anti-Snipe (encaixar limpeza antes do nobre)</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Hora alvo de impacto (HH:MM:SS)</span>
                         <input class="th-input" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}" placeholder="14:30:00">
                     </label>
                     <label class="th-field">
-                        <span>Milissegundos alvo (0-999)</span>
+                        <span>Milissegundos alvo (0–999)</span>
                         <input class="th-input" type="number" min="0" max="999" data-cfg="targetMs" value="${cfg.targetMs}">
                     </label>
                     <label class="th-field">
-                        <span>Tempo total ida+volta (minutos pares, ex: 10)</span>
-                        <input class="th-input" type="number" min="2" max="20" step="2" data-cfg="cancelWindowMin" value="${cfg.cancelWindowMin}">
+                        <span>Ida + Volta (minutos pares · máx ${worldCancel * 2}m)</span>
+                        <input class="th-input" type="number" min="2" max="${worldCancel * 2}" step="2" data-cfg="roundTripMin" value="${cfg.roundTripMin}">
                     </label>
                     <label class="th-field">
-                        <span>Offset de compensação (ms)</span>
-                        <input class="th-input" type="number" min="-500" max="500" data-cfg="offsetMs" value="${cfg.offsetMs}">
+                        <span>Compensação de Ping / Offset (ms — aceita negativo!)</span>
+                        <input class="th-input" type="number" min="-1500" max="1500" data-cfg="offsetMs" value="${cfg.offsetMs}">
                     </label>
+                    <div class="th-field">
+                        <span>Duração lida do TW (confirmação)</span>
+                        <div class="th-input" style="opacity:.8">${marchSec ? `${Math.floor(marchSec / 60)}m ${marchSec % 60}s` : "Abre a confirmação"}</div>
+                    </div>
                 </div>
 
-                ${calc ? `
+                ${plan ? `
                     <div class="th-kpi-row" style="margin-top:14px">
                         <div class="th-mini-stat">
-                            <span class="th-mini-label">Enviar às</span>
-                            <strong class="th-mini-val th-text-blue">${escapeHtml(calc.sendStr)}</strong>
+                            <span class="th-mini-label">1. Enviar comando às</span>
+                            <strong class="th-mini-val th-text-blue th-mono">${escapeHtml(plan.sendFormatted)}</strong>
                         </div>
                         <div class="th-mini-stat">
-                            <span class="th-mini-label">Cancelar às</span>
-                            <strong class="th-mini-val th-text-amber">${escapeHtml(calc.cancelStr)}</strong>
+                            <span class="th-mini-label">2. Cancelar comando às</span>
+                            <strong class="th-mini-val th-text-amber th-mono">${escapeHtml(plan.cancelFormatted)}</strong>
                         </div>
                     </div>
+                    ${plan.warning ? `<p class="th-status-msg th-text-red">${escapeHtml(plan.warning)}</p>` : ""}
                 ` : ""}
 
                 <div class="th-btn-row">
-                    ${this.armed ? `<button class="th-btn th-btn-danger" type="button" data-tool-action="disarm">Cancelar agendamento</button>` : `<button class="th-btn th-btn-primary" type="button" data-tool-action="arm" ${onConfirm ? "" : "disabled"}>${onConfirm ? "Armar envio automático" : "Abre a confirmação de ataque para armar"}</button>`}
+                    ${this.armedPhase !== "idle" ? `<button type="button" class="th-btn th-btn-danger" data-tool-action="disarm">Desarmar agora</button>` : `
+                            <button type="button" class="th-btn th-btn-primary" data-tool-action="arm-send" ${onConfirm ? "" : "disabled"}>
+                                ${onConfirm ? "Armar Envio Automático" : "Abre a confirmação de ataque"}
+                            </button>
+                            <button type="button" class="th-btn th-btn-ghost" data-tool-action="arm-cancel" ${hasCancelBtn ? "" : "disabled"}>
+                                ${hasCancelBtn ? "Armar Cancelamento Automático" : "Sem comando cancelável na Praça"}
+                            </button>
+                        `}
                 </div>
                 <p class="th-status-msg">${escapeHtml(this.statusText)}</p>
             </div>
         `;
     }
-    onAction(action) {
-      if (action === "arm") this.armSend();
-      else if (action === "disarm") this.disarm();
+    renderSyncTab() {
+      const clk = ServerClock.getState();
+      const cfg = this.getConfig();
+      return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Fonte do Relógio</span>
+                    <strong class="th-mini-val">${escapeHtml(clk.source)}</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Offset Servidor</span>
+                    <strong class="th-mini-val th-mono">${clk.offsetMs} ms</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">RTT / Ping Medido</span>
+                    <strong class="th-mini-val th-mono">${clk.rttMs} ms</strong>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Calibração de Latência & Teste de Disparo</div>
+                <p class="th-help">Calibra o RTT contra o servidor e aplica metade do ping (<code>-RTT/2</code>) automaticamente como offset, ou executa um teste de 2s sem enviar tropas reais.</p>
+                <div class="th-btn-row">
+                    <button type="button" class="th-btn th-btn-primary" data-tool-action="calibrate-rtt">Calibrar Ping / RTT</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="apply-rtt-offset">Aplicar -${Math.round(clk.rttMs / 2)}ms no Offset (atual: ${cfg.offsetMs}ms)</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="test-drift">Testar precisão (2s)</button>
+                </div>
+                ${this.syncTestResult ? `<p class="th-status-msg th-mono">${escapeHtml(this.syncTestResult)}</p>` : ""}
+            </div>
+        `;
+    }
+    async onAction(action) {
+      if (action === "arm-send") {
+        this.armSend();
+      } else if (action === "arm-cancel") {
+        this.armCancelCommand();
+      } else if (action === "disarm") {
+        this.disarm();
+      } else if (action === "calibrate-rtt") {
+        const state = await ServerClock.calibrateRtt(3);
+        this.syncTestResult = `Calibrado: RTT=${state.rttMs}ms · Offset=${state.offsetMs}ms (${state.source})`;
+        EventBus.emit("toast:show", { message: `Ping calibrado: ${state.rttMs}ms`, level: "success" });
+      } else if (action === "apply-rtt-offset") {
+        const halfRtt = -Math.round(ServerClock.getState().rttMs / 2);
+        Store.setToolConfig(this.id, { offsetMs: halfRtt });
+      } else if (action === "test-drift") {
+        this.runSyncDriftTest();
+      }
     }
     onChange(target) {
       const key = target.dataset.cfg;
       if (!key) return;
-      const val = target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
+      const val = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target instanceof HTMLInputElement && target.type === "number" ? Number(target.value) : target.value;
       Store.setToolConfig(this.id, { [key]: val });
     }
   }
@@ -2934,7 +5651,7 @@
   class SecurityAlertsTool {
     id = "security-alerts";
     name = "Notificações & Segurança";
-    shortDesc = "Escudo Anti-Captcha, alertas sonoros e notificações de ataques no Discord.";
+    shortDesc = "Escudo Anti-Captcha com aviso imediato no Discord, som e monitor de ataques.";
     category = "defesa";
     screenLabel = "Toda tela";
     accent = "#ef4444";
@@ -2942,6 +5659,8 @@
     running = false;
     lastIncomings = -1;
     sentLabels = /* @__PURE__ */ new Set();
+    audioCtx = null;
+    unsubCaptcha = null;
     testStatus = "";
     getConfig() {
       return Store.getToolConfig(this.id, DEFAULTS$4);
@@ -2952,9 +5671,19 @@
     onEnable() {
       this.running = true;
       this.lastIncomings = GameData.incomings;
+      this.unsubCaptcha?.();
+      this.unsubCaptcha = EventBus.on("captcha:detected", ({ reason }) => {
+        const cfg = this.getConfig();
+        if (cfg.soundAlert) this.playBeep(660, 0.3);
+        if (cfg.discordEnabled) {
+          void this.sendDiscord(`⚠️ Proteção anti-bot / Captcha detetado (${reason}). Todas as tarefas foram pausadas!`, "CAPTCHA");
+        }
+      });
     }
     onDisable() {
       this.running = false;
+      this.unsubCaptcha?.();
+      this.unsubCaptcha = null;
     }
     onTick() {
       if (!this.running) return;
@@ -2964,7 +5693,8 @@
         const diff = currentIncomings - this.lastIncomings;
         const msg = `Novo(s) ${diff} ataque(s) a chegar! Total atual: ${currentIncomings}.`;
         ActivityLog.add(this.id, this.name, msg, "warn");
-        if (cfg.soundAlert) this.playBeep();
+        EventBus.emit("attack:incoming", { count: currentIncomings, delta: diff, timestamp: Date.now() });
+        if (cfg.soundAlert) this.playBeep(880, 0.2);
         if (cfg.discordEnabled) void this.sendDiscord(msg, "ATAQUE");
         ToolEngine.notifyUpdate();
       }
@@ -2983,28 +5713,31 @@
         if (!id) return;
         const cacheKey = `${id}:${label}`;
         if (this.sentLabels.has(cacheKey)) return;
-        const storageKey = `tribos-hub:discord-label:${GameData.world}:${id}`;
-        if (localStorage.getItem(storageKey) === label) {
-          this.sentLabels.add(cacheKey);
-          return;
-        }
         this.sentLabels.add(cacheKey);
-        localStorage.setItem(storageKey, label);
+        if (this.sentLabels.size > 300) {
+          const first = this.sentLabels.values().next().value;
+          if (first) this.sentLabels.delete(first);
+        }
         void this.sendDiscord(label, "ETIQUETA");
       });
     }
-    playBeep() {
+    playBeep(freq = 880, durationSec = 0.18) {
       try {
-        const ctx = new AudioContext();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        if (!this.audioCtx || this.audioCtx.state === "closed") {
+          this.audioCtx = new AudioContext();
+        }
+        if (this.audioCtx.state === "suspended") {
+          void this.audioCtx.resume();
+        }
+        const osc = this.audioCtx.createOscillator();
+        const gain = this.audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.value = 880;
+        osc.frequency.value = freq;
         gain.gain.value = 0.08;
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.audioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.18);
+        osc.stop(this.audioCtx.currentTime + durationSec);
       } catch {
       }
     }
@@ -3030,9 +5763,9 @@ ${message}`
       const inc = GameData.incomings;
       return {
         running: this.running,
-        statusText: ToolEngine.isCaptchaDetected() ? "CAPTCHA DETETADO!" : inc > 0 ? `${inc} ataque(s) a chegar` : "A vigiar",
+        statusText: CaptchaGuard.isDetected() ? "CAPTCHA DETETADO!" : inc > 0 ? `${inc} ataque(s) a chegar` : "A vigiar",
         badge: inc > 0 ? inc : void 0,
-        alert: inc > 0 || ToolEngine.isCaptchaDetected()
+        alert: inc > 0 || CaptchaGuard.isDetected()
       };
     }
     renderTab() {
@@ -3046,7 +5779,7 @@ ${message}`
                 </div>
                 <div class="th-mini-stat">
                     <span class="th-mini-label">Escudo Captcha</span>
-                    <strong class="th-mini-val th-text-green">${ToolEngine.isCaptchaDetected() ? "ALERTA" : "Ativo"}</strong>
+                    <strong class="th-mini-val ${CaptchaGuard.isDetected() ? "th-text-red" : "th-text-green"}">${CaptchaGuard.isDetected() ? "ALERTA" : "Ativo"}</strong>
                 </div>
             </div>
 
@@ -3055,15 +5788,15 @@ ${message}`
                 <div class="th-check-row">
                     <label class="th-check">
                         <input type="checkbox" data-cfg="antiCaptchaPause" ${cfg.antiCaptchaPause ? "checked" : ""}>
-                        <span>Pausar automaticamente todas as ferramentas se surgir Captcha</span>
+                        <span>Pausar fila global e avisar Discord imediatamente se surgir Captcha</span>
                     </label>
                     <label class="th-check">
                         <input type="checkbox" data-cfg="notifyNewIncomings" ${cfg.notifyNewIncomings ? "checked" : ""}>
-                        <span>Detetar e avisar quando aumentarem os ataques a chegar</span>
+                        <span>Alertar quando aumentarem os ataques a chegar</span>
                     </label>
                     <label class="th-check">
                         <input type="checkbox" data-cfg="soundAlert" ${cfg.soundAlert ? "checked" : ""}>
-                        <span>Tocar alerta sonoro em novo ataque</span>
+                        <span>Alerta sonoro (AudioContext reutilizável sem leaks)</span>
                     </label>
                 </div>
             </div>
@@ -3077,7 +5810,7 @@ ${message}`
                     </label>
                     <label class="th-check">
                         <input type="checkbox" data-cfg="notifyTaggedIncomings" ${cfg.notifyTaggedIncomings ? "checked" : ""}>
-                        <span>Enviar etiquetas de ataques (sem repetição) em Visão Geral &gt; Chegando</span>
+                        <span>Enviar etiquetas de ataques em Visão Geral &gt; Chegando</span>
                     </label>
                 </div>
                 <label class="th-field" style="margin-top:10px">
@@ -3097,7 +5830,7 @@ ${message}`
         this.playBeep();
         this.testStatus = "Som de alerta reproduzido.";
       } else if (action === "test-discord") {
-        const ok = await this.sendDiscord("Teste de ligação do Tribos Hub v2.0 concluído com sucesso.", "TESTE");
+        const ok = await this.sendDiscord("Teste de ligação do Tribos Hub concluído com sucesso.", "TESTE");
         this.testStatus = ok ? "Mensagem enviada para o Discord!" : "Falha ao enviar — verifica o URL do Webhook.";
         ActivityLog.add(this.id, this.name, this.testStatus, ok ? "success" : "error");
       }
@@ -3110,22 +5843,31 @@ ${message}`
     }
   }
   const DEFAULTS$3 = {
-    mode: "arrival",
+    commandType: "attack",
+    triggerMode: "arrival",
     targetTime: "12:00:00",
     targetMs: 100,
-    offsetMs: 0
+    offsetMs: 0,
+    btOriginCoord: "",
+    btEnemyCoord: "",
+    btEnemyImpactHms: "14:00:00",
+    btEnemyUnit: "axe",
+    btMyUnit: "light",
+    btBufferMs: 200
   };
-  class ArrivalTimerTool {
-    id = "arrival-timer";
-    name = "Agendador de Chegada";
-    shortDesc = "Envia ataques ou apoios na hora e milissegundo exatos (Set Arrival / Send Time).";
+  class PrecisionSchedulerTool {
+    id = "precision-scheduler";
+    name = "Agendador de Precisão";
+    shortDesc = "Agenda ataques, apoios, fakes e backtimes ao milissegundo com calibração automática.";
+    infoBanner = "Dispara na página de confirmação (Praça > Confirmar) usando o relógio sincronizado do servidor. Inclui calculadora integrada de Backtime.";
     category = "ataque";
     screenLabel = "Praça > Confirmar";
     targetScreen = { screen: "place" };
     accent = "#ef4444";
     icon = ICONS.clock;
     armed = false;
-    intervalId = null;
+    cancelFn = null;
+    armedLaunchTs = null;
     statusText = "Pronto";
     getConfig() {
       return Store.getToolConfig(this.id, DEFAULTS$3);
@@ -3133,117 +5875,237 @@ ${message}`
     matchesScreen(screen) {
       return screen === "place";
     }
+    getSubTabs() {
+      return [
+        { id: "agendar", label: "Agendar Disparo", icon: ICONS.clock },
+        { id: "backtime", label: "Calc. Backtime", icon: ICONS.swords }
+      ];
+    }
     onDisable() {
       this.disarm();
     }
     disarm() {
+      this.cancelFn?.();
+      this.cancelFn = null;
       this.armed = false;
-      if (this.intervalId !== null) {
-        window.clearInterval(this.intervalId);
-        this.intervalId = null;
-      }
+      this.armedLaunchTs = null;
       this.statusText = "Desarmado";
       ToolEngine.notifyUpdate();
     }
     arm() {
-      const submitBtn = document.getElementById("troop_confirm_submit");
+      const submitBtn = GameSelectors.getConfirmSubmitBtn();
       if (!submitBtn) {
-        this.statusText = "Abre a página de confirmação de comando primeiro.";
+        this.statusText = "Abre a página de confirmação de ataque/apoio primeiro.";
+        EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
         return;
       }
       const cfg = this.getConfig();
-      const targetClock = cfg.targetTime.trim();
-      if (!/^\d{2}:\d{2}:\d{2}$/.test(targetClock)) {
-        this.statusText = "Formato de hora inválido. Usa HH:MM:SS.";
+      const now = ServerClock.now();
+      let launchTs = null;
+      if (cfg.triggerMode === "send") {
+        launchTs = ServerClock.resolveTargetTimestamp(cfg.targetTime, cfg.targetMs, cfg.offsetMs, now);
+      } else {
+        const arrivalTs = ServerClock.resolveTargetTimestamp(cfg.targetTime, cfg.targetMs, cfg.offsetMs, now);
+        const marchSec = GameSelectors.readMarchDurationSec();
+        if (arrivalTs === null) {
+          this.statusText = "Hora alvo inválida (usa HH:MM:SS).";
+          return;
+        }
+        if (marchSec !== null) {
+          launchTs = arrivalTs - marchSec * 1e3;
+        } else {
+          const curArr = GameSelectors.readArrivalClockHms();
+          const curArrTs = curArr ? ServerClock.resolveTargetTimestamp(curArr, 0, 0, now) : null;
+          if (!curArrTs) {
+            this.statusText = "Não foi possível ler a duração de marcha na página.";
+            return;
+          }
+          const delta = arrivalTs - curArrTs;
+          launchTs = now + delta;
+        }
+      }
+      if (launchTs === null || launchTs <= now + 50) {
+        this.statusText = "A hora calculada de envio já passou!";
+        EventBus.emit("toast:show", { message: this.statusText, level: "warn" });
         return;
       }
-      const delay = Math.max(0, (Number(cfg.targetMs) || 0) + (Number(cfg.offsetMs) || 0));
       this.disarm();
       this.armed = true;
-      this.statusText = `Armado (${cfg.mode === "arrival" ? "Chegada" : "Envio"}): ${targetClock}.${String(cfg.targetMs).padStart(3, "0")}`;
+      this.armedLaunchTs = launchTs;
+      this.statusText = `Armado (${cfg.commandType.toUpperCase()}): envio às ${ServerClock.formatMs(launchTs)}`;
       ActivityLog.add(this.id, this.name, this.statusText, "success");
-      this.intervalId = window.setInterval(() => {
-        const currentClock = cfg.mode === "arrival" ? document.querySelector(".relative_time")?.textContent?.trim().slice(-8) : document.getElementById("serverTime")?.textContent?.trim();
-        if (!currentClock) return;
-        if (currentClock === targetClock) {
-          if (this.intervalId !== null) window.clearInterval(this.intervalId);
-          this.intervalId = null;
-          window.setTimeout(() => {
-            document.getElementById("troop_confirm_submit")?.click();
-            this.armed = false;
-            this.statusText = `Disparado às ${targetClock} (+${delay}ms)`;
-            ActivityLog.add(this.id, this.name, this.statusText, "success");
-            ToolEngine.notifyUpdate();
-          }, delay);
-        }
-      }, 5);
+      this.cancelFn = ServerClock.scheduleAt(launchTs, () => {
+        GameSelectors.getConfirmSubmitBtn()?.click();
+        this.armed = false;
+        this.armedLaunchTs = null;
+        this.statusText = `Disparado às ${ServerClock.formatMs()}`;
+        ActivityLog.add(this.id, this.name, this.statusText, "success");
+        EventBus.emit("toast:show", { message: this.statusText, level: "success" });
+        ToolEngine.notifyUpdate();
+      });
       ToolEngine.notifyUpdate();
     }
     getRuntimeInfo() {
+      const countdownSec = this.armed && this.armedLaunchTs ? Math.max(0, Math.round((this.armedLaunchTs - ServerClock.now()) / 1e3)) : null;
       return {
         running: this.armed,
-        statusText: this.armed ? this.statusText : "Em espera"
+        statusText: this.statusText,
+        countdownSec,
+        nextRunAt: this.armedLaunchTs,
+        alert: this.armed
       };
     }
-    renderTab() {
+    renderTab(activeSubTab = "agendar") {
+      if (activeSubTab === "backtime") return this.renderBacktimeTab();
       const cfg = this.getConfig();
-      const onConfirm = Boolean(document.getElementById("troop_confirm_submit"));
-      const currentArrival = document.querySelector(".relative_time")?.textContent?.trim().slice(-8) ?? "—";
-      const serverTime = document.getElementById("serverTime")?.textContent?.trim() ?? "—";
+      const onConfirm = Boolean(GameSelectors.getConfirmSubmitBtn());
+      const arrivalDom = GameSelectors.readArrivalClockHms() ?? "—";
+      const marchSec = GameSelectors.readMarchDurationSec();
       return `
             <div class="th-kpi-row">
                 <div class="th-mini-stat">
-                    <span class="th-mini-label">Hora do Servidor</span>
-                    <strong class="th-mini-val">${escapeHtml(serverTime)}</strong>
+                    <span class="th-mini-label">Chegada se enviar agora</span>
+                    <strong class="th-mini-val th-mono">${escapeHtml(arrivalDom)}</strong>
                 </div>
                 <div class="th-mini-stat">
-                    <span class="th-mini-label">Chegada Atual</span>
-                    <strong class="th-mini-val">${escapeHtml(currentArrival)}</strong>
+                    <span class="th-mini-label">Duração de marcha</span>
+                    <strong class="th-mini-val th-mono">${marchSec ? ServerClock.formatCountdown(marchSec) : "—"}</strong>
+                </div>
+                <div class="th-mini-stat">
+                    <span class="th-mini-label">Ping / RTT</span>
+                    <strong class="th-mini-val th-mono">${ServerClock.getState().rttMs} ms</strong>
                 </div>
             </div>
 
             <div class="th-panel">
-                <div class="th-panel-title">Agendamento Preciso (100% local)</div>
+                <div class="th-panel-title">Agendar Comando ao Milissegundo</div>
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Modo</span>
-                        <select class="th-input" data-cfg="mode">
-                            <option value="arrival" ${cfg.mode === "arrival" ? "selected" : ""}>Hora de Chegada (Arrival Time)</option>
-                            <option value="send" ${cfg.mode === "send" ? "selected" : ""}>Hora de Envio (Send Time)</option>
+                        <span>Tipo de comando</span>
+                        <select class="th-input" data-cfg="commandType">
+                            <option value="attack" ${cfg.commandType === "attack" ? "selected" : ""}>Ataque / Full</option>
+                            <option value="support" ${cfg.commandType === "support" ? "selected" : ""}>Apoio / Snipe</option>
+                            <option value="fake" ${cfg.commandType === "fake" ? "selected" : ""}>Fake</option>
+                            <option value="backtime" ${cfg.commandType === "backtime" ? "selected" : ""}>Backtime</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Referência de tempo</span>
+                        <select class="th-input" data-cfg="triggerMode">
+                            <option value="arrival" ${cfg.triggerMode === "arrival" ? "selected" : ""}>Hora de Chegada (Arrival)</option>
+                            <option value="send" ${cfg.triggerMode === "send" ? "selected" : ""}>Hora de Saída (Launch)</option>
                         </select>
                     </label>
                     <label class="th-field">
                         <span>Hora Alvo (HH:MM:SS)</span>
-                        <input class="th-input" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}" placeholder="12:00:00">
+                        <input class="th-input" type="text" data-cfg="targetTime" value="${escapeHtml(cfg.targetTime)}" placeholder="14:30:00">
                     </label>
                     <label class="th-field">
-                        <span>Milissegundos (0-999)</span>
+                        <span>Milissegundos (0–999)</span>
                         <input class="th-input" type="number" min="0" max="999" data-cfg="targetMs" value="${cfg.targetMs}">
                     </label>
                     <label class="th-field">
-                        <span>Offset de compensação (ms)</span>
-                        <input class="th-input" type="number" min="-500" max="500" data-cfg="offsetMs" value="${cfg.offsetMs}">
+                        <span>Offset de compensação (ms — pode ser negativo)</span>
+                        <input class="th-input" type="number" min="-1500" max="1500" data-cfg="offsetMs" value="${cfg.offsetMs}">
                     </label>
                 </div>
 
                 <div class="th-btn-row">
-                    <button class="th-btn th-btn-ghost" type="button" data-tool-action="sync-now">Copiar hora atual</button>
-                    ${this.armed ? `<button class="th-btn th-btn-danger" type="button" data-tool-action="disarm">Desarmar</button>` : `<button class="th-btn th-btn-primary" type="button" data-tool-action="arm" ${onConfirm ? "" : "disabled"}>${onConfirm ? "Armar disparo" : "Abre a confirmação de ataque"}</button>`}
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="sync-now">Copiar hora atual</button>
+                    <button type="button" class="th-btn th-btn-ghost" data-tool-action="calibrate">Calibrar RTT</button>
+                    ${this.armed ? `<button type="button" class="th-btn th-btn-danger" data-tool-action="disarm">Desarmar</button>` : `<button type="button" class="th-btn th-btn-primary" data-tool-action="arm" ${onConfirm ? "" : "disabled"}>${onConfirm ? "Armar disparo" : "Abre a confirmação de ataque"}</button>`}
                 </div>
                 <p class="th-status-msg">${escapeHtml(this.statusText)}</p>
             </div>
         `;
     }
-    onAction(action) {
+    renderBacktimeTab() {
+      const cfg = this.getConfig();
+      const dist = cfg.btOriginCoord && cfg.btEnemyCoord ? calcDistance(cfg.btOriginCoord, cfg.btEnemyCoord) : 0;
+      const enemyTravelSec = dist > 0 ? WorldConfig.travelSeconds(cfg.btEnemyUnit, dist) : 0;
+      const myTravelSec = dist > 0 ? WorldConfig.travelSeconds(cfg.btMyUnit, dist) : 0;
+      const impactTs = ServerClock.resolveTargetTimestamp(cfg.btEnemyImpactHms, 0, 0);
+      const enemyReturnTs = impactTs !== null && enemyTravelSec > 0 ? impactTs + enemyTravelSec * 1e3 : null;
+      const myLaunchTs = enemyReturnTs !== null && myTravelSec > 0 ? enemyReturnTs + cfg.btBufferMs - myTravelSec * 1e3 : null;
+      const unitOpts = (selected) => ["light", "heavy", "axe", "sword", "ram", "catapult", "snob"].map((u) => `<option value="${u}" ${selected === u ? "selected" : ""}>${UNIT_SPECS[u].name}</option>`).join("");
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Calculadora de Backtime</div>
+                <p class="th-help">No Tribal Wars, tropas que regressam à aldeia chegam sempre em <code>:000ms</code>. Calcula exatamente quando lançar para bater logo após o regresso inimigo.</p>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Tua aldeia (XXX|YYY)</span>
+                        <input class="th-input" type="text" data-cfg="btOriginCoord" value="${escapeHtml(cfg.btOriginCoord)}" placeholder="512|488">
+                    </label>
+                    <label class="th-field">
+                        <span>Aldeia inimiga (XXX|YYY)</span>
+                        <input class="th-input" type="text" data-cfg="btEnemyCoord" value="${escapeHtml(cfg.btEnemyCoord)}" placeholder="515|490">
+                    </label>
+                    <label class="th-field">
+                        <span>Hora do impacto inimigo em ti (HH:MM:SS)</span>
+                        <input class="th-input" type="text" data-cfg="btEnemyImpactHms" value="${escapeHtml(cfg.btEnemyImpactHms)}">
+                    </label>
+                    <label class="th-field">
+                        <span>Unidade mais lenta do inimigo</span>
+                        <select class="th-input" data-cfg="btEnemyUnit">${unitOpts(cfg.btEnemyUnit)}</select>
+                    </label>
+                    <label class="th-field">
+                        <span>Unidade mais lenta do teu Backtime</span>
+                        <select class="th-input" data-cfg="btMyUnit">${unitOpts(cfg.btMyUnit)}</select>
+                    </label>
+                    <label class="th-field">
+                        <span>Margem após regresso (ms)</span>
+                        <input class="th-input" type="number" min="50" max="2000" data-cfg="btBufferMs" value="${cfg.btBufferMs}">
+                    </label>
+                </div>
+
+                ${enemyReturnTs && myLaunchTs ? `
+                    <div class="th-kpi-row" style="margin-top:14px">
+                        <div class="th-mini-stat">
+                            <span class="th-mini-label">Regresso inimigo</span>
+                            <strong class="th-mini-val th-text-amber th-mono">${ServerClock.formatMs(enemyReturnTs)}</strong>
+                        </div>
+                        <div class="th-mini-stat">
+                            <span class="th-mini-label">Lançar Backtime às</span>
+                            <strong class="th-mini-val th-text-green th-mono">${ServerClock.formatMs(myLaunchTs)}</strong>
+                        </div>
+                    </div>
+                    <div class="th-btn-row">
+                        <button type="button" class="th-btn th-btn-primary" data-tool-action="copy-bt-to-scheduler">
+                            Enviar para o Agendador
+                        </button>
+                    </div>
+                ` : ""}
+            </div>
+        `;
+    }
+    async onAction(action) {
+      const cfg = this.getConfig();
       if (action === "arm") {
         this.arm();
       } else if (action === "disarm") {
         this.disarm();
+      } else if (action === "calibrate") {
+        const st = await ServerClock.calibrateRtt(3);
+        Store.setToolConfig(this.id, { offsetMs: -Math.round(st.rttMs / 2) });
+        EventBus.emit("toast:show", { message: `RTT ${st.rttMs}ms calibrado`, level: "success" });
       } else if (action === "sync-now") {
-        const cfg = this.getConfig();
-        const clock = cfg.mode === "arrival" ? document.querySelector(".relative_time")?.textContent?.trim().slice(-8) : document.getElementById("serverTime")?.textContent?.trim();
-        if (clock && /^\d{2}:\d{2}:\d{2}$/.test(clock)) {
-          Store.setToolConfig(this.id, { targetTime: clock });
+        const hms = cfg.triggerMode === "arrival" ? GameSelectors.readArrivalClockHms() : ServerClock.formatMs().slice(0, 8);
+        if (hms) Store.setToolConfig(this.id, { targetTime: hms });
+      } else if (action === "copy-bt-to-scheduler") {
+        const dist = calcDistance(cfg.btOriginCoord, cfg.btEnemyCoord);
+        const enemyTravelSec = WorldConfig.travelSeconds(cfg.btEnemyUnit, dist);
+        const impactTs = ServerClock.resolveTargetTimestamp(cfg.btEnemyImpactHms, 0, 0);
+        if (impactTs !== null && enemyTravelSec > 0) {
+          const targetArrival = impactTs + enemyTravelSec * 1e3 + cfg.btBufferMs;
+          const formatted = ServerClock.formatMs(targetArrival);
+          Store.setToolConfig(this.id, {
+            commandType: "backtime",
+            triggerMode: "arrival",
+            targetTime: formatted.slice(0, 8),
+            targetMs: Number(formatted.slice(9, 12))
+          });
+          EventBus.emit("toast:show", { message: `Backtime carregado no Agendador (${formatted})!`, level: "success" });
         }
       }
     }
@@ -3399,7 +6261,7 @@ ${message}`
   class MintCoinsTool {
     id = "mint-coins";
     name = "Cunhar Moedas";
-    shortDesc = "Cunha moedas automaticamente na Academia a cada intervalo configurado.";
+    shortDesc = "Cunha moedas automaticamente na Academia com seletor dedicado e seguro.";
     category = "recursos";
     screenLabel = "Academia";
     targetScreen = { screen: "snob" };
@@ -3407,6 +6269,7 @@ ${message}`
     icon = ICONS.coins;
     running = false;
     nextRunAt = 0;
+    lastRunAt = null;
     mintedCycles = 0;
     statusText = "Pronto";
     getConfig() {
@@ -3423,23 +6286,25 @@ ${message}`
     onDisable() {
       this.running = false;
       this.nextRunAt = 0;
-      this.statusText = "Parado";
+      this.statusText = "Desligado";
     }
     onTick(now) {
       if (!this.running || now < this.nextRunAt) return;
-      const cfg = this.getConfig();
       this.tryMint();
-      this.nextRunAt = now + Math.max(20, Number(cfg.intervalSec) || 60) * 1e3;
+      this.nextRunAt = now + Math.max(20, Number(this.getConfig().intervalSec) || 60) * 1e3;
+    }
+    executeNow() {
+      this.tryMint();
     }
     tryMint() {
+      if (CaptchaGuard.check()) return;
       const maxLink = document.querySelector("#coin_mint_fill_max");
       maxLink?.click();
-      const btn = document.querySelector(
-        "input.btn-default[type='submit'], input[value*='Cunhar'], input[value*='Mint']"
-      );
+      const btn = GameSelectors.getMintCoinsBtn();
       if (btn && !btn.disabled) {
         btn.click();
         this.mintedCycles++;
+        this.lastRunAt = Date.now();
         this.statusText = `Cunhado (${this.mintedCycles}x)`;
         ActivityLog.add(this.id, this.name, "Ordem de cunhagem enviada.", "success");
       } else {
@@ -3452,7 +6317,10 @@ ${message}`
         running: this.running,
         statusText: this.running ? this.statusText : "Desligado",
         badge: this.mintedCycles > 0 ? this.mintedCycles : void 0,
-        countdownSec: sec
+        countdownSec: sec,
+        nextRunAt: this.running ? this.nextRunAt : null,
+        lastRunAt: this.lastRunAt,
+        canExecuteNow: true
       };
     }
     renderTab() {
@@ -3600,15 +6468,20 @@ ${message}`
   class ReportNotesTool {
     id = "report-notes";
     name = "Notas de Relatórios";
-    shortDesc = "Guarda notas locais por relatório com pesquisa e histórico neste mundo.";
+    shortDesc = "Guarda notas locais por relatório em IndexedDB com pesquisa e histórico.";
     category = "utilidades";
     screenLabel = "Relatórios";
     targetScreen = { screen: "report" };
     accent = "#8b5cf6";
     icon = ICONS.note;
     statusMsg = "";
-    getScope() {
-      return `${window.location.hostname}:${GameData.playerId || 0}`;
+    notesCache = [];
+    loaded = false;
+    async ensureLoaded() {
+      if (this.loaded) return;
+      this.loaded = true;
+      this.notesCache = (await HubDB.getReportNotes(Store.getScope())).sort((a, b) => b.updatedAt - a.updatedAt);
+      ToolEngine.notifyUpdate();
     }
     getCurrentReportId() {
       const params = new URLSearchParams(window.location.search);
@@ -3616,54 +6489,34 @@ ${message}`
       if (params.get("screen") !== "report" || !id || !/^\d+$/.test(id)) return null;
       return id;
     }
-    getNoteKey(reportId) {
-      return `tribos-hub:script:report-notes:${this.getScope()}:${reportId}`;
-    }
-    listSavedNotes() {
-      const prefix = `tribos-hub:script:report-notes:${this.getScope()}:`;
-      const items = [];
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k || !k.startsWith(prefix)) continue;
-          const id = k.slice(prefix.length);
-          if (!/^\d+$/.test(id)) continue;
-          const text = localStorage.getItem(k) ?? "";
-          if (text.trim()) items.push({ id, text });
-        }
-      } catch {
-      }
-      return items.sort((a, b) => Number(b.id) - Number(a.id));
-    }
     matchesScreen(screen) {
       return screen === "report";
     }
     getRuntimeInfo() {
-      const count = this.listSavedNotes().length;
       return {
         running: Boolean(this.getCurrentReportId()),
-        statusText: `${count} nota(s) guardada(s)`,
-        badge: count > 0 ? count : void 0
+        statusText: `${this.notesCache.length} nota(s) guardada(s)`,
+        badge: this.notesCache.length > 0 ? this.notesCache.length : void 0
       };
     }
     renderTab() {
+      void this.ensureLoaded();
       const reportId = this.getCurrentReportId();
-      const currentNote = reportId ? localStorage.getItem(this.getNoteKey(reportId)) ?? "" : "";
-      const saved = this.listSavedNotes();
-      const savedHtml = saved.length ? saved.slice(0, 12).map((n) => `
+      const current = reportId ? this.notesCache.find((n) => n.reportId === reportId)?.text ?? "" : "";
+      const savedHtml = this.notesCache.length ? this.notesCache.slice(0, 15).map((n) => `
                 <div class="th-note-row">
                     <div>
-                        <a class="th-link" href="${escapeHtml(buildGameUrl("report", void 0, { view: n.id }))}">Relatório #${escapeHtml(n.id)}</a>
-                        <p class="th-muted" style="margin:4px 0 0">${escapeHtml(n.text.slice(0, 120))}${n.text.length > 120 ? "…" : ""}</p>
+                        <a class="th-link" href="${escapeHtml(buildGameUrl("report", void 0, { view: n.reportId }))}">Relatório #${escapeHtml(n.reportId)}</a>
+                        <p class="th-muted" style="margin:4px 0 0">${escapeHtml(n.text.slice(0, 140))}${n.text.length > 140 ? "…" : ""}</p>
                     </div>
-                    <button class="th-btn th-btn-ghost th-btn-xs" type="button" data-tool-action="delete-note" data-report-id="${escapeHtml(n.id)}">Apagar</button>
+                    <button class="th-btn th-btn-ghost th-btn-xs" type="button" data-tool-action="delete-note" data-report-id="${escapeHtml(n.reportId)}">Apagar</button>
                 </div>
             `).join("") : `<p class="th-muted">Ainda não tens notas guardadas neste mundo.</p>`;
       return `
             <div class="th-panel">
                 <div class="th-panel-title">${reportId ? `Nota do Relatório #${escapeHtml(reportId)}` : "Editor de Nota"}</div>
                 ${reportId ? `
-                    <textarea class="th-textarea" rows="5" maxlength="${NOTE_LIMIT}" data-report-note-input placeholder="Escreve notas sobre tropas inimigas, muralha, igreja, etc...">${escapeHtml(currentNote)}</textarea>
+                    <textarea class="th-textarea" rows="5" maxlength="${NOTE_LIMIT}" data-report-note-input placeholder="Escreve notas sobre tropas inimigas, muralha, igreja, etc...">${escapeHtml(current)}</textarea>
                     <div class="th-btn-row">
                         <button class="th-btn th-btn-primary" type="button" data-tool-action="save-note">Guardar nota</button>
                     </div>
@@ -3672,23 +6525,33 @@ ${message}`
             </div>
 
             <div class="th-panel">
-                <div class="th-panel-title">Notas Guardadas (${saved.length})</div>
+                <div class="th-panel-title">Notas Guardadas (${this.notesCache.length})</div>
                 ${savedHtml}
             </div>
         `;
     }
-    onAction(action, target, container) {
+    async onAction(action, target, container) {
+      const scope = Store.getScope();
       if (action === "save-note") {
         const reportId = this.getCurrentReportId();
         if (!reportId) return;
         const text = container.querySelector("[data-report-note-input]")?.value ?? "";
-        localStorage.setItem(this.getNoteKey(reportId), text);
-        this.statusMsg = `Nota do relatório #${reportId} guardada.`;
+        const rec = {
+          key: `${scope}:${reportId}`,
+          scope,
+          reportId,
+          text,
+          updatedAt: Date.now()
+        };
+        await HubDB.putReportNote(rec);
+        this.notesCache = [rec, ...this.notesCache.filter((n) => n.reportId !== reportId)];
+        this.statusMsg = `Nota do relatório #${reportId} guardada em IndexedDB.`;
         ActivityLog.add(this.id, this.name, this.statusMsg, "success");
       } else if (action === "delete-note") {
         const id = target.dataset.reportId;
         if (!id) return;
-        localStorage.removeItem(this.getNoteKey(id));
+        await HubDB.deleteReportNote(`${scope}:${id}`);
+        this.notesCache = this.notesCache.filter((n) => n.reportId !== id);
         this.statusMsg = `Nota #${id} removida.`;
       }
     }
@@ -3766,17 +6629,18 @@ ${message}`
   }
   function registerAllTools() {
     const tools = [
-      // Início do mundo
-      new BuilderTool(),
+      // Início & Farm
+      new ClandestineFarmTool(),
       new AutoFarmTool(),
+      new BuilderTool(),
       new RecruitTool(),
       new ScavengeTool(),
       // Defesa
-      new AttackTaggerTool(),
-      new SnipeCancelTool(),
+      new AttackRenamerTool(),
+      new CancelSnipeTool(),
       new SecurityAlertsTool(),
-      // Ataque
-      new ArrivalTimerTool(),
+      // Ataque & Tática
+      new PrecisionSchedulerTool(),
       new FakesTool(),
       // Recursos & Gestão
       new MintCoinsTool(),
@@ -3796,18 +6660,23 @@ ${message}`
   }
   class DockBar {
     el;
+    activePage = "overview";
     onToggleWindow;
     onOpenPage;
     constructor(onToggleWindow, onOpenPage) {
       this.onToggleWindow = onToggleWindow;
       this.onOpenPage = onOpenPage;
       this.el = document.createElement("div");
-      this.el.className = "th-dock th-dock-top";
+      this.el.className = "th-dock th-dock-bottom";
       this.el.addEventListener("click", (e) => this.handleClick(e));
       this.render();
     }
     getElement() {
       return this.el;
+    }
+    setActivePage(page) {
+      this.activePage = page;
+      this.render();
     }
     handleClick(e) {
       const target = e.target;
@@ -3817,9 +6686,13 @@ ${message}`
         return;
       }
       if (target.closest("[data-dock-collapse]")) {
-        const current = Store.load().dockCollapsed;
-        Store.update({ dockCollapsed: !current });
+        Store.update({ dockCollapsed: !Store.load().dockCollapsed });
         this.render();
+        return;
+      }
+      const navBtn = target.closest("[data-dock-page]");
+      if (navBtn?.dataset.dockPage) {
+        this.onOpenPage(navBtn.dataset.dockPage);
         return;
       }
       const toolBtn = target.closest("[data-dock-tool]");
@@ -3840,11 +6713,17 @@ ${message}`
       const itemsHtml = settings.dockCollapsed ? "" : `
                 <div class="th-dock-divider"></div>
                 <div class="th-dock-items">
+                    <button type="button" class="th-dock-btn ${this.activePage === "overview" ? "is-current" : ""}"
+                        data-dock-page="overview" title="Visão Geral">${ICONS.grid}</button>
+                    <button type="button" class="th-dock-btn ${this.activePage === "analytics" ? "is-current" : ""}"
+                        data-dock-page="analytics" title="Analytics & Gráficos">${ICONS.chart}</button>
                     ${dockTools.map((tool) => {
       const enabled = Store.isToolEnabled(tool.id);
       const info = tool.getRuntimeInfo();
+      const isCurrent = this.activePage === `tool:${tool.id}`;
       const cls = [
         "th-dock-btn",
+        isCurrent ? "is-current" : "",
         enabled ? "is-enabled" : "",
         info.running ? "is-running" : "",
         info.alert ? "is-alert" : ""
@@ -3870,33 +6749,283 @@ ${message}`
             </button>
             ${itemsHtml}
             <button type="button" class="th-dock-toggle" data-dock-collapse title="${settings.dockCollapsed ? "Expandir barra" : "Recolher barra"}">
-                ${settings.dockCollapsed ? ICONS.chevronDown : ICONS.chevronUp}
+                ${settings.dockCollapsed ? ICONS.chevronUp : ICONS.chevronDown}
             </button>
         `;
     }
   }
-  const ACCENT_SWATCHES = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
+  function renderAreaLineChart(points, color = "#3b82f6", emptyLabel = "Sem dados suficientes ainda — o histórico acumula automaticamente.") {
+    if (points.length === 0 || points.every((p) => p.value === 0)) {
+      return `<div class="th-chart-empty">${escapeHtml(emptyLabel)}</div>`;
+    }
+    const w = 440;
+    const h = 150;
+    const padX = 28;
+    const padY = 18;
+    const maxVal = Math.max(1, ...points.map((p) => p.value));
+    const minVal = Math.min(0, ...points.map((p) => p.value));
+    const span = Math.max(1, maxVal - minVal);
+    const stepX = points.length > 1 ? (w - padX * 2) / (points.length - 1) : 0;
+    const coords = points.map((p, i) => {
+      const x = padX + i * stepX;
+      const y = h - padY - (p.value - minVal) / span * (h - padY * 2);
+      return { x, y, ...p };
+    });
+    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${(h - padY).toFixed(1)} L${coords[0].x.toFixed(1)},${(h - padY).toFixed(1)} Z`;
+    const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${color}"><title>${escapeHtml(c.label)}: ${c.value.toLocaleString()}</title></circle>`).join("");
+    const labels = coords.filter((_, i) => i === 0 || i === coords.length - 1 || i % Math.max(1, Math.floor(coords.length / 4)) === 0).map((c) => `<text x="${c.x.toFixed(1)}" y="${h - 3}" text-anchor="middle" fill="#64748b" font-size="9">${escapeHtml(c.label)}</text>`).join("");
+    return `
+        <svg viewBox="0 0 ${w} ${h}" class="th-svg-chart" preserveAspectRatio="none">
+            <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3,3" stroke-width="1" />
+            <text x="${padX - 4}" y="${padY + 3}" text-anchor="end" fill="#64748b" font-size="9">${maxVal.toLocaleString()}</text>
+            <path d="${areaD}" fill="${color}" fill-opacity="0.16" />
+            <path d="${lineD}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            ${dots}
+            ${labels}
+        </svg>
+    `;
+  }
+  function renderDonutChart(segments) {
+    const total = segments.reduce((acc, s) => acc + Math.max(0, s.value), 0);
+    if (total <= 0) {
+      return `<div class="th-chart-empty">Sem relatórios de saque classificados neste período.</div>`;
+    }
+    const r = 46;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    const arcs = segments.filter((s) => s.value > 0).map((s) => {
+      const frac = s.value / total;
+      const dash = frac * circ;
+      const el = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.color}" stroke-width="14"
+                stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}"
+                stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)">
+                <title>${escapeHtml(s.label)}: ${s.value} (${Math.round(frac * 100)}%)</title>
+            </circle>`;
+      offset += dash;
+      return el;
+    }).join("");
+    const legend = segments.map((s) => {
+      const pct = Math.round(s.value / total * 100);
+      return `
+                <div class="th-legend-row">
+                    <span class="th-legend-dot" style="background:${s.color}"></span>
+                    <span class="th-legend-name">${escapeHtml(s.label)}</span>
+                    <strong class="th-mono">${s.value} (${pct}%)</strong>
+                </div>
+            `;
+    }).join("");
+    return `
+        <div class="th-donut-wrap">
+            <svg viewBox="0 0 120 120" class="th-donut-svg">
+                <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14" />
+                ${arcs}
+                <text x="60" y="58" text-anchor="middle" fill="#f1f5f9" font-size="16" font-weight="800">${total}</text>
+                <text x="60" y="72" text-anchor="middle" fill="#94a3b8" font-size="9">relatórios</text>
+            </svg>
+            <div class="th-donut-legend">${legend}</div>
+        </div>
+    `;
+  }
+  function renderAnalyticsView(summary, timeframe) {
+    const tfButtons = ["24h", "7d", "30d"].map((tf) => `
+            <button type="button" class="th-chip ${timeframe === tf ? "is-active" : ""}"
+                data-analytics-tf="${tf}">${tf === "24h" ? "Últimas 24h" : tf === "7d" ? "7 dias" : "30 dias"}</button>
+        `).join("");
+    if (!summary) {
+      return `
+            <div class="th-panel">
+                <div class="th-panel-title">Analytics & Estatísticas</div>
+                <p class="th-muted">A carregar métricas históricas do IndexedDB...</p>
+            </div>
+        `;
+    }
+    const haulDonut = renderDonutChart([
+      { label: "Saque cheio", value: summary.fullCount, color: "#22c55e" },
+      { label: "Saque parcial", value: summary.partialCount, color: "#3b82f6" },
+      { label: "Aldeia vazia", value: summary.emptyCount, color: "#f59e0b" },
+      { label: "Perdas (vermelho)", value: summary.lossCount, color: "#ef4444" }
+    ]);
+    const villageBars = summary.villageEfficiency.length ? (() => {
+      const maxVal = Math.max(1, ...summary.villageEfficiency.map((v) => v.looted || v.attacks));
+      return summary.villageEfficiency.map((v) => {
+        const metric = v.looted || v.attacks;
+        const pct = Math.min(100, Math.round(metric / maxVal * 100));
+        return `
+                    <div class="th-res-item">
+                        <div class="th-res-head">
+                            <span>${escapeHtml(v.name)}</span>
+                            <span class="th-mono"><strong>${v.looted.toLocaleString()}</strong> rec · ${v.attacks} atq</span>
+                        </div>
+                        <div class="th-progress-track">
+                            <div class="th-progress-fill" style="width:${pct}%;background:#3b82f6"></div>
+                        </div>
+                    </div>
+                `;
+      }).join("");
+    })() : `<p class="th-muted">Sem atividade de farm por aldeia neste período.</p>`;
+    const topBarbsRows = summary.topBarbs.length ? summary.topBarbs.map((b) => `
+            <tr>
+                <td><strong>${escapeHtml(b.coord)}</strong></td>
+                <td class="th-num th-mono">${b.totalLooted.toLocaleString()}</td>
+                <td class="th-num">${b.totalAttacks}</td>
+                <td class="th-num">${b.wallLevel !== null ? `Nv ${b.wallLevel}` : "—"}</td>
+                <td class="th-num ${b.totalLosses > 0 ? "th-text-red" : "th-muted"}">${b.totalLosses}</td>
+            </tr>
+        `).join("") : `<tr><td colspan="5" class="th-muted">Sem bárbaras catalogadas ainda. Usa o Assistente Clandestino ou lê relatórios.</td></tr>`;
+    return `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div class="th-chips" style="margin:0">${tfButtons}</div>
+            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-hub-action="refresh-analytics">Atualizar dados</button>
+        </div>
+
+        <div class="th-kpi-grid">
+            <div class="th-kpi-card">
+                <div>
+                    <div class="th-kpi-val th-mono th-text-green">${summary.totalLooted.toLocaleString()}</div>
+                    <div class="th-kpi-label">Recursos saqueados (${timeframe})</div>
+                </div>
+            </div>
+            <div class="th-kpi-card">
+                <div>
+                    <div class="th-kpi-val th-mono">${summary.lootPerHour.toLocaleString()}/h</div>
+                    <div class="th-kpi-label">Média saque/hora · ${summary.totalAttacks} envios</div>
+                </div>
+            </div>
+            <div class="th-kpi-card">
+                <div>
+                    <div class="th-kpi-val th-mono th-text-blue">${summary.avgCapacityUsagePct}%</div>
+                    <div class="th-kpi-label">Uso da capacidade de carga</div>
+                </div>
+            </div>
+            <div class="th-kpi-card">
+                <div>
+                    <div class="th-kpi-val th-mono ${summary.totalUnitsLost > 0 ? "th-text-red" : ""}">${summary.totalUnitsLost}</div>
+                    <div class="th-kpi-label">Tropas perdidas acumuladas</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="th-analytics-grid">
+            <div class="th-panel">
+                <div class="th-panel-title">Recursos Saqueados (${timeframe})</div>
+                ${renderAreaLineChart(summary.lootByBucket, "#22c55e")}
+            </div>
+            <div class="th-panel">
+                <div class="th-panel-title">Qualidade dos Saques (Cheios vs. Vazios vs. Perdas)</div>
+                ${haulDonut}
+            </div>
+            <div class="th-panel">
+                <div class="th-panel-title">Crescimento da Conta — Pontos</div>
+                ${renderAreaLineChart(summary.pointsSeries, "#3b82f6", "Snapshots recolhidos a cada 5 minutos.")}
+            </div>
+            <div class="th-panel">
+                <div class="th-panel-title">Produção Horária Total (Madeira + Argila + Ferro)</div>
+                ${renderAreaLineChart(summary.prodSeries, "#f59e0b", "Snapshots de produção acumulam automaticamente.")}
+            </div>
+        </div>
+
+        <div class="th-analytics-grid">
+            <div class="th-panel">
+                <div class="th-panel-title">Eficiência por Aldeia</div>
+                ${villageBars}
+            </div>
+            <div class="th-panel">
+                <div class="th-panel-title">Bárbaras Mais Rentáveis</div>
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead><tr><th>Coord</th><th class="th-num">Saqueado</th><th class="th-num">Ataques</th><th class="th-num">Muralha</th><th class="th-num">Perdas</th></tr></thead>
+                        <tbody>${topBarbsRows}</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+  }
+  const ACCENT_SWATCHES = ["#2563eb", "#22c55e", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
   class HubShell {
     el;
     isOpen = false;
     isMaximized = false;
     currentPage = "overview";
+    subTabByTool = /* @__PURE__ */ new Map();
     selectedCategory = "all";
     searchQuery = "";
     logFilter = "all";
     backupMessage = "";
-    constructor() {
+    analyticsTf = "24h";
+    analyticsData = null;
+    onPageChange;
+    // Referências para cleanup sem memory leaks
+    onDocMouseMove;
+    onDocMouseUp;
+    onDocKeyDown;
+    dragging = false;
+    dragStartX = 0;
+    dragStartY = 0;
+    dragOrigLeft = 0;
+    dragOrigTop = 0;
+    constructor(onPageChange) {
+      this.onPageChange = onPageChange;
       this.el = document.createElement("div");
       this.el.className = "th-window is-hidden";
+      this.onDocMouseMove = (e) => {
+        if (!this.dragging) return;
+        const left = Math.max(8, Math.min(window.innerWidth - 140, this.dragOrigLeft + (e.clientX - this.dragStartX)));
+        const top = Math.max(8, Math.min(window.innerHeight - 60, this.dragOrigTop + (e.clientY - this.dragStartY)));
+        this.el.style.left = `${left}px`;
+        this.el.style.top = `${top}px`;
+      };
+      this.onDocMouseUp = () => {
+        if (!this.dragging) return;
+        this.dragging = false;
+        document.body.style.userSelect = "";
+      };
+      this.onDocKeyDown = (e) => {
+        if (!this.isOpen) return;
+        const active = document.activeElement;
+        const typing = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement;
+        if (e.key === "Escape") {
+          this.close();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+          const search = this.el.querySelector("[data-hub-search]");
+          if (search) {
+            e.preventDefault();
+            search.focus();
+            search.select();
+          }
+          return;
+        }
+        if (!typing && this.currentPage.startsWith("tool:")) {
+          const toolId = this.currentPage.slice(5);
+          const tool = ToolEngine.getById(toolId);
+          const subTab = this.getActiveSubTab(tool);
+          tool?.onKeyDown?.(e, subTab);
+        }
+      };
       this.bindEvents();
-      this.bindDrag();
-      this.bindKeyboard();
+      document.addEventListener("mousemove", this.onDocMouseMove);
+      document.addEventListener("mouseup", this.onDocMouseUp);
+      document.addEventListener("keydown", this.onDocKeyDown);
+    }
+    destroy() {
+      document.removeEventListener("mousemove", this.onDocMouseMove);
+      document.removeEventListener("mouseup", this.onDocMouseUp);
+      document.removeEventListener("keydown", this.onDocKeyDown);
+      this.el.remove();
     }
     getElement() {
       return this.el;
     }
     open(page) {
-      if (page) this.currentPage = page;
+      if (page) {
+        this.currentPage = page;
+        this.onPageChange?.(page);
+        if (page === "analytics") void this.loadAnalytics();
+      }
       this.isOpen = true;
       this.el.classList.remove("is-hidden");
       this.render();
@@ -3909,65 +7038,75 @@ ${message}`
       if (this.isOpen) this.close();
       else this.open();
     }
+    /**
+     * Atualização incremental leve (ZERO re-render destrutivo!):
+     * Atualiza apenas o relógio ao milissegundo, contadores e hora "Salvo às"
+     * sem mexer no scroll nem fechar dropdowns abertos.
+     */
+    updateLiveChrome() {
+      if (!this.isOpen) return;
+      const clockEl = this.el.querySelector("[data-live-clock]");
+      if (clockEl) {
+        clockEl.textContent = ServerClock.formatMs();
+      }
+      const savedEl = this.el.querySelector("[data-live-saved]");
+      if (savedEl) {
+        savedEl.textContent = `Salvo às ${ServerClock.formatHm(Store.getLastSavedAt())}`;
+      }
+      if (this.currentPage.startsWith("tool:")) {
+        const tool = ToolEngine.getById(this.currentPage.slice(5));
+        if (tool) {
+          const info = tool.getRuntimeInfo();
+          const cdEl = this.el.querySelector("[data-live-countdown]");
+          if (cdEl) {
+            cdEl.textContent = info.countdownSec != null && info.countdownSec > 0 ? `Próxima ${ServerClock.formatCountdown(info.countdownSec)}` : "";
+          }
+          const stEl = this.el.querySelector("[data-live-status]");
+          if (stEl) {
+            stEl.textContent = info.statusText;
+          }
+        }
+      }
+    }
+    /** Re-render completo seguro (apenas quando eventos de estado mudam, preservando scroll!) */
     refreshIfOpen() {
       if (!this.isOpen) return;
       const active = document.activeElement;
-      if (active && this.el.contains(active) && (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement && active.type !== "checkbox")) {
+      if (active && this.el.contains(active) && (active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement || active instanceof HTMLInputElement && active.type !== "checkbox")) {
         return;
       }
       this.render();
     }
-    bindKeyboard() {
-      document.addEventListener("keydown", (e) => {
-        if (!this.isOpen) return;
-        if (e.key === "Escape") {
-          this.close();
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
-          const search = this.el.querySelector("[data-hub-search]");
-          if (search) {
-            e.preventDefault();
-            search.focus();
-            search.select();
-          }
-        }
-      });
+    async loadAnalytics() {
+      this.analyticsData = await MetricsCollector.getSummary(this.analyticsTf);
+      if (this.isOpen && this.currentPage === "analytics") {
+        this.renderContentOnly();
+      }
     }
-    bindDrag() {
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origLeft = 0;
-      let origTop = 0;
+    getActiveSubTab(tool) {
+      if (!tool?.getSubTabs) return "";
+      const tabs = tool.getSubTabs();
+      if (tabs.length === 0) return "";
+      const saved = this.subTabByTool.get(tool.id);
+      return tabs.some((t) => t.id === saved) ? saved : tabs[0].id;
+    }
+    bindEvents() {
       this.el.addEventListener("mousedown", (e) => {
         const target = e.target;
         if (!(target instanceof Element)) return;
         if (!target.closest(".th-topbar") || target.closest("button, input, a")) return;
         if (this.isMaximized) return;
-        dragging = true;
+        this.dragging = true;
         const rect = this.el.getBoundingClientRect();
         this.el.style.transform = "none";
         this.el.style.left = `${rect.left}px`;
         this.el.style.top = `${rect.top}px`;
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
+        this.dragStartX = e.clientX;
+        this.dragStartY = e.clientY;
+        this.dragOrigLeft = rect.left;
+        this.dragOrigTop = rect.top;
         document.body.style.userSelect = "none";
       });
-      document.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        const left = Math.max(8, Math.min(window.innerWidth - 120, origLeft + (e.clientX - startX)));
-        const top = Math.max(8, Math.min(window.innerHeight - 60, origTop + (e.clientY - startY)));
-        this.el.style.left = `${left}px`;
-        this.el.style.top = `${top}px`;
-      });
-      document.addEventListener("mouseup", () => {
-        if (!dragging) return;
-        dragging = false;
-        document.body.style.userSelect = "";
-      });
-    }
-    bindEvents() {
       this.el.addEventListener("click", (e) => {
         const target = e.target;
         if (!(target instanceof Element)) return;
@@ -3980,7 +7119,7 @@ ${message}`
           this.el.classList.toggle("is-maximized", this.isMaximized);
           if (this.isMaximized) {
             this.el.style.left = "50%";
-            this.el.style.top = "56px";
+            this.el.style.top = "10px";
             this.el.style.transform = "translateX(-50%)";
           }
           return;
@@ -3998,25 +7137,48 @@ ${message}`
         const navBtn = target.closest("[data-nav]");
         if (navBtn?.dataset.nav) {
           this.currentPage = navBtn.dataset.nav;
+          this.onPageChange?.(this.currentPage);
+          if (this.currentPage === "analytics") void this.loadAnalytics();
           this.render();
+          return;
+        }
+        const subBtn = target.closest("[data-subtab]");
+        if (subBtn?.dataset.subtab && this.currentPage.startsWith("tool:")) {
+          this.subTabByTool.set(this.currentPage.slice(5), subBtn.dataset.subtab);
+          this.renderContentOnly();
+          return;
+        }
+        if (target.closest("[data-exec-now]") && this.currentPage.startsWith("tool:")) {
+          const tool = ToolEngine.getById(this.currentPage.slice(5));
+          if (tool?.executeNow) {
+            const res = tool.executeNow();
+            if (res instanceof Promise) void res.then(() => this.renderContentOnly());
+            else this.renderContentOnly();
+          }
+          return;
+        }
+        const tfBtn = target.closest("[data-analytics-tf]");
+        if (tfBtn?.dataset.analyticsTf) {
+          this.analyticsTf = tfBtn.dataset.analyticsTf;
+          void this.loadAnalytics();
           return;
         }
         const catBtn = target.closest("[data-cat]");
         if (catBtn?.dataset.cat) {
           this.selectedCategory = catBtn.dataset.cat;
-          this.render();
+          this.renderContentOnly();
           return;
         }
         const favBtn = target.closest("[data-fav-tool]");
         if (favBtn?.dataset.favTool) {
           Store.toggleFavorite(favBtn.dataset.favTool);
-          this.render();
+          this.renderContentOnly();
           return;
         }
         const pinBtn = target.closest("[data-pin-tool]");
         if (pinBtn?.dataset.pinTool) {
           Store.togglePinned(pinBtn.dataset.pinTool);
-          this.render();
+          this.renderContentOnly();
           return;
         }
         const hubAction = target.closest("[data-hub-action]");
@@ -4027,13 +7189,11 @@ ${message}`
         const toolAction = target.closest("[data-tool-action]");
         if (toolAction?.dataset.toolAction && this.currentPage.startsWith("tool:")) {
           const tool = ToolEngine.getById(this.currentPage.slice(5));
+          const subTab = this.getActiveSubTab(tool);
           if (tool?.onAction) {
-            const res = tool.onAction(toolAction.dataset.toolAction, toolAction, this.el);
-            if (res instanceof Promise) {
-              void res.then(() => this.render());
-            } else {
-              this.render();
-            }
+            const res = tool.onAction(toolAction.dataset.toolAction, toolAction, this.el, subTab);
+            if (res instanceof Promise) void res.then(() => this.renderContentOnly());
+            else this.renderContentOnly();
           }
         }
       });
@@ -4042,6 +7202,8 @@ ${message}`
         if (target instanceof HTMLInputElement && target.dataset.hubSearch !== void 0) {
           this.searchQuery = target.value;
           this.renderContentOnly();
+          const sb = this.el.querySelector(".th-sb-scroll");
+          if (sb) sb.innerHTML = this.renderSidebarTools();
           return;
         }
       });
@@ -4057,22 +7219,28 @@ ${message}`
         }
         if (target instanceof HTMLSelectElement && target.dataset.logFilter !== void 0) {
           this.logFilter = target.value;
-          this.render();
+          this.renderContentOnly();
           return;
         }
         if (target.dataset.hubSetting) {
           const key = target.dataset.hubSetting;
           if (key === "dockPosition") {
-            Store.update({ dockPosition: target.value === "bottom" ? "bottom" : "top" });
+            Store.update({ dockPosition: target.value === "top" ? "top" : "bottom" });
+          } else if (key === "themeMode") {
+            Store.update({ themeMode: target.value === "obsidian" ? "obsidian" : "midnight" });
+          } else if (key === "worldSpeed" || key === "unitSpeed" || key === "fakeLimitPct" || key === "cancelWindowMin") {
+            const parsed = Number(target.value);
+            WorldConfig.update({ [key]: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0 });
           }
           this.render();
           return;
         }
         if (this.currentPage.startsWith("tool:")) {
           const tool = ToolEngine.getById(this.currentPage.slice(5));
+          const subTab = this.getActiveSubTab(tool);
           if (tool?.onChange) {
-            tool.onChange(target, this.el);
-            this.render();
+            tool.onChange(target, this.el, subTab);
+            this.renderContentOnly();
           }
         }
       });
@@ -4080,24 +7248,26 @@ ${message}`
     handleHubAction(action, el) {
       if (action === "clear-logs") {
         ActivityLog.clear();
-        this.render();
+        this.renderContentOnly();
+      } else if (action === "refresh-analytics") {
+        void MetricsCollector.captureSnapshot().then(() => this.loadAnalytics());
       } else if (action === "set-accent") {
         const color = el.dataset.color;
         if (color) {
           Store.update({ accentColor: color });
-          const root = document.getElementById("tribos-hub-root");
-          root?.style.setProperty("--th-accent", color);
           this.render();
         }
       } else if (action === "copy-backup") {
         void navigator.clipboard?.writeText(Store.exportJson());
         this.backupMessage = "Configuração copiada para a área de transferência!";
-        this.render();
+        EventBus.emit("toast:show", { message: "Backup JSON copiado!", level: "success" });
+        this.renderContentOnly();
       } else if (action === "import-backup") {
         const input = this.el.querySelector("[data-backup-input]");
         if (!input) return;
         const res = Store.importJson(input.value);
         this.backupMessage = res.ok ? "Backup importado com sucesso!" : res.error ?? "Erro ao importar.";
+        EventBus.emit("toast:show", { message: this.backupMessage, level: res.ok ? "success" : "error" });
         this.render();
       } else if (action === "reset-all") {
         Store.reset();
@@ -4106,104 +7276,133 @@ ${message}`
       }
     }
     render() {
+      const prevSbScroll = this.el.querySelector(".th-sb-scroll")?.scrollTop ?? 0;
+      const prevMainScroll = this.el.querySelector("#th-main-content")?.scrollTop ?? 0;
       const settings = Store.load();
       const root = document.getElementById("tribos-hub-root");
-      if (root && settings.accentColor) {
-        root.style.setProperty("--th-accent", settings.accentColor);
+      if (root) {
+        root.setAttribute("data-theme", settings.themeMode);
+        if (settings.accentColor) root.style.setProperty("--th-accent", settings.accentColor);
       }
       const summary = ToolEngine.getSummary();
       const paused = ToolEngine.isGlobalPaused();
       const captcha = ToolEngine.isCaptchaDetected();
       const statusClass = captcha ? "th-status-pill is-alert" : paused ? "th-status-pill is-paused" : "th-status-pill";
-      const statusText = captcha ? "CAPTCHA DETETADO" : paused ? "Hub em Pausa" : `Ativo · ${summary.runningHereCount} nesta tela`;
+      const statusText = captcha ? "CAPTCHA DETETADO" : paused ? "Hub em Pausa" : `Ativo · ${summary.runningHereCount} nesta tela · Fila: ${RequestQueue.getPendingCount()}`;
       const playerLabel = GameData.playerName || "Visitante";
       const worldLabel = GameData.world || "local";
-      const villageLabel = GameData.villageDisplayName || GameData.villageName || "Sem aldeia";
       this.el.innerHTML = `
-            <aside class="th-sidebar ${settings.sidebarCollapsed ? "is-collapsed" : ""}">
-                <div class="th-sb-header">
-                    <div class="th-sb-brand">
-                        <div class="th-sb-logo">${ICONS.brand}</div>
-                        <div style="min-width:0">
-                            <div class="th-sb-title">Tribos Hub</div>
-                            <div class="th-sb-sub">${escapeHtml(playerLabel)} · ${escapeHtml(worldLabel)}</div>
+            <div class="th-shell-body">
+                <aside class="th-sidebar ${settings.sidebarCollapsed ? "is-collapsed" : ""}">
+                    <div class="th-sb-header">
+                        <div class="th-sb-brand">
+                            <div class="th-sb-logo">${ICONS.brand}</div>
+                            <div style="min-width:0">
+                                <div class="th-sb-title">Tribos Hub</div>
+                                <div class="th-sb-sub">${escapeHtml(playerLabel)} · ${escapeHtml(worldLabel)}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="th-icon-btn" data-toggle-sidebar title="Recolher/Expandir barra lateral">
+                            ${ICONS.panelLeft}
+                        </button>
+                    </div>
+
+                    <div class="th-sb-search">
+                        <div class="th-search-box">
+                            ${ICONS.search}
+                            <input type="text" data-hub-search value="${escapeHtml(this.searchQuery)}" placeholder="Buscar ferramenta">
+                            <span class="th-kbd">Ctrl F</span>
                         </div>
                     </div>
-                    <button type="button" class="th-icon-btn" data-toggle-sidebar title="Recolher/Expandir barra lateral">
-                        ${ICONS.panelLeft}
-                    </button>
-                </div>
 
-                <div class="th-sb-search">
-                    <div class="th-search-box">
-                        ${ICONS.search}
-                        <input type="text" data-hub-search value="${escapeHtml(this.searchQuery)}" placeholder="Buscar ferramenta">
-                        <span class="th-kbd">Ctrl F</span>
+                    <div class="th-sb-nav-grid">
+                        ${this.renderNavPill("overview", "Visão geral", ICONS.grid)}
+                        ${this.renderNavPill("analytics", "Analytics", ICONS.chart)}
+                        ${this.renderNavPill("execution", "Execução", ICONS.activity)}
+                        ${this.renderNavPill("logs", "Registo", ICONS.history)}
                     </div>
-                </div>
 
-                <div class="th-sb-nav-grid">
-                    ${this.renderNavPill("overview", "Visão geral", ICONS.grid)}
-                    ${this.renderNavPill("execution", "Execução", ICONS.activity)}
-                    ${this.renderNavPill("logs", "Registo", ICONS.history)}
-                    ${this.renderNavPill("village", "Aldeia", ICONS.castle)}
-                </div>
-
-                <div class="th-sb-scroll">
-                    ${this.renderSidebarTools()}
-                </div>
-
-                <div class="th-sb-footer">
-                    <button type="button" class="th-footer-btn ${this.currentPage === "appearance" ? "is-active" : ""}" data-nav="appearance">
-                        ${ICONS.palette}<span>Aparência</span>
-                    </button>
-                    <button type="button" class="th-footer-btn ${this.currentPage === "backup" ? "is-active" : ""}" data-nav="backup">
-                        ${ICONS.cloud}<span>Backup</span>
-                    </button>
-                    <button type="button" class="th-footer-btn ${this.currentPage === "help" ? "is-active" : ""}" data-nav="help">
-                        ${ICONS.help}<span>Ajuda</span>
-                    </button>
-                </div>
-            </aside>
-
-            <div class="th-main">
-                <header class="th-topbar">
-                    <div class="th-topbar-left">
-                        <span class="${statusClass}">
-                            <span class="th-live-dot" style="background:currentColor;box-shadow:none"></span>
-                            ${escapeHtml(statusText)}
-                        </span>
-                        <span class="th-village-pill" title="${escapeHtml(villageLabel)}">${escapeHtml(villageLabel)}</span>
+                    <div class="th-sb-scroll">
+                        ${this.renderSidebarTools()}
                     </div>
-                    <div class="th-topbar-right">
-                        <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-toggle-pause>
-                            ${ICONS.power}
-                            <span>${paused ? "Retomar" : "Pausar tudo"}</span>
+
+                    <div class="th-sb-footer">
+                        <button type="button" class="th-footer-btn ${this.currentPage === "appearance" ? "is-active" : ""}" data-nav="appearance">
+                            ${ICONS.palette}<span>Ajustes</span>
                         </button>
-                        <button type="button" class="th-icon-btn" data-win-max title="Maximizar / Restaurar">${ICONS.maximize}</button>
-                        <button type="button" class="th-icon-btn" data-win-close title="Minimizar para a Dock">${ICONS.minus}</button>
-                        <button type="button" class="th-icon-btn" data-win-close title="Fechar">${ICONS.close}</button>
+                        <button type="button" class="th-footer-btn ${this.currentPage === "backup" ? "is-active" : ""}" data-nav="backup">
+                            ${ICONS.cloud}<span>Backup</span>
+                        </button>
+                        <button type="button" class="th-footer-btn ${this.currentPage === "help" ? "is-active" : ""}" data-nav="help">
+                            ${ICONS.help}<span>Ajuda</span>
+                        </button>
                     </div>
-                </header>
+                </aside>
 
-                <main class="th-content" id="th-main-content">
-                    ${this.renderPageContent()}
-                </main>
+                <div class="th-main">
+                    <header class="th-topbar">
+                        <div class="th-topbar-left">
+                            <span class="${statusClass}">
+                                <span class="th-live-dot" style="background:currentColor;box-shadow:none"></span>
+                                ${escapeHtml(statusText)}
+                            </span>
+                        </div>
+                        <div class="th-topbar-right">
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="village">
+                                ${ICONS.castle}<span>Aldeia</span>
+                            </button>
+                            <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-toggle-pause>
+                                ${ICONS.power}<span>${paused ? "Retomar" : "Pausar tudo"}</span>
+                            </button>
+                            <button type="button" class="th-icon-btn" data-win-max title="Maximizar / Restaurar">${ICONS.maximize}</button>
+                            <button type="button" class="th-icon-btn" data-win-close title="Minimizar">${ICONS.minus}</button>
+                            <button type="button" class="th-icon-btn" data-win-close title="Fechar">${ICONS.close}</button>
+                        </div>
+                    </header>
+
+                    <main class="th-content" id="th-main-content">
+                        ${this.renderPageContent()}
+                    </main>
+                </div>
             </div>
+
+            <footer class="th-tech-footer">
+                <div class="th-footer-left">
+                    <strong>${escapeHtml(playerLabel)}</strong>
+                    <span>${escapeHtml(worldLabel)}</span>
+                    <span>·</span>
+                    <span>${escapeHtml(GameData.villageDisplayName || GameData.villageName || "Sem aldeia")}</span>
+                </div>
+                <div class="th-footer-right">
+                    <button type="button" class="th-browser-btn" data-win-close title="Minimizar Hub e ver o navegador do jogo">
+                        ${ICONS.monitor}
+                        <span>Ver Navegador</span>
+                    </button>
+                    <div class="th-server-clock">
+                        ${ICONS.clock}
+                        <span>Horário do jogo</span>
+                        <strong class="th-mono" data-live-clock>${ServerClock.formatMs()}</strong>
+                    </div>
+                </div>
+            </footer>
         `;
+      const sb = this.el.querySelector(".th-sb-scroll");
+      if (sb) sb.scrollTop = prevSbScroll;
+      const main = this.el.querySelector("#th-main-content");
+      if (main) main.scrollTop = prevMainScroll;
     }
     renderContentOnly() {
-      const content = this.el.querySelector("#th-main-content");
-      if (content) content.innerHTML = this.renderPageContent();
-      const sb = this.el.querySelector(".th-sb-scroll");
-      if (sb) sb.innerHTML = this.renderSidebarTools();
+      const main = this.el.querySelector("#th-main-content");
+      if (!main) return;
+      const prevScroll = main.scrollTop;
+      main.innerHTML = this.renderPageContent();
+      main.scrollTop = prevScroll;
     }
     renderNavPill(page, label, icon) {
       const active = this.currentPage === page ? "is-active" : "";
       return `
             <button type="button" class="th-nav-pill ${active}" data-nav="${page}">
-                ${icon}
-                <span>${escapeHtml(label)}</span>
+                ${icon}<span>${escapeHtml(label)}</span>
             </button>
         `;
     }
@@ -4232,6 +7431,7 @@ ${message}`
     }
     renderPageContent() {
       if (this.currentPage === "overview") return this.renderOverview();
+      if (this.currentPage === "analytics") return renderAnalyticsView(this.analyticsData, this.analyticsTf);
       if (this.currentPage === "execution") return this.renderExecution();
       if (this.currentPage === "logs") return this.renderLogs();
       if (this.currentPage === "village") return this.renderVillage();
@@ -4288,37 +7488,28 @@ ${message}`
 
             <div class="th-banner">
                 <span>${escapeHtml(summary.activeActionText)}</span>
-                <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="execution">Ver execução →</button>
+                <div style="display:flex;gap:6px">
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="analytics">Analytics →</button>
+                    <button type="button" class="th-btn th-btn-ghost th-btn-xs" data-nav="execution">Execução →</button>
+                </div>
             </div>
 
             <div class="th-kpi-grid">
                 <div class="th-kpi-card">
                     <div class="th-kpi-icon" style="background:#8b5cf6">${ICONS.power}</div>
-                    <div>
-                        <div class="th-kpi-val">${summary.enabledCount}/${summary.total}</div>
-                        <div class="th-kpi-label">ligadas</div>
-                    </div>
+                    <div><div class="th-kpi-val">${summary.enabledCount}/${summary.total}</div><div class="th-kpi-label">ligadas</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:#3b82f6">${ICONS.activity}</div>
-                    <div>
-                        <div class="th-kpi-val">${summary.runningHereCount}</div>
-                        <div class="th-kpi-label">a rodar aqui</div>
-                    </div>
+                    <div class="th-kpi-icon" style="background:#2563eb">${ICONS.activity}</div>
+                    <div><div class="th-kpi-val">${summary.runningHereCount}</div><div class="th-kpi-label">a rodar aqui</div></div>
                 </div>
                 <div class="th-kpi-card">
-                    <div class="th-kpi-icon" style="background:${incomings > 0 ? "#ef4444" : "#10b981"}">${ICONS.shield}</div>
-                    <div>
-                        <div class="th-kpi-val">${incomings}</div>
-                        <div class="th-kpi-label">ataques a chegar</div>
-                    </div>
+                    <div class="th-kpi-icon" style="background:${incomings > 0 ? "#ef4444" : "#16a34a"}">${ICONS.shield}</div>
+                    <div><div class="th-kpi-val">${incomings}</div><div class="th-kpi-label">ataques a chegar</div></div>
                 </div>
                 <div class="th-kpi-card">
                     <div class="th-kpi-icon" style="background:#f59e0b">${ICONS.scale}</div>
-                    <div>
-                        <div class="th-kpi-val">${maxStoragePct}%</div>
-                        <div class="th-kpi-label">pico do armazém</div>
-                    </div>
+                    <div><div class="th-kpi-val">${maxStoragePct}%</div><div class="th-kpi-label">pico do armazém</div></div>
                 </div>
             </div>
 
@@ -4331,8 +7522,6 @@ ${message}`
                 <div class="th-section-label">Outras telas (${otherScreens.length})</div>
                 <div class="th-tool-list">${otherScreens.map((t) => this.renderToolRow(t)).join("")}</div>
             ` : ""}
-
-            ${filtered.length === 0 ? `<div class="th-panel"><p class="th-muted">Nenhuma ferramenta encontrada para "${escapeHtml(this.searchQuery)}".</p></div>` : ""}
         `;
     }
     renderToolRow(tool) {
@@ -4341,32 +7530,21 @@ ${message}`
       const pinned = Store.isPinned(tool.id);
       const info = tool.getRuntimeInfo();
       const pillClass = info.running ? "th-run-pill is-running" : enabled ? "th-run-pill is-armed" : "th-run-pill";
-      const pillText = info.running ? "• Rodando" : enabled ? "Ligada" : info.statusText;
+      const pillText = info.running ? `• ${info.statusText}` : enabled ? "Ligada" : info.statusText;
       return `
             <div class="th-tool-row">
-                <div class="th-tool-icon" style="background:${escapeHtml(tool.accent)}" data-nav="tool:${escapeHtml(tool.id)}">
-                    ${tool.icon}
-                </div>
+                <div class="th-tool-icon" style="background:${escapeHtml(tool.accent)}" data-nav="tool:${escapeHtml(tool.id)}">${tool.icon}</div>
                 <div class="th-tool-info" data-nav="tool:${escapeHtml(tool.id)}">
                     <div class="th-tool-name">${escapeHtml(tool.name)}</div>
                     <div class="th-tool-desc">${escapeHtml(tool.shortDesc)}</div>
                 </div>
-                <span class="th-screen-tag" title="${escapeHtml(tool.screenLabel)}">${escapeHtml(tool.screenLabel)}</span>
+                <span class="th-screen-tag">${escapeHtml(tool.screenLabel)}</span>
                 <span class="${pillClass}">${escapeHtml(pillText)}</span>
                 <div class="th-row-actions">
-                    <button type="button" class="th-icon-btn ${pinned ? "th-pin-active" : ""}" data-pin-tool="${escapeHtml(tool.id)}" title="${pinned ? "Remover da barra flutuante" : "Fixar na barra flutuante"}">
-                        ${ICONS.pin}
-                    </button>
-                    <button type="button" class="th-icon-btn ${fav ? "th-star-active" : ""}" data-fav-tool="${escapeHtml(tool.id)}" title="Favorito">
-                        ${fav ? ICONS.starFilled : ICONS.star}
-                    </button>
-                    <label class="th-switch" title="Ligar / Desligar">
-                        <input type="checkbox" data-toggle-tool="${escapeHtml(tool.id)}" ${enabled ? "checked" : ""}>
-                        <span class="th-slider"></span>
-                    </label>
-                    <button type="button" class="th-icon-btn" data-nav="tool:${escapeHtml(tool.id)}" title="Abrir aba dedicada">
-                        ${ICONS.chevronRight}
-                    </button>
+                    <button type="button" class="th-icon-btn ${pinned ? "th-pin-active" : ""}" data-pin-tool="${escapeHtml(tool.id)}" title="Fixar na Dock">${ICONS.pin}</button>
+                    <button type="button" class="th-icon-btn ${fav ? "th-star-active" : ""}" data-fav-tool="${escapeHtml(tool.id)}" title="Favorito">${fav ? ICONS.starFilled : ICONS.star}</button>
+                    <label class="th-switch"><input type="checkbox" data-toggle-tool="${escapeHtml(tool.id)}" ${enabled ? "checked" : ""}><span class="th-slider"></span></label>
+                    <button type="button" class="th-icon-btn" data-nav="tool:${escapeHtml(tool.id)}">${ICONS.chevronRight}</button>
                 </div>
             </div>
         `;
@@ -4378,57 +7556,77 @@ ${message}`
       const info = tool.getRuntimeInfo();
       const { screen, mode } = getCurrentScreenInfo();
       const onRightScreen = tool.matchesScreen(screen, mode);
-      const recentLogs = ActivityLog.getAll(tool.id).slice(0, 6);
+      const subTabs = tool.getSubTabs?.() ?? [];
+      const activeSubTab = this.getActiveSubTab(tool);
       const openScreenBtn = !onRightScreen && tool.targetScreen ? `<a class="th-btn th-btn-ghost th-btn-xs" href="${escapeHtml(buildGameUrl(tool.targetScreen.screen, tool.targetScreen.mode))}">${ICONS.external} Abrir tela</a>` : "";
-      const tabPillClass = info.running ? "th-run-pill is-running" : enabled ? "th-run-pill is-armed" : "th-run-pill";
-      const tabPillText = info.running ? info.statusText : enabled && !onRightScreen ? "Ligada (aguarda tela)" : info.statusText;
+      const countdownText = info.countdownSec != null && info.countdownSec > 0 ? `Próxima ${ServerClock.formatCountdown(info.countdownSec)}` : "";
+      const lastRunText = info.lastRunAt ? `Última ${ServerClock.formatHm(info.lastRunAt)}${info.lastSummary ? ` · ${info.lastSummary}` : ""}` : "";
+      const bodyHtml = tool.renderTab(activeSubTab);
+      const contentLayout = subTabs.length > 0 ? `
+                <div class="th-mod-split">
+                    <nav class="th-subnav">
+                        ${subTabs.map((st) => `
+                            <button type="button" class="th-subnav-btn ${st.id === activeSubTab ? "is-active" : ""}" data-subtab="${escapeHtml(st.id)}">
+                                ${st.icon}
+                                <span>${escapeHtml(st.label)}</span>
+                                ${st.badge !== void 0 ? `<span class="th-subnav-badge">${escapeHtml(String(st.badge))}</span>` : ""}
+                            </button>
+                        `).join("")}
+                    </nav>
+                    <div class="th-mod-pane">${bodyHtml}</div>
+                </div>
+            ` : bodyHtml;
       return `
-            <div class="th-tab-header">
-                <div class="th-tab-header-left">
-                    <button type="button" class="th-icon-btn" data-nav="overview" title="Voltar à Visão Geral">
-                        ${ICONS.chevronLeft}
-                    </button>
+            <div class="th-mod-titlebar">
+                <div class="th-mod-title-left">
+                    <button type="button" class="th-icon-btn" data-nav="overview" title="Voltar">${ICONS.chevronLeft}</button>
                     <div class="th-tool-icon" style="background:${escapeHtml(tool.accent)}">${tool.icon}</div>
-                    <div style="min-width:0">
-                        <div class="th-tool-name" style="font-size:15px">${escapeHtml(tool.name)}</div>
-                        <div class="th-tool-desc">${escapeHtml(tool.shortDesc)}</div>
+                    <div>
+                        <div class="th-mod-title">${escapeHtml(tool.name)}</div>
+                        <div class="th-mod-sub">Jogador: ${escapeHtml(GameData.playerName || "local")} | Mundo: ${escapeHtml(GameData.world.toUpperCase())}</div>
                     </div>
                 </div>
-                <div class="th-tab-header-right">
+                <div style="display:flex;align-items:center;gap:6px">
                     ${openScreenBtn}
-                    <button type="button" class="th-icon-btn ${pinned ? "th-pin-active" : ""}" data-pin-tool="${escapeHtml(tool.id)}" title="Fixar na barra flutuante">${ICONS.pin}</button>
+                    <button type="button" class="th-icon-btn ${pinned ? "th-pin-active" : ""}" data-pin-tool="${escapeHtml(tool.id)}" title="Fixar na Dock">${ICONS.pin}</button>
                     <button type="button" class="th-icon-btn ${fav ? "th-star-active" : ""}" data-fav-tool="${escapeHtml(tool.id)}" title="Favorito">${fav ? ICONS.starFilled : ICONS.star}</button>
-                    <span class="${tabPillClass}">${escapeHtml(tabPillText)}</span>
-                    <label class="th-switch" title="Ligar / Desligar ferramenta">
-                        <input type="checkbox" data-toggle-tool="${escapeHtml(tool.id)}" ${enabled ? "checked" : ""}>
-                        <span class="th-slider"></span>
-                    </label>
                 </div>
             </div>
 
-            ${tool.renderTab()}
-
-            ${recentLogs.length ? `
-                <div class="th-panel">
-                    <div class="th-panel-title">Atividade Recente (${escapeHtml(tool.name)})</div>
-                    ${recentLogs.map((l) => `
-                        <div class="th-log-row">
-                            <span class="th-log-time">${new Date(l.timestamp).toLocaleTimeString()}</span>
-                            <span class="th-badge th-badge-${l.level === "error" ? "red" : l.level === "warn" ? "amber" : l.level === "success" ? "green" : "blue"}">${escapeHtml(l.level)}</span>
-                            <span>${escapeHtml(l.message)}</span>
-                        </div>
-                    `).join("")}
+            <div class="th-mod-statusbar">
+                <div class="th-mod-status-left">
+                    <label class="th-switch" title="Ligar / Desligar módulo">
+                        <input type="checkbox" data-toggle-tool="${escapeHtml(tool.id)}" ${enabled ? "checked" : ""}>
+                        <span class="th-slider"></span>
+                    </label>
+                    <strong>${escapeHtml(tool.name)}</strong>
+                    <span class="th-text-green">• <span data-live-status>${escapeHtml(info.running ? info.statusText : enabled && !onRightScreen ? "Ligada (aguarda tela)" : info.statusText)}</span></span>
+                    <span class="th-muted th-mono" data-live-countdown>${escapeHtml(countdownText)}</span>
+                    ${lastRunText ? `<span class="th-muted">${escapeHtml(lastRunText)}</span>` : ""}
                 </div>
-            ` : ""}
+                <div class="th-mod-status-right">
+                    <span class="th-saved-label">${ICONS.check} <span data-live-saved>Salvo às ${ServerClock.formatHm(Store.getLastSavedAt())}</span></span>
+                    ${tool.executeNow ? `<button type="button" class="th-btn th-btn-ghost th-btn-xs" data-exec-now>${ICONS.play} Executar agora</button>` : ""}
+                </div>
+            </div>
+
+            ${tool.infoBanner ? `<div class="th-info-strip">${ICONS.info}<span>${escapeHtml(tool.infoBanner)}</span></div>` : ""}
+
+            ${contentLayout}
         `;
     }
     renderExecution() {
       const enabledTools = ToolEngine.getAll().filter((t) => Store.isToolEnabled(t.id));
       const { screen, mode } = getCurrentScreenInfo();
       return `
+            <div class="th-kpi-row">
+                <div class="th-mini-stat"><span class="th-mini-label">Fila de Pedidos Pendentes</span><strong class="th-mini-val th-mono">${RequestQueue.getPendingCount()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Pedidos Executados (Sessão)</span><strong class="th-mini-val th-mono">${RequestQueue.getCompletedCount()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">RTT Servidor</span><strong class="th-mini-val th-mono">${ServerClock.getState().rttMs} ms</strong></div>
+            </div>
             <div class="th-panel">
                 <div class="th-panel-title">Ferramentas Ativas (${enabledTools.length})</div>
-                ${enabledTools.length === 0 ? `<p class="th-muted">Nenhuma ferramenta ligada de momento. Liga ferramentas na Visão Geral ou na respetiva aba.</p>` : `<div class="th-tool-list">${enabledTools.map((t) => {
+                ${enabledTools.length === 0 ? `<p class="th-muted">Nenhuma ferramenta ligada de momento.</p>` : `<div class="th-tool-list">${enabledTools.map((t) => {
       const info = t.getRuntimeInfo();
       const here = t.matchesScreen(screen, mode);
       return `
@@ -4439,10 +7637,7 @@ ${message}`
                                     <div class="th-tool-desc">${escapeHtml(info.statusText)}</div>
                                 </div>
                                 <span class="th-badge ${here ? "th-badge-green" : "th-badge-amber"}">${here ? "Nesta tela" : escapeHtml(t.screenLabel)}</span>
-                                <label class="th-switch">
-                                    <input type="checkbox" data-toggle-tool="${escapeHtml(t.id)}" checked>
-                                    <span class="th-slider"></span>
-                                </label>
+                                <label class="th-switch"><input type="checkbox" data-toggle-tool="${escapeHtml(t.id)}" checked><span class="th-slider"></span></label>
                             </div>
                         `;
     }).join("")}</div>`}
@@ -4466,7 +7661,7 @@ ${message}`
                 </div>
                 ${logs.length === 0 ? `<p class="th-muted">Sem eventos registados nesta sessão.</p>` : logs.map((l) => `
                         <div class="th-log-row">
-                            <span class="th-log-time">${new Date(l.timestamp).toLocaleTimeString()}</span>
+                            <span class="th-log-time">${ServerClock.formatMs(l.timestamp).slice(0, 8)}</span>
                             <span class="th-log-tool">${escapeHtml(l.toolName)}</span>
                             <span class="th-badge th-badge-${l.level === "error" ? "red" : l.level === "warn" ? "amber" : l.level === "success" ? "green" : "blue"}">${escapeHtml(l.level)}</span>
                             <span>${escapeHtml(l.message)}</span>
@@ -4480,63 +7675,76 @@ ${message}`
       const queue = BuildingManager.getQueue();
       return `
             <div class="th-kpi-row">
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Madeira</span>
-                    <strong class="th-mini-val th-text-green">${res.wood.toLocaleString()}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Argila</span>
-                    <strong class="th-mini-val th-text-amber">${res.stone.toLocaleString()}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">Ferro</span>
-                    <strong class="th-mini-val">${res.iron.toLocaleString()}</strong>
-                </div>
-                <div class="th-mini-stat">
-                    <span class="th-mini-label">População</span>
-                    <strong class="th-mini-val">${GameData.pop} / ${GameData.popMax}</strong>
-                </div>
+                <div class="th-mini-stat"><span class="th-mini-label">Madeira</span><strong class="th-mini-val th-mono" style="color:var(--th-wood)">${res.wood.toLocaleString()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Argila</span><strong class="th-mini-val th-mono" style="color:var(--th-clay)">${res.stone.toLocaleString()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">Ferro</span><strong class="th-mini-val th-mono" style="color:var(--th-iron)">${res.iron.toLocaleString()}</strong></div>
+                <div class="th-mini-stat"><span class="th-mini-label">População</span><strong class="th-mini-val th-mono">${GameData.pop} / ${GameData.popMax}</strong></div>
             </div>
-
             <div class="th-panel">
                 <div class="th-panel-title">Tropas Visíveis na Aldeia</div>
                 <div class="th-kpi-row" style="margin-bottom:0">
-                    <div class="th-mini-stat"><span class="th-mini-label">Lanceiros</span><strong>${escapeHtml(ArmyManager.getSpear())}</strong></div>
-                    <div class="th-mini-stat"><span class="th-mini-label">Espadachins</span><strong>${escapeHtml(ArmyManager.getSword())}</strong></div>
-                    <div class="th-mini-stat"><span class="th-mini-label">Vikings</span><strong>${escapeHtml(ArmyManager.getAxe())}</strong></div>
-                    <div class="th-mini-stat"><span class="th-mini-label">Cav. Leve</span><strong>${escapeHtml(ArmyManager.getLight())}</strong></div>
-                    <div class="th-mini-stat"><span class="th-mini-label">Cav. Pesada</span><strong>${escapeHtml(ArmyManager.getHeavy())}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Lanceiros</span><strong class="th-mono">${escapeHtml(ArmyManager.getSpear())}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Espadachins</span><strong class="th-mono">${escapeHtml(ArmyManager.getSword())}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Bárbaros</span><strong class="th-mono">${escapeHtml(ArmyManager.getAxe())}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Cav. Leve</span><strong class="th-mono">${escapeHtml(ArmyManager.getLight())}</strong></div>
+                    <div class="th-mini-stat"><span class="th-mini-label">Cav. Pesada</span><strong class="th-mono">${escapeHtml(ArmyManager.getHeavy())}</strong></div>
                 </div>
             </div>
-
             <div class="th-panel">
-                <div class="th-panel-title">Fila de Construção</div>
-                ${queue.length ? `<table class="th-table"><thead><tr><th>#</th><th>Edifício</th><th>Tempo restante</th></tr></thead><tbody>${queue.map((q, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(q.name)}</td><td>${escapeHtml(q.remainingTime)}</td></tr>`).join("")}</tbody></table>` : `<p class="th-muted">Sem construções visíveis nesta tela.</p>`}
+                <div class="th-panel-title">Fila de Construção (${queue.length})</div>
+                ${queue.length ? `<table class="th-table"><thead><tr><th>#</th><th>Edifício</th><th>Tempo restante</th></tr></thead><tbody>${queue.map((q, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(q.name)}</td><td class="th-mono">${escapeHtml(q.remainingTime)}</td></tr>`).join("")}</tbody></table>` : `<p class="th-muted">Sem construções visíveis nesta tela.</p>`}
             </div>
         `;
     }
     renderAppearance() {
       const settings = Store.load();
+      const world = WorldConfig.get();
       return `
             <div class="th-panel">
                 <div class="th-panel-title">Aparência & Barra Flutuante</div>
                 <div class="th-form-grid">
                     <label class="th-field">
-                        <span>Posição da barra flutuante (Dock)</span>
+                        <span>Tema visual</span>
+                        <select class="th-input" data-hub-setting="themeMode">
+                            <option value="midnight" ${settings.themeMode === "midnight" ? "selected" : ""}>Midnight Slate (Clássico Escuro)</option>
+                            <option value="obsidian" ${settings.themeMode === "obsidian" ? "selected" : ""}>Obsidian Minimal (#0a0a0a)</option>
+                        </select>
+                    </label>
+                    <label class="th-field">
+                        <span>Posição da Dock Bar</span>
                         <select class="th-input" data-hub-setting="dockPosition">
-                            <option value="top" ${settings.dockPosition === "top" ? "selected" : ""}>Topo (estilo barra flutuante)</option>
-                            <option value="bottom" ${settings.dockPosition === "bottom" ? "selected" : ""}>Fundo do ecrã</option>
+                            <option value="bottom" ${settings.dockPosition === "bottom" ? "selected" : ""}>Fundo do ecrã (estilo moderno)</option>
+                            <option value="top" ${settings.dockPosition === "top" ? "selected" : ""}>Topo do ecrã</option>
                         </select>
                     </label>
                     <div class="th-field">
-                        <span>Cor de destaque (Accent)</span>
+                        <span>Cor de destaque</span>
                         <div class="th-swatches">
-                            ${ACCENT_SWATCHES.map((c) => `
-                                <button type="button" class="th-swatch ${settings.accentColor === c ? "is-active" : ""}"
-                                    style="background:${c}" data-hub-action="set-accent" data-color="${c}"></button>
-                            `).join("")}
+                            ${ACCENT_SWATCHES.map((c) => `<button type="button" class="th-swatch ${settings.accentColor === c ? "is-active" : ""}" style="background:${c}" data-hub-action="set-accent" data-color="${c}"></button>`).join("")}
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="th-panel">
+                <div class="th-panel-title">Configurações do Mundo (usadas no Renomeador, Fake Limit e Snipe)</div>
+                <div class="th-form-grid">
+                    <label class="th-field">
+                        <span>Velocidade do mundo</span>
+                        <input class="th-input" type="number" step="0.1" min="0.5" max="10" data-hub-setting="worldSpeed" value="${world.worldSpeed}">
+                    </label>
+                    <label class="th-field">
+                        <span>Velocidade das unidades</span>
+                        <input class="th-input" type="number" step="0.1" min="0.5" max="10" data-hub-setting="unitSpeed" value="${world.unitSpeed}">
+                    </label>
+                    <label class="th-field">
+                        <span>Limite de Fake (%)</span>
+                        <input class="th-input" type="number" step="0.5" min="0" max="10" data-hub-setting="fakeLimitPct" value="${world.fakeLimitPct}">
+                    </label>
+                    <label class="th-field">
+                        <span>Janela de cancelamento (minutos)</span>
+                        <input class="th-input" type="number" min="1" max="30" data-hub-setting="cancelWindowMin" value="${world.cancelWindowMin}">
+                    </label>
                 </div>
             </div>
         `;
@@ -4544,9 +7752,9 @@ ${message}`
     renderBackup() {
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Exportar / Importar Configurações</div>
-                <p class="th-help">Guarda ou transfere todas as tuas configurações, etiquetas, listas de fakes e ferramentas favoritas entre mundos ou navegadores.</p>
-                <textarea class="th-textarea" rows="8" data-backup-input>${escapeHtml(Store.exportJson())}</textarea>
+                <div class="th-panel-title">Exportar / Importar Configurações (Store Completo)</div>
+                <p class="th-help">Inclui todas as definições, modelos A/B/C do Assistente Clandestino, presets de Muralha, planos do Construtor e etiquetas.</p>
+                <textarea class="th-textarea th-mono" rows="8" data-backup-input>${escapeHtml(Store.exportJson())}</textarea>
                 <div class="th-btn-row">
                     <button type="button" class="th-btn th-btn-primary" data-hub-action="copy-backup">Copiar JSON</button>
                     <button type="button" class="th-btn th-btn-ghost" data-hub-action="import-backup">Importar JSON</button>
@@ -4559,64 +7767,130 @@ ${message}`
     renderHelp() {
       return `
             <div class="th-panel">
-                <div class="th-panel-title">Como usar o Tribos Hub v2.0</div>
-                <p class="th-help">• <strong>Barra Flutuante (Dock):</strong> Clica no escudo para abrir/fechar o Hub ou clica em qualquer ícone fixado para saltar diretamente para a aba dessa ferramenta.</p>
-                <p class="th-help">• <strong>Aba dedicada por ferramenta:</strong> Cada script tem a sua própria aba na barra lateral, configurações independentes, botão Ligar/Desligar e registo de atividade.</p>
-                <p class="th-help">• <strong>Atalhos de teclado:</strong> <code>Ctrl + F</code> pesquisa ferramentas · <code>Esc</code> fecha a janela.</p>
-                <p class="th-help">• <strong>Segurança:</strong> 100% código limpo e local, sem scripts remotos nem rastreadores. Pausa automática se surgir Captcha.</p>
-            </div>
-            <div class="th-panel">
-                <div class="th-panel-title">Como adicionar novos scripts no futuro</div>
-                <p class="th-help">A arquitetura modular permite adicionar qualquer script em 2 passos:</p>
-                <p class="th-help">1. Cria um novo ficheiro em <code>src/tools/MeuScriptTool.ts</code> a implementar <code>HubTool</code>.</p>
-                <p class="th-help">2. Regista-o em <code>src/tools/index.ts</code>.</p>
-                <p class="th-help">Ele passa automaticamente a ter a sua própria aba, toggle, favoritos, pin na Dock Bar e backup JSON.</p>
+                <div class="th-panel-title">Tribos Hub — Guia Rápido</div>
+                <p class="th-help">• <strong>Assistente de Saque Clandestino:</strong> feito para mundos Clássicos sem Assistente de Saque oficial — suporta Modelos A/B/C, Modo Speed, Derrubar Muralha automático, ajuste pelo Limite de Fake e atalhos <code>A</code>, <code>B</code>, <code>C</code> na aba Lista.</p>
+                <p class="th-help">• <strong>Relógio ao milissegundo:</strong> sincronizado diretamente com o servidor do jogo no rodapé técnico, usado no Cancel-Snipe, Anti-Snipe e Agendador de Precisão.</p>
+                <p class="th-help">• <strong>Analytics:</strong> guarda histórico de saques, eficiência por aldeia, perdas e evolução de pontos em <code>IndexedDB</code> local.</p>
+                <p class="th-help">• <strong>Loader leve no Tampermonkey:</strong> usa <code>dist/tribos-hub.loader.user.js</code> (~30 linhas) para carregar automaticamente o bundle atualizado a partir do GitHub/jsDelivr.</p>
             </div>
         `;
+    }
+  }
+  class ToastHost {
+    el;
+    unsub = null;
+    constructor() {
+      this.el = document.createElement("div");
+      this.el.className = "th-toast-stack";
+      this.unsub = EventBus.on("toast:show", (payload) => {
+        this.show(payload.message, payload.level ?? "info", payload.durationMs ?? 3200);
+      });
+    }
+    getElement() {
+      return this.el;
+    }
+    show(message, level = "info", durationMs = 3200) {
+      const toast = document.createElement("div");
+      toast.className = `th-toast is-${level}`;
+      toast.innerHTML = `<span class="th-toast-dot"></span><span>${escapeHtml(message)}</span>`;
+      this.el.appendChild(toast);
+      window.setTimeout(() => {
+        toast.classList.add("is-leaving");
+        window.setTimeout(() => toast.remove(), 220);
+      }, durationMs);
+    }
+    destroy() {
+      this.unsub?.();
+      this.unsub = null;
+      this.el.remove();
     }
   }
   class UIManager {
     static root = null;
     static dock = null;
     static shell = null;
-    static uiTimer = null;
+    static toasts = null;
+    static clockTimer = null;
+    static unsubs = [];
     static createRoot() {
       if (this.root) return;
       this.root = document.createElement("div");
       this.root.id = "tribos-hub-root";
-      const accent = Store.load().accentColor;
-      if (accent) {
-        this.root.style.setProperty("--th-accent", accent);
+      const settings = Store.load();
+      this.root.setAttribute("data-theme", settings.themeMode);
+      if (settings.accentColor) {
+        this.root.style.setProperty("--th-accent", settings.accentColor);
       }
-      this.shell = new HubShell();
+      this.shell = new HubShell((page) => this.dock?.setActivePage(page));
       this.dock = new DockBar(
         () => this.shell?.toggle(),
-        (page) => this.shell?.open(page)
+        (page) => {
+          this.dock?.setActivePage(page);
+          this.shell?.open(page);
+        }
       );
+      this.toasts = new ToastHost();
       this.root.appendChild(this.dock.getElement());
       this.root.appendChild(this.shell.getElement());
+      this.root.appendChild(this.toasts.getElement());
       document.body.appendChild(this.root);
-      const refreshAll = () => {
+      const refreshDockAndOpen = () => {
         this.dock?.render();
         this.shell?.refreshIfOpen();
       };
-      Store.subscribe(refreshAll);
-      ToolEngine.subscribe(refreshAll);
-      ActivityLog.subscribe(() => this.shell?.refreshIfOpen());
-      if (this.uiTimer !== null) window.clearInterval(this.uiTimer);
-      this.uiTimer = window.setInterval(refreshAll, 1500);
+      this.unsubs.push(
+        Store.subscribe(refreshDockAndOpen),
+        ToolEngine.subscribe(refreshDockAndOpen),
+        ActivityLog.subscribe(() => this.shell?.refreshIfOpen())
+      );
+      if (this.clockTimer !== null) window.clearInterval(this.clockTimer);
+      this.clockTimer = window.setInterval(() => {
+        this.shell?.updateLiveChrome();
+      }, 75);
+    }
+    static destroy() {
+      if (this.clockTimer !== null) {
+        window.clearInterval(this.clockTimer);
+        this.clockTimer = null;
+      }
+      this.unsubs.forEach((fn) => fn());
+      this.unsubs = [];
+      this.shell?.destroy();
+      this.toasts?.destroy();
+      this.root?.remove();
+      this.shell = null;
+      this.dock = null;
+      this.toasts = null;
+      this.root = null;
     }
   }
+  function destroyHub() {
+    MetricsCollector.stop();
+    ToolEngine.destroy();
+    UIManager.destroy();
+  }
   function bootHub() {
+    if (window.__TRIBOS_HUB_V3__) {
+      try {
+        window.__TRIBOS_HUB_V3__.destroy();
+      } catch {
+      }
+    }
     Theme.load();
-    Kernel.boot();
+    ServerClock.init();
     registerAllTools();
     ToolEngine.start();
+    MetricsCollector.start();
     UIManager.createRoot();
+    void WorldConfig.fetchFromServer();
+    window.__TRIBOS_HUB_V3__ = {
+      version: "3.0.0",
+      destroy: destroyHub
+    };
     ActivityLog.add(
       "hub",
       "Tribos Hub",
-      `Hub v2.0 iniciado (${GameData.playerName || "local"} · ${GameData.world}).`,
+      `Tribos Hub iniciado (${GameData.playerName || "local"} · ${GameData.world}).`,
       "success"
     );
   }

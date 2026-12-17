@@ -5,6 +5,7 @@ import { CaptchaGuard } from "./CaptchaGuard";
 import { RequestQueue } from "./RequestQueue";
 import { EventBus } from "./EventBus";
 import { ServerClock } from "./ServerClock";
+import { getPageWindow } from "../game/pageWindow";
 import { ICONS } from "../ui/icons";
 
 export const CATEGORIES: CategoryMeta[] = [
@@ -17,8 +18,9 @@ export const CATEGORIES: CategoryMeta[] = [
 
 export function getCurrentScreenInfo(): { screen: string; mode: string } {
     const params = new URLSearchParams(window.location.search);
-    const screen = params.get("screen") ?? (typeof game_data !== "undefined" ? game_data.screen ?? "" : "");
-    const mode = params.get("mode") ?? (typeof game_data !== "undefined" ? game_data.mode ?? "" : "");
+    const gd = getPageWindow().game_data;
+    const screen = params.get("screen") ?? gd?.screen ?? "";
+    const mode = params.get("mode") ?? gd?.mode ?? "";
     return { screen, mode };
 }
 
